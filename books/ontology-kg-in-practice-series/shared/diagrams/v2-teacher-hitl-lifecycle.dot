@@ -1,0 +1,70 @@
+digraph teacher_hitl_lifecycle {
+  graph [
+    rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", margin="0", nodesep="0.28", ranksep="0.30", size="6.5,20", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.12,0.055", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.15, arrowsize=0.7, fontname="DejaVu Sans",
+    fontsize=9, fontcolor="#52606D"
+  ];
+
+  subgraph cluster_tracks {
+    label=<<B>TWO TRACKS MUST NOT BE CONFUSED</B>>;
+    labeljust=l; labelloc=t; style="rounded,dashed";
+    color="#174A7E"; fontcolor="#174A7E"; penwidth=1.3; margin=10;
+
+    insrel [
+      label=<<B>InsRel concept-pair track</B><BR/><FONT POINT-SIZE="9">implemented/test-backed pair teacher + HITL</FONT>>,
+      fillcolor="#E8EDF5", color="#174A7E"
+    ];
+    extraction [
+      label=<<B>Extraction track</B><BR/><FONT POINT-SIZE="9">contracts and archived reports; current v0.4 runner not assumed</FONT>>,
+      fillcolor="#EEF0F3", color="#334E68"
+    ];
+    insrel -> extraction [style=invis];
+  }
+
+  input [
+    label=<<B>Rights-cleared frozen input</B><BR/><FONT POINT-SIZE="9">dataset/version/digest</FONT><BR/><FONT POINT-SIZE="9">+ exact provider/model/prompt/config</FONT>>,
+    fillcolor="#E8F3F1", color="#0F766E"
+  ];
+  candidate [
+    label=<<B>Teacher candidate</B><BR/><FONT POINT-SIZE="9">label_origin: teacher</FONT><BR/><FONT POINT-SIZE="9">review_status: pending_review · gold: false</FONT>>,
+    fillcolor="#FFF4E6", color="#B45309"
+  ];
+  artifact [
+    label=<<B>Artifact / review request</B><BR/><FONT POINT-SIZE="9">immutable request · raw response</FONT><BR/><FONT POINT-SIZE="9">usage · failures</FONT>>,
+    fillcolor="#FFF4E6", color="#B45309"
+  ];
+  decision [
+    label=<<B>Human decision</B><BR/><FONT POINT-SIZE="9">approve · needs_correction</FONT><BR/><FONT POINT-SIZE="9">reject · cannot_decide</FONT>>,
+    shape=diamond, style="filled", fillcolor="#FFF8E5", color="#8A6D1D", fontcolor="#102A43"
+  ];
+  corrected [
+    label=<<B>Revised request + new digest</B><BR/><FONT POINT-SIZE="9">old approval no longer active; reapproval required</FONT>>,
+    fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+  ];
+  accepted [
+    label=<<B>Accepted / gold eligibility</B><BR/><FONT POINT-SIZE="9">separate adjudication</FONT><BR/><FONT POINT-SIZE="9">teacher output never becomes gold by itself</FONT>>,
+    fillcolor="#EAF5EA", color="#2F6B3A"
+  ];
+  noninvert [
+    label=<<B>Never implied</B><BR/><FONT POINT-SIZE="9">contract validity → gold</FONT><BR/><FONT POINT-SIZE="9">request approval → provider success</FONT><BR/><FONT POINT-SIZE="9">failure → not_sent</FONT>>,
+    shape=note, fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+  ];
+
+  extraction -> input [style=dotted, label="same governance invariant"];
+  input -> candidate [label="submit"];
+  candidate -> artifact [label="persist before call"];
+  artifact -> decision [label="exact-digest review"];
+  decision -> corrected [label="needs_correction", color="#B42318", fontcolor="#B42318"];
+  corrected -> accepted [style=invis];
+  decision -> accepted [label="accepted path"];
+  corrected -> artifact [style=dashed, label="re-review", constraint=false];
+  accepted -> noninvert [style=dotted, arrowhead=none];
+}

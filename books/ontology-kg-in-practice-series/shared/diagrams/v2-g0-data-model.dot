@@ -1,0 +1,63 @@
+digraph g0_data_model {
+  graph [
+    rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", margin="0", nodesep="0.28", ranksep="0.30", size="6.5,20", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.12,0.055", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.15, arrowsize=0.7, fontname="DejaVu Sans",
+    fontsize=9, fontcolor="#52606D"
+  ];
+
+  loaded [
+    label=<<B>LoadedSource</B><BR/><FONT POINT-SIZE="9">document ID/key · source metadata · revision</FONT>>,
+    shape=note, fillcolor="#E8F3F1", color="#0F766E"
+  ];
+  dgraph [
+    label=<<B>DocumentGraph</B><BR/><FONT POINT-SIZE="9">one revision · canonical text/digest</FONT><BR/><FONT POINT-SIZE="9">extractor version</FONT>>,
+    fillcolor="#EEF0F3", color="#334E68"
+  ];
+  prop [
+    label=<<B>Proposition</B><BR/><FONT POINT-SIZE="9">occurrence: revision · sentence · span · relation surface</FONT>>,
+    fillcolor="#FFF4E6", color="#B45309"
+  ];
+  ev [
+    label=<<B>EvidenceOccurrence</B><BR/><FONT POINT-SIZE="9">exact quote + span + canonical digest</FONT>>,
+    fillcolor="#E8F3F1", color="#0F766E"
+  ];
+  asrt [
+    label=<<B>Assertion</B><BR/><FONT POINT-SIZE="9">source-independent claim identity within G0</FONT><BR/><FONT POINT-SIZE="9">claim_key + qualifiers + resolution</FONT>>,
+    fillcolor="#EAF5EA", color="#2F6B3A"
+  ];
+  contrib [
+    label=<<B>SourceContribution</B><BR/><FONT POINT-SIZE="9">revision + assertion + proposition + evidence</FONT>>,
+    fillcolor="#E8EDF5", color="#174A7E"
+  ];
+  shared [
+    label=<<B>SharedAssertion / SharedView</B><BR/><FONT POINT-SIZE="9">active support · counts · conflicts · variants</FONT><BR/><FONT POINT-SIZE="9">built_from_contribution_ids</FONT>>,
+    fillcolor="#F3F0FA", color="#6B4FA0"
+  ];
+  labels [
+    label=<<B>Identity derivation</B><BR/><FONT POINT-SIZE="9">proposition_id: revision + span + assertion_id</FONT><BR/><FONT POINT-SIZE="9">evidence_id: revision + span + proposition_id</FONT><BR/><FONT POINT-SIZE="9">contribution_id: revision + assertion_id + evidence_id</FONT>>,
+    shape=note, fillcolor="#F7F8FA", color="#8492A6"
+  ];
+  rule [
+    label=<<B>Revision semantics</B><BR/><FONT POINT-SIZE="9">revise/deactivate without erasing history; delete hides</FONT><BR/><FONT POINT-SIZE="9">contributions; restore reactivates the matching revision.</FONT>>,
+    shape=note, fillcolor="#E8EDF5", color="#174A7E"
+  ];
+
+  loaded -> dgraph [label="ingest revision"];
+  dgraph -> prop [label="extract", style=dashed];
+  prop -> ev [label="locate", style=dashed];
+  prop -> asrt [label="identity", style=dashed];
+  ev -> asrt [style=invis];
+  ev -> contrib [label="supports", style=dashed];
+  asrt -> contrib [label="supported by", style=dashed];
+  contrib -> shared [label="full rebuild over active only"];
+  shared -> labels [style=dotted, arrowhead=none];
+  labels -> rule [style=dotted, arrowhead=none];
+}

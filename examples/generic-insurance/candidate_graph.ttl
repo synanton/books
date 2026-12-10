@@ -1,0 +1,175 @@
+@prefix data: <https://example.org/insurance/data#> .
+@prefix ins: <https://example.org/insurance/ontology#> .
+@prefix tax: <https://example.org/insurance/taxonomy#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# This file is a quarantine zone. Accepted interpretations are promoted by
+# run_demo.py into a distinct trusted graph; ins:CandidateAssertion records
+# and ins:ReviewItem records are never copied as trusted domain facts.
+
+<https://example.org/insurance/contract/document-to-rdf-1.0.0> a ins:MappingContract ;
+    ins:contractVersion "1.0.0" ;
+    ins:contractDigest "ffd357a823da248d0e9d82a0b9f8d606c4f5988fd9050a3c8a66e42aab5968b3" ;
+    ins:ontologyVersion "1.0.0" ;
+    ins:ontologyDigest "2cfac70134401e98aa3879135f33b471fcb3c761a4fca708016e9ff188562544" ;
+    ins:sourcePath "source/policy.txt" ;
+    ins:sourceSha256 "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38" ;
+    dcterms:references <https://example.org/insurance/ontology>, <https://example.org/insurance/taxonomy> .
+
+# P-001: emergency repairs, with all qualifiers represented explicitly.
+data:assertion-P001 a ins:CandidateAssertion ;
+    ins:proposalId "P-001" ;
+    ins:interpretationId "I-001" ;
+    ins:assertedResource data:coverage-emergency-repairs ;
+    ins:mappedByContract <https://example.org/insurance/contract/document-to-rdf-1.0.0> ;
+    prov:wasDerivedFrom data:evidence-P001, data:evidence-P001-currency .
+
+data:coverage-emergency-repairs a ins:CoverageProvision, ins:EmergencyCoverageProvision ;
+    ins:memberOfAssertion data:assertion-P001 ;
+    ins:forPolicy data:policy-SYN-HOME-001 ;
+    ins:covers tax:emergency-repairs ;
+    ins:costBasis "reasonable" ;
+    ins:purpose tax:prevent-further-damage ;
+    ins:hasLimit data:limit-emergency-repairs ;
+    prov:wasDerivedFrom data:evidence-P001, data:evidence-P001-currency .
+
+data:limit-emergency-repairs a ins:MonetaryLimit ;
+    ins:memberOfAssertion data:assertion-P001 ;
+    ins:maximumAmount "2500.00"^^xsd:decimal ;
+    ins:currency "USD" ;
+    ins:limitScope "any one occurrence" ;
+    prov:wasDerivedFrom data:evidence-P001, data:evidence-P001-currency .
+
+# P-002: the exception qualifies only the emergency-repair limit.
+data:assertion-P002 a ins:CandidateAssertion ;
+    ins:proposalId "P-002" ;
+    ins:interpretationId "I-002" ;
+    ins:assertedResource data:exception-emergency-excluded-cause ;
+    ins:mappedByContract <https://example.org/insurance/contract/document-to-rdf-1.0.0> ;
+    prov:wasDerivedFrom data:evidence-P002 .
+
+data:exception-emergency-excluded-cause a ins:LimitException ;
+    ins:memberOfAssertion data:assertion-P002 ;
+    ins:appliesToLimit data:limit-emergency-repairs ;
+    ins:exceptionCause tax:excluded-cause ;
+    ins:exceptionEffect "limit does not apply" ;
+    prov:wasDerivedFrom data:evidence-P002 .
+
+# P-003: first schedule row.
+data:assertion-P003 a ins:CandidateAssertion ;
+    ins:proposalId "P-003" ;
+    ins:interpretationId "I-003" ;
+    ins:assertedResource data:coverage-temporary-accommodation ;
+    ins:mappedByContract <https://example.org/insurance/contract/document-to-rdf-1.0.0> ;
+    prov:wasDerivedFrom data:evidence-P003, data:evidence-P003-currency .
+
+data:coverage-temporary-accommodation a ins:CoverageProvision, ins:ScheduledCoverageProvision ;
+    ins:memberOfAssertion data:assertion-P003 ;
+    ins:forPolicy data:policy-SYN-HOME-001 ;
+    ins:covers tax:temporary-accommodation ;
+    ins:hasLimit data:limit-temporary-accommodation ;
+    prov:wasDerivedFrom data:evidence-P003, data:evidence-P003-currency .
+
+data:limit-temporary-accommodation a ins:MonetaryLimit ;
+    ins:memberOfAssertion data:assertion-P003 ;
+    ins:maximumAmount "1200.00"^^xsd:decimal ;
+    ins:currency "USD" ;
+    ins:limitScope "any one occurrence" ;
+    prov:wasDerivedFrom data:evidence-P003, data:evidence-P003-currency .
+
+# P-004: second schedule row.
+data:assertion-P004 a ins:CandidateAssertion ;
+    ins:proposalId "P-004" ;
+    ins:interpretationId "I-004" ;
+    ins:assertedResource data:coverage-debris-removal ;
+    ins:mappedByContract <https://example.org/insurance/contract/document-to-rdf-1.0.0> ;
+    prov:wasDerivedFrom data:evidence-P004, data:evidence-P004-currency .
+
+data:coverage-debris-removal a ins:CoverageProvision, ins:ScheduledCoverageProvision ;
+    ins:memberOfAssertion data:assertion-P004 ;
+    ins:forPolicy data:policy-SYN-HOME-001 ;
+    ins:covers tax:debris-removal ;
+    ins:hasLimit data:limit-debris-removal ;
+    prov:wasDerivedFrom data:evidence-P004, data:evidence-P004-currency .
+
+data:limit-debris-removal a ins:MonetaryLimit ;
+    ins:memberOfAssertion data:assertion-P004 ;
+    ins:maximumAmount "500.00"^^xsd:decimal ;
+    ins:currency "USD" ;
+    ins:limitScope "any one occurrence" ;
+    prov:wasDerivedFrom data:evidence-P004, data:evidence-P004-currency .
+
+# P-005: deliberately held as an ontology gap, with evidence but no domain claim.
+data:review-P005 a ins:ReviewItem ;
+    ins:reviewProposalId "P-005" ;
+    ins:reviewOutcome "ontology_gap" ;
+    ins:gapDescription "No policy-level exclusion enumeration or membership pattern exists in ontology 1.0.0; exceptionCause is specific to LimitException and is not substituted." ;
+    prov:wasDerivedFrom data:evidence-P005 .
+
+# Exact half-open character spans. The repeated currency spans are intentional:
+# each accepted limit retains its own qualifier-level evidence link.
+data:evidence-P001 a ins:Evidence ;
+    ins:sourceDocument data:document-policy ;
+    ins:sourcePath "source/policy.txt" ;
+    ins:sourceSha256 "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38" ;
+    ins:startOffset "190"^^xsd:nonNegativeInteger ;
+    ins:endOffset "315"^^xsd:nonNegativeInteger ;
+    ins:evidenceText "The insurer will pay the reasonable cost of emergency repairs to prevent further damage, up to $2,500 for any one occurrence." .
+
+data:evidence-P001-currency a ins:Evidence ;
+    ins:sourceDocument data:document-policy ;
+    ins:sourcePath "source/policy.txt" ;
+    ins:sourceSha256 "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38" ;
+    ins:startOffset "158"^^xsd:nonNegativeInteger ;
+    ins:endOffset "171"^^xsd:nonNegativeInteger ;
+    ins:evidenceText "Currency: USD" .
+
+data:evidence-P002 a ins:Evidence ;
+    ins:sourceDocument data:document-policy ;
+    ins:sourcePath "source/policy.txt" ;
+    ins:sourceSha256 "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38" ;
+    ins:startOffset "316"^^xsd:nonNegativeInteger ;
+    ins:endOffset "390"^^xsd:nonNegativeInteger ;
+    ins:evidenceText "This limit does not apply where the damage results from an excluded cause." .
+
+data:evidence-P003 a ins:Evidence ;
+    ins:sourceDocument data:document-policy ;
+    ins:sourcePath "source/policy.txt" ;
+    ins:sourceSha256 "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38" ;
+    ins:startOffset "448"^^xsd:nonNegativeInteger ;
+    ins:endOffset "501"^^xsd:nonNegativeInteger ;
+    ins:evidenceText "Temporary accommodation | $1,200 | any one occurrence" .
+
+data:evidence-P003-currency a ins:Evidence ;
+    ins:sourceDocument data:document-policy ;
+    ins:sourcePath "source/policy.txt" ;
+    ins:sourceSha256 "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38" ;
+    ins:startOffset "158"^^xsd:nonNegativeInteger ;
+    ins:endOffset "171"^^xsd:nonNegativeInteger ;
+    ins:evidenceText "Currency: USD" .
+
+data:evidence-P004 a ins:Evidence ;
+    ins:sourceDocument data:document-policy ;
+    ins:sourcePath "source/policy.txt" ;
+    ins:sourceSha256 "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38" ;
+    ins:startOffset "502"^^xsd:nonNegativeInteger ;
+    ins:endOffset "544"^^xsd:nonNegativeInteger ;
+    ins:evidenceText "Debris removal | $500 | any one occurrence" .
+
+data:evidence-P004-currency a ins:Evidence ;
+    ins:sourceDocument data:document-policy ;
+    ins:sourcePath "source/policy.txt" ;
+    ins:sourceSha256 "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38" ;
+    ins:startOffset "158"^^xsd:nonNegativeInteger ;
+    ins:endOffset "171"^^xsd:nonNegativeInteger ;
+    ins:evidenceText "Currency: USD" .
+
+data:evidence-P005 a ins:Evidence ;
+    ins:sourceDocument data:document-policy ;
+    ins:sourcePath "source/policy.txt" ;
+    ins:sourceSha256 "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38" ;
+    ins:startOffset "546"^^xsd:nonNegativeInteger ;
+    ins:endOffset "617"^^xsd:nonNegativeInteger ;
+    ins:evidenceText "Excluded causes in this synthetic policy: flood and intentional damage." .

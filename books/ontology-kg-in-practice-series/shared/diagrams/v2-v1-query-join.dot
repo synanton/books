@@ -1,0 +1,51 @@
+digraph v1_query_join {
+  graph [
+    rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", margin="0", nodesep="0.28", ranksep="0.30", size="6.5,20", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.12,0.06", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.15, arrowsize=0.7, fontname="DejaVu Sans",
+    fontsize=9, fontcolor="#52606D"
+  ];
+
+  aclaim [label=<<B>Doc A: Acme —owns→ Beta Corp</B>>, fillcolor="#E8F3F1", color="#0F766E"];
+  aquote [label=<<FONT POINT-SIZE="9">evidence: "Acme owns Beta Corp."</FONT>>, shape=note, fillcolor="#F7F8FA", color="#8492A6"];
+  bclaim [label=<<B>Doc B: Bob —works_for→ Beta Corp</B>>, fillcolor="#E8F3F1", color="#0F766E"];
+  bquote [label=<<FONT POINT-SIZE="9">evidence: "Bob works for Beta Corp."</FONT>>, shape=note, fillcolor="#F7F8FA", color="#8492A6"];
+  join [
+    label=<<B>Shared binding: Beta Corp</B><BR/><FONT POINT-SIZE="9">identity join, not merged evidence</FONT>>,
+    shape=diamond, style="filled", fillcolor="#FFF8E5", color="#8A6D1D", fontcolor="#102A43"
+  ];
+  answer [
+    label=<<B>Selected answer: Acme</B><BR/><FONT POINT-SIZE="9">multi_source_support = true</FONT><BR/><FONT POINT-SIZE="9">cross_document_composition = true</FONT>>,
+    fillcolor="#EAF5EA", color="#2F6B3A"
+  ];
+  note [
+    label=<<B>Separate source evidence remains</B><BR/><FONT POINT-SIZE="9">Each path step keeps its own document, revision, span,</FONT><BR/><FONT POINT-SIZE="9">and quote; the join does not merge the passages.</FONT>>,
+    shape=note, fillcolor="#E8EDF5", color="#174A7E"
+  ];
+  v1 [
+    label=<<B>V1 status: implemented/test-backed</B><BR/><FONT POINT-SIZE="9">controlled graph-pattern query slice</FONT>>,
+    fillcolor="#EAF5EA", color="#2F6B3A"
+  ];
+  q0 [
+    label=<<B>Q0 status: contract-only</B><BR/><FONT POINT-SIZE="9">richer semantics; fixtures not executed</FONT>>,
+    fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12", style="rounded,filled,dashed"
+  ];
+
+  aclaim -> aquote [style=dotted];
+  aquote -> bclaim [style=invis];
+  bclaim -> bquote [style=dotted];
+  aclaim -> join [label="owns edge"];
+  bclaim -> join [label="works_for edge"];
+  bquote -> join [style=invis];
+  join -> answer [label="compose"];
+  answer -> note [style=dotted, arrowhead=none];
+  note -> v1 [style=invis];
+  v1 -> q0 [style=dotted, label="status boundary"];
+}

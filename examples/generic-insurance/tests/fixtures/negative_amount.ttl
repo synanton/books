@@ -1,0 +1,5 @@
+@prefix data: <https://example.org/insurance/data#> .
+@prefix ins: <https://example.org/insurance/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+data:limit-emergency-repairs ins:maximumAmount "-2500.00"^^xsd:decimal .

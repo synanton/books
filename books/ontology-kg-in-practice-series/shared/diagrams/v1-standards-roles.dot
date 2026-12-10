@@ -1,0 +1,115 @@
+digraph standards_roles {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    fontname="DejaVu Sans",
+    fontsize=11,
+    pad="0.14",
+    nodesep="0.26",
+    ranksep="0.34",
+    size="6.5,8.0",
+    ratio=compress
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="DejaVu Sans",
+    fontsize=10,
+    penwidth=1.2,
+    margin="0.10,0.07",
+    color="#8FB3C9",
+    fillcolor="#EEF5F9",
+    fontcolor="#102A43",
+    width=1.55
+  ];
+  edge [
+    color="#52606D",
+    penwidth=1.15,
+    arrowsize=0.7,
+    fontname="DejaVu Sans",
+    fontsize=9,
+    fontcolor="#52606D"
+  ];
+
+  rdf [
+    label=<<B>RDF data + named graphs</B><BR/><FONT POINT-SIZE="9">asserted triples · dataset boundaries</FONT>>,
+    fillcolor="#EEF0F3",
+    color="#334E68",
+    width=3.0
+  ];
+
+  subgraph cluster_semantics {
+    label=<<B>SEMANTIC + QUERY LANE</B>>;
+    labeljust=l;
+    labelloc=t;
+    style="rounded,dashed";
+    color="#1D4ED8";
+    fontcolor="#1D4ED8";
+    penwidth=1.2;
+    margin=8;
+
+    entail [
+      label=<<B>RDFS / OWL</B><BR/><FONT POINT-SIZE="9">entailment · declared regime</FONT>>,
+      fillcolor="#EAF2FB",
+      color="#1D4ED8"
+    ];
+    answers [
+      label=<<B>SPARQL answers</B><BR/><FONT POINT-SIZE="9">dataset-scoped rows</FONT>>,
+      fillcolor="#E6F6FA",
+      color="#0E7490"
+    ];
+    entail -> answers;
+  }
+
+  subgraph cluster_validation {
+    label=<<B>BOUNDED VALIDATION LANE</B>>;
+    labeljust=l;
+    labelloc=t;
+    style="rounded,dashed";
+    color="#2F6B3A";
+    fontcolor="#2F6B3A";
+    penwidth=1.2;
+    margin=8;
+
+    shacl [
+      label=<<B>SHACL report</B><BR/><FONT POINT-SIZE="9">targets + constraints</FONT>>,
+      fillcolor="#EAF5EA",
+      color="#2F6B3A"
+    ];
+    accept [
+      label=<<B>Local acceptance</B><BR/><FONT POINT-SIZE="9">disposition + policy</FONT>>,
+      fillcolor="#EAF5EA",
+      color="#2F6B3A"
+    ];
+    shacl -> accept;
+  }
+
+  subgraph cluster_provenance {
+    label=<<B>PROVENANCE LANE</B>>;
+    labeljust=l;
+    labelloc=t;
+    style="rounded,dashed";
+    color="#6B4FA0";
+    fontcolor="#6B4FA0";
+    penwidth=1.2;
+    margin=8;
+
+    psrc [
+      label=<<B>Source + review</B><BR/><FONT POINT-SIZE="9">extraction activities + agents</FONT>>,
+      fillcolor="#E8F3F1",
+      color="#0F766E"
+    ];
+    prov [
+      label=<<B>PROV-O lineage</B><BR/><FONT POINT-SIZE="9">derivation + responsibility</FONT>>,
+      fillcolor="#F3F0FA",
+      color="#6B4FA0"
+    ];
+    psrc -> prov;
+  }
+
+  rdf -> entail [label="semantics"];
+  rdf -> shacl [label="validation"];
+
+  { rank=same; entail; shacl; psrc; }
+  { rank=same; answers; accept; prov; }
+}

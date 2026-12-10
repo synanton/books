@@ -1,0 +1,27 @@
+{
+  "captured_at": "2026-12-10",
+  "verification_method": "read-only repository and document inspection during book planning; no full test suites were run",
+  "repositories": {
+    "graphlab": {
+      "commit": "eb298dc14454e67392193dc59b0a81c5170beeb4",
+      "branch": "feature/tokenization-v1",
+      "implemented_test_backed": ["G0 document graphs and lifecycle", "G1 explicit ontology projections and registries", "V1 controlled graph queries and evidence paths", "DP2 model/fixture orchestration", "offline Ontony sidecar consumer", "bounded source-local token candidate generation"],
+      "recorded_results": ["E1 controlled representation comparison", "DP3 development run with adjudication pending", "VS2 real-document maintenance artifacts", "H0 reference benchmark"],
+      "contract_or_design_only": ["Q0 retrieval engine", "token store and postings index", "canonical construction engine", "configuration binding execution", "SCEP connector", "production platform deployment"]
+    },
+    "ontony": {
+      "commit": "76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3",
+      "branch": "research/task21-v04-semantic-audit",
+      "implemented_test_backed": ["strict InsRel and extraction contracts", "synthetic data and validation", "family-disjoint splits", "deterministic chunking", "table evidence extraction", "HITL workflows", "backend-neutral inference harness", "evaluation", "offline GraphLab adapters"],
+      "recorded_results": ["v0.4 semantic audit", "historical QLoRA pilot with no extraction-quality improvement", "32-document chunking report", "table-header reconstruction report"],
+      "contract_or_design_only": ["InsRel-4K benchmark", "live SCEP integration", "live GraphLab persistence integration", "production extraction service", "validated fine-tuning improvement"],
+      "publication_warning": "The current v3 QLoRA runner has an unverified NameError path and must not be published as a working tutorial."
+    },
+    "content_extractor": {
+      "commit": "c58a097c3a6bb0744b3ea929a5a8a5512375d72e",
+      "branch": "main",
+      "implemented_test_backed": ["SCEP protobuf payload and service contracts", "Markdown canonical-text and source-coordinate profile"],
+      "qualifications": ["Schema support is not universal adapter support", "PDF canonical ranges and new evidence fields require separate verification", "No Ontony or GraphLab-specific runtime handoff API was found"]
+    }
+  }
+}

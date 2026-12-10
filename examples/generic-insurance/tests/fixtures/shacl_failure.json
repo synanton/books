@@ -1,0 +1,9 @@
+{
+  "proposal_id": "P-001",
+  "disposition_remains": "accept",
+  "subject": "https://example.org/insurance/data#limit-emergency-repairs",
+  "predicate": "https://example.org/insurance/ontology#maximumAmount",
+  "replacement_ttl": "tests/fixtures/negative_amount.ttl",
+  "expected_gate": "candidate_shacl",
+  "why_invalid": "An accepted interpretation must not bypass the non-negative monetary-limit constraint."
+}

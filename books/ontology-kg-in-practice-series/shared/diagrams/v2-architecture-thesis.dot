@@ -1,0 +1,64 @@
+digraph architecture_thesis {
+  graph [
+    rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", margin="0", nodesep="0.28", ranksep="0.32", size="6.5,20", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.12,0.055", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.15, arrowsize=0.7, fontname="DejaVu Sans",
+    fontsize=9, fontcolor="#52606D"
+  ];
+
+  concerns [
+    label=<<B>Cross-cutting concerns</B><BR/><FONT POINT-SIZE="9">Consistency: version pins and derivation signatures</FONT><BR/><FONT POINT-SIZE="9">Security: eligibility before ranking</FONT><BR/><FONT POINT-SIZE="9">Time: observation, validity, policy epoch</FONT>>,
+    fillcolor="#E8EDF5", color="#174A7E", style="rounded,filled,dashed"
+  ];
+  sources [
+    label=<<B>External source versions</B><BR/><FONT POINT-SIZE="9">immutable revisions · digests · rights</FONT>>,
+    shape=note, fillcolor="#E8F3F1", color="#0F766E"
+  ];
+  evidence [
+    label=<<B>Extraction evidence</B><BR/><FONT POINT-SIZE="9">canonical text · exact coordinates</FONT><BR/><FONT POINT-SIZE="9">governed derivation lifecycle</FONT>>,
+    fillcolor="#E8F3F1", color="#0F766E"
+  ];
+  interpretation [
+    label=<<B>Semantic interpretation</B><BR/><FONT POINT-SIZE="9">bounded ontology slice · rationale</FONT><BR/><FONT POINT-SIZE="9">abstention preserved</FONT>>,
+    fillcolor="#EAF2FB", color="#1D4ED8"
+  ];
+  canonical [
+    label=<<B>Canonical knowledge</B><BR/><FONT POINT-SIZE="9">accepted claims · identity ledger</FONT><BR/><FONT POINT-SIZE="9">provenance and version pins</FONT>>,
+    fillcolor="#EEF0F3", color="#334E68"
+  ];
+  projections [
+    label=<<B>Heterogeneous materialized projections</B><BR/><FONT POINT-SIZE="9">Lexical (BM25) · Vector (embeddings)</FONT><BR/><FONT POINT-SIZE="9">Graph (entities/edges) · Analytics (aggregates)</FONT>>,
+    fillcolor="#F3F0FA", color="#6B4FA0"
+  ];
+  retrieval [
+    label=<<B>Authorized, temporal retrieval</B><BR/><FONT POINT-SIZE="9">answers · abstentions · exact citations</FONT>>,
+    fillcolor="#E6F6FA", color="#0E7490"
+  ];
+
+  sources -> evidence [label="governed ingest"];
+  evidence -> interpretation [label="proposals"];
+  interpretation -> canonical [label="accepted only"];
+  canonical -> projections [label="derive"];
+  projections -> retrieval [label="eligible views"];
+  retrieval -> concerns [style=dotted, label="applies throughout"];
+
+  changeset [label=<<B>Change set</B>>, shape=note, fillcolor="#F7F8FA", color="#8492A6"];
+  resolutor [label=<<B>Resolutor impact plan</B>>, fillcolor="#EAF5EA", color="#2F6B3A"];
+  equalix [label=<<B>Equalix coordination</B>>, fillcolor="#EAF5EA", color="#2F6B3A"];
+  changeset -> resolutor -> equalix [style=dashed];
+  equalix -> projections [style=dashed, label="invalidate + rebuild", constraint=false];
+
+  note -> changeset [style=invis];
+  note [
+    label=<<B>Design-only status</B><BR/><FONT POINT-SIZE="9">The integrated cross-plane loop, including secure</FONT><BR/><FONT POINT-SIZE="9">recalculation and point-in-time behavior, is an</FONT><BR/><FONT POINT-SIZE="9">architectural objective. Components do not establish it.</FONT>>,
+    shape=note, fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+  ];
+  concerns -> note [style=dotted, arrowhead=none];
+}

@@ -1,0 +1,94 @@
+digraph responsibility_map {
+  graph [
+    rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.12", nodesep="0.24", ranksep="0.28", newrank=true,
+    size="6.5,8.0", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.11,0.05", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.15, arrowsize=0.7, fontname="DejaVu Sans",
+    fontsize=9, fontcolor="#52606D"
+  ];
+
+  subgraph cluster_main {
+    label=<<B>RESPONSIBILITY CHAIN</B>>;
+    labeljust=l; labelloc=t; style="rounded,dashed";
+    color="#174A7E"; fontcolor="#174A7E"; penwidth=1.25; margin=9;
+
+    sources [
+      label=<<B>External sources</B><BR/><FONT POINT-SIZE="9">bytes · tables · revisions</FONT>>,
+      shape=note, fillcolor="#E8F3F1", color="#0F766E"
+    ];
+    platform [
+      label=<<B>Platform / Ingestion</B><BR/><FONT POINT-SIZE="9">source identity · versions · policy</FONT><BR/><FONT POINT-SIZE="9">security · provenance</FONT>>,
+      fillcolor="#E8EDF5", color="#174A7E"
+    ];
+    scep [
+      label=<<B>SCEP</B><BR/><FONT POINT-SIZE="9">structural payload · elements · locations</FONT><BR/><FONT POINT-SIZE="9">extraction lineage</FONT>>,
+      fillcolor="#E8F3F1", color="#0F766E"
+    ];
+    ontony [
+      label=<<B>Ontony</B><BR/><FONT POINT-SIZE="9">semantic proposals · ontology interpretation</FONT><BR/><FONT POINT-SIZE="9">qualifiers · abstention</FONT>>,
+      fillcolor="#FFF4E6", color="#B45309"
+    ];
+    graphlab [
+      label=<<B>GraphLab</B><BR/><FONT POINT-SIZE="9">source-scoped G0 graphs</FONT><BR/><FONT POINT-SIZE="9">target canonical identity and conflicts</FONT>>,
+      fillcolor="#EEF0F3", color="#334E68"
+    ];
+    projections [
+      label=<<B>G1 ontology projections</B><BR/><FONT POINT-SIZE="9">search / retrieval / analytics views</FONT>>,
+      fillcolor="#F3F0FA", color="#6B4FA0"
+    ];
+    gap [
+      label=<<B>No verified live connector</B><BR/><FONT POINT-SIZE="9">Evidence does not establish the full</FONT><BR/><FONT POINT-SIZE="9">SCEP → Ontony → GraphLab → Platform runtime.</FONT>>,
+      shape=note, fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+    ];
+
+    sources -> platform [label="intended flow"];
+    platform -> scep [label="intended flow"];
+    scep -> ontony [
+      label="intended (not verified live)", style=dashed,
+      color="#B42318", fontcolor="#B42318"
+    ];
+    ontony -> graphlab [
+      label="intended (not verified live)", style=dashed,
+      color="#B42318", fontcolor="#B42318"
+    ];
+    graphlab -> projections [label="implemented G0/G1 slice"];
+    projections -> gap [style=dotted, arrowhead=none];
+  }
+
+  subgraph cluster_side {
+    label=<<B>SIDE RESPONSIBILITIES</B>>;
+    labeljust=l; labelloc=t; style="rounded,dashed";
+    color="#2F6B3A"; fontcolor="#2F6B3A"; penwidth=1.25; margin=9;
+
+    changeset [label=<<B>Change set</B>>, shape=note, fillcolor="#F7F8FA", color="#8492A6"];
+    resolutor [
+      label=<<B>Resolutor</B><BR/><FONT POINT-SIZE="9">affected-state plan from a pinned</FONT><BR/><FONT POINT-SIZE="9">change set and dependency DAG</FONT>>,
+      fillcolor="#EAF5EA", color="#2F6B3A"
+    ];
+    equalix [
+      label=<<B>Equalix</B><BR/><FONT POINT-SIZE="9">controlled coordination: priority,</FONT><BR/><FONT POINT-SIZE="9">concurrency, retry policy</FONT>>,
+      fillcolor="#EAF5EA", color="#2F6B3A"
+    ];
+    modelreq [label=<<B>Model request</B>>, shape=note, fillcolor="#F7F8FA", color="#8492A6"];
+    gpu [
+      label=<<B>GPU Runtime</B><BR/><FONT POINT-SIZE="9">physical execution · batching · leases</FONT><BR/><FONT POINT-SIZE="9">isolation</FONT>>,
+      fillcolor="#EAF2FB", color="#1D4ED8"
+    ];
+    legend [
+      label=<<B>Legend</B><BR/><FONT POINT-SIZE="9">solid = intended responsibility flow</FONT><BR/><FONT POINT-SIZE="9">red dashed = no verified live connector</FONT><BR/><FONT POINT-SIZE="9">grey dotted = target/not implemented</FONT>>,
+      shape=note, fillcolor="#F7F8FA", color="#8492A6"
+    ];
+
+    changeset -> resolutor -> equalix;
+    equalix -> modelreq [style=invis];
+    modelreq -> gpu [label="via Platform\nexecution contract", style=dashed];
+    gpu -> legend [style=invis];
+  }
+}

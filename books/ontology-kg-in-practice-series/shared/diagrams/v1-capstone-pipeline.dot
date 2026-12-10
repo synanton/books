@@ -1,0 +1,110 @@
+digraph capstone_pipeline {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    fontname="DejaVu Sans",
+    fontsize=11,
+    pad="0.16",
+    nodesep="0.30",
+    ranksep="0.24",
+    size="6.5,10.0",
+    ratio=compress
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="DejaVu Sans",
+    fontsize=10,
+    penwidth=1.2,
+    margin="0.13,0.065",
+    color="#8FB3C9",
+    fillcolor="#EEF5F9",
+    fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D",
+    penwidth=1.15,
+    arrowsize=0.7,
+    fontname="DejaVu Sans",
+    fontsize=9,
+    fontcolor="#52606D"
+  ];
+
+  source [
+    label=<<B>source/policy.txt + contract.json</B><BR/><FONT POINT-SIZE="9">pinned source · ontology + taxonomy digests</FONT>>,
+    fillcolor="#E8F3F1",
+    color="#0F766E",
+    peripheries=2
+  ];
+  proposals [
+    label=<<B>proposals.jsonl</B><BR/><FONT POINT-SIZE="9">authored source-level fixtures · exact evidence</FONT>>,
+    fillcolor="#FFF4E6",
+    color="#B45309"
+  ];
+  interpretations [
+    label=<<B>interpretations.jsonl</B><BR/><FONT POINT-SIZE="9">versioned mappings + dispositions</FONT>>,
+    fillcolor="#EAF2FB",
+    color="#1D4ED8"
+  ];
+  validation [
+    label=<<B>Deterministic validation</B><BR/><FONT POINT-SIZE="9">versions · evidence · identity · SHACL</FONT>>,
+    fillcolor="#EAF5EA",
+    color="#2F6B3A"
+  ];
+  candidate [
+    label=<<B>candidate_graph.ttl</B><BR/><FONT POINT-SIZE="9">quarantined candidates + review items</FONT>>,
+    fillcolor="#EEF0F3",
+    color="#334E68"
+  ];
+  gate [
+    label=<<B>PROMOTION GATE</B><BR/><FONT POINT-SIZE="9">accepted only · fail closed</FONT>>,
+    shape=diamond,
+    style="filled",
+    fillcolor="#FFF8E5",
+    color="#8A6D1D",
+    width=2.5,
+    height=0.9
+  ];
+  held [
+    label=<<B>Held / review only</B><BR/><FONT POINT-SIZE="9">for example P-005 ontology gap</FONT>>,
+    fillcolor="#FDECEC",
+    color="#B42318"
+  ];
+  trusted [
+    label=<<B>trusted_seed.ttl → build/trusted_graph.ttl</B><BR/><FONT POINT-SIZE="9">accepted assertions + reviewed context</FONT>>,
+    fillcolor="#EEF0F3",
+    color="#334E68",
+    peripheries=2
+  ];
+  queries [
+    label=<<B>queries/*.rq + query_expectations.json</B><BR/><FONT POINT-SIZE="9">declared graphs · columns · exact rows</FONT>>,
+    fillcolor="#E6F6FA",
+    color="#0E7490"
+  ];
+  results [
+    label=<<B>build/query_results.json</B><BR/><FONT POINT-SIZE="9">answers + exact source-span citation check</FONT>>,
+    fillcolor="#E6F6FA",
+    color="#0E7490"
+  ];
+  manifest [
+    label=<<B>Run manifest</B><BR/><FONT POINT-SIZE="9">input digests · cache key · run directory</FONT>>,
+    fillcolor="#E8EDF5",
+    color="#174A7E",
+    style="rounded,filled,dashed"
+  ];
+
+  source -> proposals [label="chunk + extract"];
+  proposals -> interpretations [label="interpret"];
+  interpretations -> validation [label="candidates"];
+  validation -> candidate [label="checks pass"];
+  candidate -> gate [label="promotion request"];
+  gate -> trusted [label="accepted only", color="#2F6B3A", fontcolor="#2F6B3A"];
+  gate -> held [label="held", color="#B42318", fontcolor="#B42318", constraint=false];
+  trusted -> queries [label="query"];
+  queries -> results [label="expected rows"];
+
+  manifest -> gate [style=dotted, label="binds inputs", constraint=false];
+  manifest -> results [style=dotted, label="records run", constraint=false];
+
+  { rank=same; gate; held; }
+}

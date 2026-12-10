@@ -1,0 +1,9 @@
+{
+  "proposal_id": "P-001",
+  "evidence_patch": {
+    "start": 0,
+    "end": 125
+  },
+  "expected_gate": "evidence_span",
+  "why_invalid": "The offsets have valid bounds but select the document heading rather than P-001's unchanged exact surface."
+}

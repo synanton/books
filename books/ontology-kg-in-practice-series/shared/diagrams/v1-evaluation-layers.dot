@@ -1,0 +1,99 @@
+digraph evaluation_layers {
+  graph [
+    rankdir=LR,
+    bgcolor="white",
+    fontname="DejaVu Sans",
+    fontsize=11,
+    pad="0.14",
+    nodesep="0.14",
+    ranksep="0.32",
+    size="6.5,8.0",
+    ratio=compress
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="DejaVu Sans",
+    fontsize=10,
+    penwidth=1.2,
+    margin="0.10,0.065",
+    color="#8FB3C9",
+    fillcolor="#EEF5F9",
+    fontcolor="#102A43",
+    width=1.7
+  ];
+  edge [
+    color="#52606D",
+    penwidth=0.9,
+    arrowsize=0.55,
+    fontname="DejaVu Sans",
+    fontsize=8.5,
+    fontcolor="#52606D"
+  ];
+
+  sources [
+    label=<<B>Adjudicated families</B><BR/><FONT POINT-SIZE="9">+ frozen reference</FONT>>,
+    fillcolor="#E8F3F1",
+    color="#0F766E",
+    width=1.85
+  ];
+
+  contract [
+    label=<<B>Contract</B><BR/><FONT POINT-SIZE="8.5">parse · schema · chunks</FONT>>,
+    fillcolor="#FFF4E6",
+    color="#B45309"
+  ];
+  evidence [
+    label=<<B>Evidence</B><BR/><FONT POINT-SIZE="8.5">quote · span · revision</FONT>>,
+    fillcolor="#E8F3F1",
+    color="#0F766E"
+  ];
+  assertion [
+    label=<<B>Assertion</B><BR/><FONT POINT-SIZE="8.5">participants · qualifiers</FONT>>,
+    fillcolor="#FFF4E6",
+    color="#B45309"
+  ];
+  mapping [
+    label=<<B>Mapping</B><BR/><FONT POINT-SIZE="8.5">class · relation · gaps</FONT>>,
+    fillcolor="#EAF2FB",
+    color="#1D4ED8"
+  ];
+  identity [
+    label=<<B>Identity + projection</B><BR/><FONT POINT-SIZE="8.5">merge · split · lineage</FONT>>,
+    fillcolor="#EEF0F3",
+    color="#334E68"
+  ];
+  retrieval [
+    label=<<B>Retrieval</B><BR/><FONT POINT-SIZE="8.5">answer · abstention</FONT>>,
+    fillcolor="#E6F6FA",
+    color="#0E7490"
+  ];
+  citation [
+    label=<<B>Citation</B><BR/><FONT POINT-SIZE="8.5">precision · recall</FONT>>,
+    fillcolor="#F3F0FA",
+    color="#6B4FA0"
+  ];
+
+  panel [
+    label=<<B>Decision panel</B><BR/><FONT POINT-SIZE="9">+ release report</FONT>>,
+    fillcolor="#E8EDF5",
+    color="#174A7E",
+    width=1.85
+  ];
+
+  sources -> contract;
+  sources -> evidence;
+  sources -> assertion;
+  sources -> mapping;
+  sources -> identity;
+  sources -> retrieval;
+  sources -> citation;
+
+  contract -> panel;
+  evidence -> panel;
+  assertion -> panel;
+  mapping -> panel;
+  identity -> panel;
+  retrieval -> panel;
+  citation -> panel;
+}

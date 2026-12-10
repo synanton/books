@@ -1,0 +1,36 @@
+digraph invalidation_protocol {
+  graph [
+    rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", margin="0", nodesep="0.28", ranksep="0.28", size="6.5,20", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.12,0.055", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.15, arrowsize=0.7, fontname="DejaVu Sans",
+    fontsize=9, fontcolor="#52606D"
+  ];
+
+  change [label=<<B>Committed source / contract change</B><BR/><FONT POINT-SIZE="9">immutable version + observation cut</FONT>>, fillcolor="#E8F3F1", color="#0F766E"];
+  impact [label=<<B>Dependency impact</B><BR/><FONT POINT-SIZE="9">Descendants(n) from the explicit dependency DAG</FONT>>, fillcolor="#EAF5EA", color="#2F6B3A"];
+  plan [label=<<B>Resolutor plan</B><BR/><FONT POINT-SIZE="9">sealed plan · input snapshot · expected signatures</FONT>>, fillcolor="#EAF5EA", color="#2F6B3A"];
+  workflow [label=<<B>Durable workflow</B><BR/><FONT POINT-SIZE="9">persist plan and stages; resume at the original cut</FONT>>, fillcolor="#E8EDF5", color="#174A7E"];
+  equalix [label=<<B>Equalix coordination</B><BR/><FONT POINT-SIZE="9">fair, bounded scheduling; idempotent workers</FONT>>, fillcolor="#EAF5EA", color="#2F6B3A"];
+  rebuild [label=<<B>Rebuild + validate</B><BR/><FONT POINT-SIZE="9">staged artifacts · reports · security closure</FONT>>, fillcolor="#FFF4E6", color="#B45309"];
+  outcome [
+    label=<<B>Publish or quarantine</B><BR/><FONT POINT-SIZE="9">publish: atomic release-pointer change</FONT><BR/><FONT POINT-SIZE="9">quarantine: invalid evidence · denial · poison input</FONT>>,
+    fillcolor="#EAF5EA", color="#2F6B3A"
+  ];
+  history [label=<<B>Rollback + history</B><BR/><FONT POINT-SIZE="9">retain prior artifacts and publication events</FONT><BR/><FONT POINT-SIZE="9">reconciliation scans</FONT>>, fillcolor="#E8EDF5", color="#174A7E"];
+  note [
+    label=<<B>Design-only status</B><BR/><FONT POINT-SIZE="9">The full pipeline is design-only. Only a narrower AAP-2</FONT><BR/><FONT POINT-SIZE="9">annotation-definition recalculation slice is implemented/</FONT><BR/><FONT POINT-SIZE="9">test-backed; no integration, durable recovery, or</FONT><BR/><FONT POINT-SIZE="9">projection publication is demonstrated.</FONT>>,
+    shape=note, fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+  ];
+
+  change -> impact -> plan -> workflow -> equalix -> rebuild;
+  rebuild -> outcome [label="barrier checks"];
+  outcome -> history [style=dashed, label="rollback / repair"];
+  history -> note [style=dotted, arrowhead=none];
+}

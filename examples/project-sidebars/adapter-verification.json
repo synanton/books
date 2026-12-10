@@ -1,0 +1,94 @@
+{
+  "verification_id": "ontony-graphlab-adapter-2026-12-10",
+  "captured_at": "2026-12-10",
+  "status": "executed_successfully_limited_offline_adapter_tests",
+  "scope": {
+    "full_suites_run": false,
+    "live_integration_run": false,
+    "construction_or_publication_run": false,
+    "provider_or_model_calls": false,
+    "private_data_used": false,
+    "env_files_used": false,
+    "packages_installed": false,
+    "public_synthetic_fixtures_only": true
+  },
+  "working_directory": "/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph",
+  "environment": {
+    "interpreter": "/home/aminin/workspace/synanton/graphlab/.venv/bin/python",
+    "python": "3.14.7",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "pytest": "9.2.0",
+    "pydantic": "2.14.4",
+    "bytecode_writes_disabled": true,
+    "pytest_cache_disabled": true,
+    "note": "The existing GraphLab environment supplied pytest and pydantic for both selected test files, including the Ontony-side file. No environment was created or modified."
+  },
+  "repositories": {
+    "graphlab": {
+      "path": "/home/aminin/workspace/synanton/graphlab",
+      "branch": "feature/tokenization-v1",
+      "commit_before": "eb298dc14454e67392193dc59b0a81c5170beeb4",
+      "commit_after": "eb298dc14454e67392193dc59b0a81c5170beeb4",
+      "porcelain_status_after": ""
+    },
+    "ontony": {
+      "path": "/home/aminin/workspace/synanton/ontony",
+      "branch": "research/task21-v04-semantic-audit",
+      "commit_before": "76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3",
+      "commit_after": "76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3",
+      "porcelain_status_after": ""
+    }
+  },
+  "runs": [
+    {
+      "name": "graphlab_sidecar_consumer",
+      "repository": "graphlab",
+      "commit": "eb298dc14454e67392193dc59b0a81c5170beeb4",
+      "command": "PYTHONDONTWRITEBYTECODE=1 \"/home/aminin/workspace/synanton/graphlab/.venv/bin/python\" -m pytest \"/home/aminin/workspace/synanton/graphlab/tests/test_ontony_adapter.py\" -p no:cacheprovider",
+      "exit_code": 0,
+      "tests_collected": 21,
+      "tests_passed": 21,
+      "tests_failed": 0,
+      "duration_seconds": 0.03,
+      "result_line": "21 passed in 0.03s",
+      "fixture_paths": [
+        "/home/aminin/workspace/synanton/graphlab/examples/ontony/sidecar-ontony-to-graphlab.json",
+        "/home/aminin/workspace/synanton/graphlab/examples/ontony/sidecar-graphlab-to-ontony.json"
+      ]
+    },
+    {
+      "name": "ontony_bidirectional_adapter",
+      "repository": "ontony",
+      "commit": "76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3",
+      "command": "PYTHONDONTWRITEBYTECODE=1 \"/home/aminin/workspace/synanton/graphlab/.venv/bin/python\" -m pytest \"/home/aminin/workspace/synanton/ontony/tests/test_graphlab_adapter.py\" -p no:cacheprovider",
+      "exit_code": 0,
+      "tests_collected": 22,
+      "tests_passed": 22,
+      "tests_failed": 0,
+      "duration_seconds": 0.18,
+      "result_line": "22 passed in 0.18s",
+      "pytest_rootdir": "/home/aminin/workspace/synanton/ontony",
+      "fixture_paths": [
+        "/home/aminin/workspace/synanton/ontony/tests/fixtures/graphlab_adapter/examples.json",
+        "/home/aminin/workspace/synanton/ontony/docs/contracts/schemas/ontony-graphlab-adapter-0.1.0.schema.json"
+      ]
+    }
+  ],
+  "verified_behavior": [
+    "sidecar adapter and G0/canonicalization version pinning",
+    "strict unknown-field and summary validation",
+    "lossless, extension-preserved, quarantined, and rejected outcome invariants",
+    "only eligible lossless direct asserted records returned through graph_edges",
+    "abstention, derived-assertion, and extension edge-leak prevention",
+    "explicit mapping and digest mismatch handling",
+    "native GraphLab and Ontony identity separation",
+    "evidence quote, span, revision, and canonical-digest validation",
+    "inferred-assertion premise retention"
+  ],
+  "limitations": [
+    "Only the two named test files were executed; no full repository suite was run.",
+    "Results apply to the pinned synthetic fixtures and tested negative mutations, not arbitrary adapter versions or semantic extraction quality.",
+    "No SCEP connector, model/provider, private corpus, storage mutation, canonical construction, automatic merge, publication, or live service was exercised.",
+    "Passing adapter tests do not establish adjudicated acceptance or trusted graph publication."
+  ]
+}

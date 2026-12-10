@@ -1,0 +1,42 @@
+digraph invalidation_dag {
+  graph [
+    rankdir=LR, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", nodesep="0.24", ranksep="0.38", size="6.5,5.2", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.11,0.055", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.05, arrowsize=0.65,
+    fontname="DejaVu Sans", fontsize=8.5, fontcolor="#52606D"
+  ];
+
+  contract555 [label=<<B>contract-555</B><BR/><FONT POINT-SIZE="9">v154 · changed</FONT>>, fillcolor="#FFF4E6", color="#B45309"];
+  customer [label=<<B>customer-123</B><BR/><FONT POINT-SIZE="9">v781</FONT>>];
+  policy [label=<<B>policy-doc</B><BR/><FONT POINT-SIZE="9">v42</FONT>>];
+  businessX [label=<<B>business-123/X</B>>, fillcolor="#EAF5EA", color="#2F6B3A"];
+  chunkX [label=<<B>chunk/X</B>>];
+  embeddingX [label=<<B>embedding/X</B>>];
+  vectorX [label=<<B>vector-partition/X</B>>, fillcolor="#F3F0FA", color="#6B4FA0"];
+  graphX [label=<<B>graph-assertion/X</B>>];
+  lexicalX [label=<<B>lexical-record/X</B>>];
+
+  contract777 [label=<<B>contract-777</B><BR/><FONT POINT-SIZE="9">v900</FONT>>];
+  businessY [label=<<B>business-777/Y</B>>, fillcolor="#EAF5EA", color="#2F6B3A"];
+  lexicalY [label=<<B>lexical-record/Y</B>>, fillcolor="#F3F0FA", color="#6B4FA0"];
+
+  { rank=same; contract555; customer; policy; }
+  contract555 -> businessX [label="depends on"];
+  customer -> businessX [label="depends on"];
+  policy -> businessX [label="depends on"];
+  businessX -> chunkX [label="derives"];
+  businessX -> lexicalX [label="derives"];
+  businessX -> graphX [label="derives"];
+  chunkX -> embeddingX [label="derives"];
+  embeddingX -> vectorX [label="derives"];
+
+  contract777 -> businessY [label="derives"];
+  businessY -> lexicalY [label="derives"];
+}

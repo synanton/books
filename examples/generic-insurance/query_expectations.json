@@ -1,0 +1,46 @@
+{
+  "queries": {
+    "01_emergency_limit.rq": {
+      "graph": "trusted",
+      "columns": ["policyNumber", "benefit", "amount", "currency", "scope", "costBasis"],
+      "rows": [
+        {"policyNumber": "SYN-HOME-001", "benefit": "Emergency repairs", "amount": "2500.00", "currency": "USD", "scope": "any one occurrence", "costBasis": "reasonable"}
+      ]
+    },
+    "02_limit_exception.rq": {
+      "graph": "trusted",
+      "columns": ["amount", "currency", "cause", "effect", "evidenceText"],
+      "rows": [
+        {"amount": "2500.00", "currency": "USD", "cause": "Excluded cause", "effect": "limit does not apply", "evidenceText": "This limit does not apply where the damage results from an excluded cause."}
+      ]
+    },
+    "03_schedule_limits.rq": {
+      "graph": "trusted",
+      "columns": ["benefit", "amount", "currency", "scope"],
+      "rows": [
+        {"benefit": "Debris removal", "amount": "500.00", "currency": "USD", "scope": "any one occurrence"},
+        {"benefit": "Temporary accommodation", "amount": "1200.00", "currency": "USD", "scope": "any one occurrence"}
+      ]
+    },
+    "04_evidence_lineage.rq": {
+      "graph": "trusted",
+      "columns": ["proposalId", "interpretationId", "start", "end", "evidenceText", "contractDigest"],
+      "rows": [
+        {"proposalId": "P-001", "interpretationId": "I-001", "start": "158", "end": "171", "evidenceText": "Currency: USD", "contractDigest": "ffd357a823da248d0e9d82a0b9f8d606c4f5988fd9050a3c8a66e42aab5968b3"},
+        {"proposalId": "P-001", "interpretationId": "I-001", "start": "190", "end": "315", "evidenceText": "The insurer will pay the reasonable cost of emergency repairs to prevent further damage, up to $2,500 for any one occurrence.", "contractDigest": "ffd357a823da248d0e9d82a0b9f8d606c4f5988fd9050a3c8a66e42aab5968b3"},
+        {"proposalId": "P-002", "interpretationId": "I-002", "start": "316", "end": "390", "evidenceText": "This limit does not apply where the damage results from an excluded cause.", "contractDigest": "ffd357a823da248d0e9d82a0b9f8d606c4f5988fd9050a3c8a66e42aab5968b3"},
+        {"proposalId": "P-003", "interpretationId": "I-003", "start": "158", "end": "171", "evidenceText": "Currency: USD", "contractDigest": "ffd357a823da248d0e9d82a0b9f8d606c4f5988fd9050a3c8a66e42aab5968b3"},
+        {"proposalId": "P-003", "interpretationId": "I-003", "start": "448", "end": "501", "evidenceText": "Temporary accommodation | $1,200 | any one occurrence", "contractDigest": "ffd357a823da248d0e9d82a0b9f8d606c4f5988fd9050a3c8a66e42aab5968b3"},
+        {"proposalId": "P-004", "interpretationId": "I-004", "start": "158", "end": "171", "evidenceText": "Currency: USD", "contractDigest": "ffd357a823da248d0e9d82a0b9f8d606c4f5988fd9050a3c8a66e42aab5968b3"},
+        {"proposalId": "P-004", "interpretationId": "I-004", "start": "502", "end": "544", "evidenceText": "Debris removal | $500 | any one occurrence", "contractDigest": "ffd357a823da248d0e9d82a0b9f8d606c4f5988fd9050a3c8a66e42aab5968b3"}
+      ]
+    },
+    "05_review_queue.rq": {
+      "graph": "candidate",
+      "columns": ["proposalId", "outcome", "description", "evidenceText"],
+      "rows": [
+        {"proposalId": "P-005", "outcome": "ontology_gap", "description": "No policy-level exclusion enumeration or membership pattern exists in ontology 1.0.0; exceptionCause is specific to LimitException and is not substituted.", "evidenceText": "Excluded causes in this synthetic policy: flood and intentional damage."}
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+PREFIX ins: <https://example.org/insurance/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT ?proposalId ?interpretationId ?start ?end ?evidenceText ?contractDigest
+WHERE {
+  ?assertion a ins:TrustedAssertion ;
+             ins:proposalId ?proposalId ;
+             ins:interpretationId ?interpretationId ;
+             ins:mappedByContract ?contract ;
+             prov:wasDerivedFrom ?evidence .
+  ?contract ins:contractDigest ?contractDigest .
+  ?evidence ins:startOffset ?start ;
+            ins:endOffset ?end ;
+            ins:evidenceText ?evidenceText .
+}
+ORDER BY ?proposalId ?start ?end

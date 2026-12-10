@@ -1,0 +1,15 @@
+PREFIX ins: <https://example.org/insurance/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?benefit ?amount ?currency ?scope
+WHERE {
+  ?coverage a ins:ScheduledCoverageProvision ;
+            ins:covers ?concept ;
+            ins:hasLimit ?limit .
+  ?concept skos:prefLabel ?benefit .
+  FILTER(lang(?benefit) = "en")
+  ?limit ins:maximumAmount ?amount ;
+         ins:currency ?currency ;
+         ins:limitScope ?scope .
+}
+ORDER BY ?benefit

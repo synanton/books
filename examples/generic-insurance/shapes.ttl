@@ -1,0 +1,89 @@
+@prefix shape: <https://example.org/insurance/shapes#> .
+@prefix ins: <https://example.org/insurance/ontology#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+shape:PolicyShape a sh:NodeShape ;
+    sh:targetClass ins:Policy ;
+    sh:property [ sh:path ins:policyNumber ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:insurer ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+shape:SourceDocumentShape a sh:NodeShape ;
+    sh:targetClass ins:SourceDocument ;
+    sh:property [ sh:path ins:sourcePath ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:sourceSha256 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+shape:CoverageProvisionShape a sh:NodeShape ;
+    sh:targetClass ins:CoverageProvision ;
+    sh:property [ sh:path ins:forPolicy ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:covers ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:hasLimit ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:nodeKind sh:IRI ; sh:minCount 1 ] .
+
+shape:EmergencyCoverageProvisionShape a sh:NodeShape ;
+    sh:targetClass ins:EmergencyCoverageProvision ;
+    sh:property [ sh:path ins:costBasis ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:purpose ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+shape:MonetaryLimitShape a sh:NodeShape ;
+    sh:targetClass ins:MonetaryLimit ;
+    sh:property [
+        sh:path ins:maximumAmount ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive "0.00"^^xsd:decimal ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [ sh:path ins:currency ; sh:datatype xsd:string ; sh:pattern "^[A-Z]{3}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:limitScope ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:nodeKind sh:IRI ; sh:minCount 1 ] .
+
+shape:LimitExceptionShape a sh:NodeShape ;
+    sh:targetClass ins:LimitException ;
+    sh:property [ sh:path ins:appliesToLimit ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:exceptionCause ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:exceptionEffect ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:nodeKind sh:IRI ; sh:minCount 1 ] .
+
+shape:EvidenceShape a sh:NodeShape ;
+    sh:targetClass ins:Evidence ;
+    sh:property [ sh:path ins:sourceDocument ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:sourcePath ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:sourceSha256 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:startOffset ; sh:datatype xsd:nonNegativeInteger ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:endOffset ; sh:datatype xsd:nonNegativeInteger ; sh:minInclusive 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:evidenceText ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+shape:CandidateAssertionShape a sh:NodeShape ;
+    sh:targetClass ins:CandidateAssertion ;
+    sh:property [ sh:path ins:proposalId ; sh:datatype xsd:string ; sh:pattern "^P-[0-9]{3}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:interpretationId ; sh:datatype xsd:string ; sh:pattern "^I-[0-9]{3}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:assertedResource ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:mappedByContract ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:nodeKind sh:IRI ; sh:minCount 1 ] .
+
+shape:TrustedAssertionShape a sh:NodeShape ;
+    sh:targetClass ins:TrustedAssertion ;
+    sh:property [ sh:path ins:proposalId ; sh:datatype xsd:string ; sh:pattern "^P-[0-9]{3}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:interpretationId ; sh:datatype xsd:string ; sh:pattern "^I-[0-9]{3}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:assertedResource ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:mappedByContract ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:nodeKind sh:IRI ; sh:minCount 1 ] .
+
+shape:ReviewItemShape a sh:NodeShape ;
+    sh:targetClass ins:ReviewItem ;
+    sh:property [ sh:path ins:reviewProposalId ; sh:datatype xsd:string ; sh:pattern "^P-[0-9]{3}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:reviewOutcome ; sh:datatype xsd:string ; sh:in ("ontology_gap" "needs_review") ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:gapDescription ; sh:datatype xsd:string ; sh:minLength 20 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:nodeKind sh:IRI ; sh:minCount 1 ] .
+
+shape:MappingContractShape a sh:NodeShape ;
+    sh:targetClass ins:MappingContract ;
+    sh:property [ sh:path ins:contractVersion ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:contractDigest ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:ontologyVersion ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:ontologyDigest ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:sourcePath ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ins:sourceSha256 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] .

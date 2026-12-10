@@ -1,0 +1,94 @@
+{
+  "status": "passed",
+  "executed": true,
+  "verification_date": "2026-12-10",
+  "working_directory": "examples/generic-insurance",
+  "runtime_offline": true,
+  "commands": [
+    {
+      "command": "python3 -m venv .venv && .venv/bin/python -m pip install --disable-pip-version-check rdflib pyshacl",
+      "exit_code": 0,
+      "result": "Created the isolated environment and installed rdflib, pyshacl, and dependencies. One package-index read-timeout retry occurred before installation succeeded."
+    },
+    {
+      "command": ".venv/bin/python -m pip install --no-index -r requirements.txt",
+      "exit_code": 0,
+      "result": "All eight exact pins were already satisfied; no package index was used."
+    },
+    {
+      "command": ".venv/bin/python run_demo.py",
+      "exit_code": 0,
+      "stdout": "PASS: 8 evidence spans; 4 promoted, 1 held; SHACL candidate+trusted; 5 queries.\nTrusted graph: build/trusted_graph.ttl (142 triples)",
+      "result": "All validation, promotion, SHACL, and query gates passed. A repeated run produced byte-identical trusted_graph.ttl, query_results.json, and report.json."
+    },
+    {
+      "command": ".venv/bin/python -m unittest discover -s tests -v",
+      "exit_code": 0,
+      "result": "Ran 6 tests in 0.218s: 6 passed, 0 failures, 0 errors, 0 skipped."
+    }
+  ],
+  "environment": {
+    "platform": "Linux",
+    "python": "3.12.3",
+    "packages": {
+      "html5rdf": "1.2.1",
+      "owlrl": "7.6.2",
+      "packaging": "26.4",
+      "prettytable": "3.19.0",
+      "pyparsing": "3.3.3",
+      "pyshacl": "0.40.2",
+      "rdflib": "7.6.0",
+      "wcwidth": "0.9.6"
+    }
+  },
+  "results": {
+    "proposal_count": 5,
+    "evidence_spans_verified": 8,
+    "promoted_proposals": ["P-001", "P-002", "P-003", "P-004"],
+    "held_proposals": ["P-005"],
+    "held_outcome": "ontology_gap",
+    "candidate_triples": 150,
+    "trusted_triples": 142,
+    "candidate_shacl_conforms": true,
+    "trusted_shacl_conforms": true,
+    "query_rows": {
+      "01_emergency_limit.rq": 1,
+      "02_limit_exception.rq": 1,
+      "03_schedule_limits.rq": 2,
+      "04_evidence_lineage.rq": 7,
+      "05_review_queue.rq": 1
+    },
+    "tests": {
+      "run": 6,
+      "passed": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "negative_gates_verified": [
+        "evidence_span",
+        "candidate_shacl",
+        "disposition_gate",
+        "ontology_reference",
+        "contract_reference"
+      ]
+    },
+    "repeat_run_byte_identical": true
+  },
+  "input_sha256": {
+    "source/policy.txt": "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38",
+    "ontology.ttl": "2cfac70134401e98aa3879135f33b471fcb3c761a4fca708016e9ff188562544",
+    "taxonomy.ttl": "844a70ace5de3d456f757a1de8482f40006d8af44b23180b5add1f03567e1d7e",
+    "contract.json": "ffd357a823da248d0e9d82a0b9f8d606c4f5988fd9050a3c8a66e42aab5968b3"
+  },
+  "output_sha256": {
+    "build/trusted_graph.ttl": "76256bcd57bac46499fa1d407db19a706e62d5602d6bce0cc311d54825f22ff4",
+    "build/query_results.json": "8d55385f0185d980f4f3676cdbbd40a02e3e8ba9aa6a62e7f569167c9bcb976a",
+    "build/report.json": "15abf661e0bb94165ee6e91aeace005e987b75669c0de031d2b522fd0414b0ac"
+  },
+  "execution_limitations": [],
+  "notes": [
+    "A fresh dependency installation can require package-index access or a populated local wheel cache. The executed demo and tests use only local inputs after installation.",
+    "P-005 is intentionally held as an ontology gap; this is a successful governance outcome, not an unexecuted or failed test.",
+    "No model calls, GPUs, external documents, runtime network access, or Synanton repositories were used."
+  ]
+}

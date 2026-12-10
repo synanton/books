@@ -1,0 +1,98 @@
+digraph ontology_interpretation {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    fontname="DejaVu Sans",
+    fontsize=11,
+    pad="0.14",
+    nodesep="0.26",
+    ranksep="0.34",
+    size="6.5,8.0",
+    ratio=compress
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="DejaVu Sans",
+    fontsize=10,
+    penwidth=1.2,
+    margin="0.10,0.065",
+    color="#8FB3C9",
+    fillcolor="#EEF5F9",
+    fontcolor="#102A43",
+    width=1.55
+  ];
+  edge [
+    color="#52606D",
+    penwidth=1.15,
+    arrowsize=0.7,
+    fontname="DejaVu Sans",
+    fontsize=9,
+    fontcolor="#52606D"
+  ];
+
+  proposal [
+    label=<<B>Semantic proposal</B><BR/><FONT POINT-SIZE="9">immutable source meaning</FONT>>,
+    fillcolor="#FFF4E6",
+    color="#B45309"
+  ];
+  ontology [
+    label=<<B>Pinned ontology</B><BR/><FONT POINT-SIZE="9">ID · version · digest</FONT>>,
+    fillcolor="#EAF2FB",
+    color="#1D4ED8"
+  ];
+  retrieval [
+    label=<<B>Retrieval config</B><BR/><FONT POINT-SIZE="9">retriever · ranking · budgets</FONT>>,
+    fillcolor="#F3F0FA",
+    color="#6B4FA0"
+  ];
+  slice [
+    label=<<B>Candidate slice</B><BR/><FONT POINT-SIZE="9">IDs + definitions + constraints + lineage</FONT>>,
+    fillcolor="#EAF2FB",
+    color="#1D4ED8",
+    width=3.6
+  ];
+  compare [
+    label=<<B>Mapping comparison</B><BR/><FONT POINT-SIZE="9">meaning compatibility + formal compatibility</FONT>>,
+    fillcolor="#EAF5EA",
+    color="#2F6B3A",
+    width=3.6
+  ];
+
+  mapped [
+    label=<<B>Mapped</B><BR/><FONT POINT-SIZE="9">reviewable candidate</FONT>>,
+    fillcolor="#EAF5EA",
+    color="#2F6B3A"
+  ];
+  ambiguous [
+    label=<<B>Ambiguous</B><BR/><FONT POINT-SIZE="9">competing readings</FONT>>,
+    fillcolor="#FFF4E6",
+    color="#B45309"
+  ];
+  unsupported [
+    label=<<B>Unsupported</B><BR/><FONT POINT-SIZE="9">unjustified target</FONT>>,
+    fillcolor="#FDECEC",
+    color="#B42318"
+  ];
+  gap [
+    label=<<B>Ontology gap</B><BR/><FONT POINT-SIZE="9">no adequate term</FONT>>,
+    fillcolor="#FDECEC",
+    color="#B42318"
+  ];
+
+  proposal -> slice;
+  ontology -> slice;
+  retrieval -> slice;
+  slice -> compare [label="score + justify"];
+  compare -> mapped;
+  compare -> ambiguous;
+  compare -> unsupported;
+  compare -> gap;
+
+  { rank=same; proposal; ontology; retrieval; }
+  { rank=same; mapped; ambiguous; }
+  { rank=same; unsupported; gap; }
+
+  mapped -> unsupported [style=invis];
+  ambiguous -> gap [style=invis];
+}

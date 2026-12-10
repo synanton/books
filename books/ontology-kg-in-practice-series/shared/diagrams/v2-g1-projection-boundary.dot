@@ -1,0 +1,58 @@
+digraph g1_projection_boundary {
+  graph [
+    rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", margin="0", nodesep="0.28", ranksep="0.30", size="6.5,20", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.12,0.055", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.15, arrowsize=0.7, fontname="DejaVu Sans",
+    fontsize=9, fontcolor="#52606D"
+  ];
+
+  g0 [label=<<B>Immutable G0 graph</B><BR/><FONT POINT-SIZE="9">source assertion + evidence IDs</FONT>>, fillcolor="#EEF0F3", color="#334E68"];
+  onto [label=<<B>Ontology version</B><BR/><FONT POINT-SIZE="9">explicit (ID, version)</FONT>>, fillcolor="#EAF2FB", color="#1D4ED8"];
+  mapping [label=<<B>Mapping-set version</B><BR/><FONT POINT-SIZE="9">explicit (ID, version)</FONT>>, fillcolor="#EAF2FB", color="#1D4ED8"];
+  engine [
+    label=<<B>Deterministic G1 projection</B><BR/><FONT POINT-SIZE="9">explicit authored mappings only</FONT><BR/><FONT POINT-SIZE="9">no alignment or reasoning</FONT>>,
+    fillcolor="#F3F0FA", color="#6B4FA0"
+  ];
+  outcomes [
+    label=<<B>Eight explicit mapping outcomes</B><BR/><FONT POINT-SIZE="9">exact · equivalent · broader · narrower</FONT><BR/><FONT POINT-SIZE="9">related · context_dependent · conflicting · unresolved</FONT>>,
+    fillcolor="#F3F0FA", color="#6B4FA0"
+  ];
+  record [
+    label=<<B>Immutable projection record</B><BR/><FONT POINT-SIZE="9">dependency-derived projection ID + entry IDs</FONT>>,
+    fillcolor="#E8EDF5", color="#174A7E"
+  ];
+  lifecycle [
+    label=<<B>Registry + lifecycle</B><BR/><FONT POINT-SIZE="9">current vs stale</FONT><BR/><FONT POINT-SIZE="9">immutable ontology/mapping versions</FONT>>,
+    fillcolor="#EAF5EA", color="#2F6B3A"
+  ];
+  candidate [
+    label=<<B>Candidate projection representation</B><BR/><FONT POINT-SIZE="9">mapped entry; coverage is not truth</FONT>>,
+    fillcolor="#F3F0FA", color="#6B4FA0"
+  ];
+  trusted [
+    label=<<B>Trusted canonical claim</B><BR/><FONT POINT-SIZE="9">OUT OF SCOPE: G1 does not create canonical identity</FONT>>,
+    fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12", style="rounded,filled,dashed"
+  ];
+  note [
+    label=<<B>Boundary</B><BR/><FONT POINT-SIZE="9">complete means mapping coverage only. related, broader,</FONT><BR/><FONT POINT-SIZE="9">and narrower must never be collapsed into equivalent.</FONT>>,
+    shape=note, fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+  ];
+
+  g0 -> engine;
+  onto -> engine [style=dashed];
+  mapping -> engine [style=dashed];
+  onto -> mapping [style=invis];
+  engine -> outcomes [label="apply mappings"];
+  outcomes -> record [label="project"];
+  record -> lifecycle [label="evaluate"];
+  lifecycle -> candidate [style=dotted, label="current/stale"];
+  candidate -> trusted [style=dashed, color="#B42318", fontcolor="#B42318", label="not promoted"];
+  trusted -> note [style=dotted, arrowhead=none];
+}

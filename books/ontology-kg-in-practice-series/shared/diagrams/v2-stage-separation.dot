@@ -1,0 +1,67 @@
+digraph stage_separation {
+  graph [
+    rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", margin="0", nodesep="0.28", ranksep="0.28", size="6.5,20", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.12,0.055", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.15, arrowsize=0.7, fontname="DejaVu Sans",
+    fontsize=9, fontcolor="#52606D"
+  ];
+
+  evidence [
+    label=<<B>Identified source evidence</B><BR/><FONT POINT-SIZE="9">revision · exact span · coordinate unit</FONT>>,
+    fillcolor="#E8F3F1", color="#0F766E"
+  ];
+  proposal [
+    label=<<B>Source-level semantic proposal</B><BR/><FONT POINT-SIZE="9">what the source appears to say; no target class yet</FONT>>,
+    fillcolor="#FFF4E6", color="#B45309"
+  ];
+  resolve [
+    label=<<B>Conservative source-local resolution</B><BR/><FONT POINT-SIZE="9">local references, not global identity</FONT>>,
+    fillcolor="#FFF4E6", color="#B45309", style="rounded,filled,dashed"
+  ];
+  slice [
+    label=<<B>Bounded ontology slice</B><BR/><FONT POINT-SIZE="9">pinned, reproducible working set</FONT>>,
+    fillcolor="#EAF2FB", color="#1D4ED8", style="rounded,filled,dashed"
+  ];
+  interp [
+    label=<<B>Ontology interpretation</B><BR/><FONT POINT-SIZE="9">candidate mapping + rationale + alternatives</FONT>>,
+    fillcolor="#EAF2FB", color="#1D4ED8", style="rounded,filled,dashed"
+  ];
+  validate [
+    label=<<B>Deterministic validation</B><BR/><FONT POINT-SIZE="9">structural · evidence · ontology checks</FONT>>,
+    fillcolor="#EAF5EA", color="#2F6B3A"
+  ];
+  disposition [
+    label=<<B>Governed disposition</B><BR/><FONT POINT-SIZE="9">accept / abstain / reject / review</FONT><BR/><FONT POINT-SIZE="9">no silent promotion</FONT>>,
+    fillcolor="#EAF5EA", color="#2F6B3A", style="rounded,filled,dashed"
+  ];
+  handoff [
+    label=<<B>Candidate handoff</B><BR/><FONT POINT-SIZE="9">offline sidecar; not a trusted canonical assertion</FONT>>,
+    fillcolor="#EEF0F3", color="#334E68"
+  ];
+
+  evidence -> proposal [label="preserve meaning"];
+  proposal -> resolve [label="local only"];
+  resolve -> slice [label="working set"];
+  slice -> interp [label="interpret"];
+  interp -> validate [label="checks"];
+  validate -> disposition;
+  disposition -> handoff [label="eligible only"];
+
+  legend [
+    label=<<B>Legend</B><BR/><FONT POINT-SIZE="9">solid = implemented/test-backed contract slice</FONT><BR/><FONT POINT-SIZE="9">dashed = design-only target stage</FONT>>,
+    shape=note, fillcolor="#F7F8FA", color="#8492A6"
+  ];
+  status [
+    label=<<B>Current status</B><BR/><FONT POINT-SIZE="9">Proposal contracts, fixed-slice validation, and offline</FONT><BR/><FONT POINT-SIZE="9">adapters exist; the integrated pipeline and governed</FONT><BR/><FONT POINT-SIZE="9">disposition are design-only.</FONT>>,
+    shape=note, fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+  ];
+  handoff -> status [style=dotted, arrowhead=none];
+  legend -> evidence [style=invis];
+}

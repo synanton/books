@@ -1,0 +1,77 @@
+digraph scep_result_envelope {
+  graph [
+    rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", margin="0", nodesep="0.28", ranksep="0.26", size="6.5,20", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.12,0.05", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.15, arrowsize=0.7, fontname="DejaVu Sans",
+    fontsize=9, fontcolor="#52606D"
+  ];
+
+  result [
+    label=<<B>ExtractionResult</B><BR/><FONT POINT-SIZE="9">service outcome for one item</FONT><BR/><FONT POINT-SIZE="9">operation_id · content_ref_id · status · feature_states</FONT>>,
+    fillcolor="#E8F3F1", color="#0F766E"
+  ];
+  prov [
+    label=<<B>ResultProvenance</B><BR/><FONT POINT-SIZE="9">exact source object + source SHA-256</FONT>>,
+    fillcolor="#E8F3F1", color="#0F766E"
+  ];
+  flat [
+    label=<<B>flattened_text</B><BR/><FONT POINT-SIZE="9">compatibility projection only</FONT>>,
+    fillcolor="#F7F8FA", color="#8492A6"
+  ];
+  payload [
+    label=<<B>StructuredPayload</B><BR/><FONT POINT-SIZE="9">generic carrier: inline bytes or object reference</FONT>>,
+    fillcolor="#E8F3F1", color="#0F766E"
+  ];
+  desc [
+    label=<<B>PayloadDescriptor</B><BR/><FONT POINT-SIZE="9">schema · processor · format · digests</FONT>>,
+    fillcolor="#E8F3F1", color="#0F766E"
+  ];
+  decode [
+    label=<<B>decode / fetch</B><BR/><FONT POINT-SIZE="9">inline_content OR PayloadReference</FONT>>,
+    fillcolor="#F7F8FA", color="#8492A6"
+  ];
+  doc [
+    label=<<B>DocumentPayload</B><BR/><FONT POINT-SIZE="9">decoded normalized document</FONT><BR/><FONT POINT-SIZE="9">not a direct RPC field</FONT>>,
+    fillcolor="#EAF2FB", color="#1D4ED8"
+  ];
+  idsrc [
+    label=<<B>identity + source + extraction provenance</B><BR/><FONT POINT-SIZE="9">document_id · document_version</FONT><BR/><FONT POINT-SIZE="9">SourceDescriptor · executions</FONT>>,
+    fillcolor="#EAF2FB", color="#1D4ED8"
+  ];
+  elements [
+    label=<<B>elements[] + flattened_text</B><BR/><FONT POINT-SIZE="9">payload-local IDs · source/canonical ranges</FONT>>,
+    fillcolor="#EAF2FB", color="#1D4ED8"
+  ];
+  projs [
+    label=<<B>projections[]</B><BR/><FONT POINT-SIZE="9">derived representations · outcome · LossReport</FONT>>,
+    fillcolor="#F3F0FA", color="#6B4FA0"
+  ];
+
+  result -> prov [style=dotted, label="contains"];
+  result -> flat [style=dotted, label="contains"];
+  result -> payload [style=dotted, label="contains"];
+  prov -> flat [style=invis];
+  flat -> payload [style=invis];
+  payload -> desc [style=dotted, label="contains"];
+  payload -> decode [label="variant"];
+  desc -> decode [style=invis];
+  decode -> doc [label="decoded"];
+  doc -> idsrc [style=dotted, label="contains"];
+  doc -> elements [style=dotted, label="contains"];
+  doc -> projs [style=dotted, label="contains"];
+  idsrc -> elements [style=invis];
+  elements -> projs [style=invis];
+
+  note [
+    label=<<B>Contract rule</B><BR/><FONT POINT-SIZE="9">schema_* versions the representation independently</FONT><BR/><FONT POINT-SIZE="9">of processor_*. Verify the payload digest and handle</FONT><BR/><FONT POINT-SIZE="9">both content variants. Element IDs are payload-local.</FONT>>,
+    shape=note, fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+  ];
+  projs -> note [style=dotted, arrowhead=none];
+}

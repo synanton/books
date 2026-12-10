@@ -1,0 +1,78 @@
+digraph proposal_ontology_boundary {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    fontname="DejaVu Sans",
+    fontsize=11,
+    pad="0.16",
+    nodesep="0.30",
+    ranksep="0.36",
+    size="6.5,8.5",
+    ratio=compress
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="DejaVu Sans",
+    fontsize=10,
+    penwidth=1.2,
+    margin="0.14,0.07",
+    color="#8FB3C9",
+    fillcolor="#EEF5F9",
+    fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D",
+    penwidth=1.15,
+    arrowsize=0.7,
+    fontname="DejaVu Sans",
+    fontsize=9,
+    fontcolor="#52606D"
+  ];
+
+  chunk [
+    label=<<B>Canonical chunk</B><BR/><FONT POINT-SIZE="9">exact immutable text + coordinates</FONT>>,
+    fillcolor="#E8F3F1",
+    color="#0F766E"
+  ];
+  proposal [
+    label=<<B>Source-level semantic proposal</B><BR/><FONT POINT-SIZE="9">kind · surfaces · polarity · qualifiers</FONT>>,
+    fillcolor="#FFF4E6",
+    color="#B45309"
+  ];
+  abstain [
+    label=<<B>Abstention</B><BR/><FONT POINT-SIZE="9">typed reason · ambiguity preserved</FONT>>,
+    fillcolor="#FDECEC",
+    color="#B42318"
+  ];
+  interpretation [
+    label=<<B>Optional ontology interpretation</B><BR/><FONT POINT-SIZE="9">map against a pinned ontology slice</FONT>>,
+    fillcolor="#EAF2FB",
+    color="#1D4ED8"
+  ];
+  gap [
+    label=<<B>Ontology gap</B><BR/><FONT POINT-SIZE="9">clear meaning · no adequate term</FONT>>,
+    fillcolor="#FDECEC",
+    color="#B42318"
+  ];
+  validation [
+    label=<<B>Deterministic checks + review</B><BR/><FONT POINT-SIZE="9">schema · evidence · mapping</FONT>>,
+    fillcolor="#EAF5EA",
+    color="#2F6B3A"
+  ];
+  candidate [
+    label=<<B>Candidate assertion</B><BR/><FONT POINT-SIZE="9">not yet trusted · preserved for audit</FONT>>,
+    fillcolor="#EEF0F3",
+    color="#334E68"
+  ];
+
+  chunk -> proposal [label="extract language"];
+  proposal -> interpretation [label="interpret"];
+  proposal -> abstain [label="cannot assert", color="#B42318", fontcolor="#B42318", constraint=false];
+  interpretation -> gap [label="no adequate term", color="#B42318", fontcolor="#B42318", constraint=false];
+  interpretation -> validation [label="mapped proposal"];
+  validation -> candidate [label="checks pass"];
+
+  { rank=same; abstain; interpretation; }
+  { rank=same; gap; validation; }
+}

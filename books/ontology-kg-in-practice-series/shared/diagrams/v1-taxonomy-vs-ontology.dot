@@ -1,0 +1,104 @@
+digraph taxonomy_vs_ontology {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    fontname="DejaVu Sans",
+    fontsize=11,
+    pad="0.14",
+    nodesep="0.30",
+    ranksep="0.36",
+    size="6.5,8.0",
+    ratio=compress
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="DejaVu Sans",
+    fontsize=10,
+    penwidth=1.2,
+    margin="0.10,0.065",
+    color="#8FB3C9",
+    fillcolor="#EEF5F9",
+    fontcolor="#102A43",
+    width=2.0
+  ];
+  edge [
+    color="#52606D",
+    penwidth=1.15,
+    arrowsize=0.7,
+    fontname="DejaVu Sans",
+    fontsize=9,
+    fontcolor="#52606D"
+  ];
+
+  evidence [
+    label=<<B>Shared source evidence + definitions</B><BR/><FONT POINT-SIZE="9">exact spans · labels · reviewed scope</FONT>>,
+    fillcolor="#E8F3F1",
+    color="#0F766E",
+    width=3.3
+  ];
+
+  subgraph cluster_skos {
+    label=<<B>SKOS TAXONOMY</B><BR/><FONT POINT-SIZE="9">navigation + terminology</FONT>>;
+    labeljust=l;
+    labelloc=t;
+    style="rounded,dashed";
+    color="#0E7490";
+    fontcolor="#0E7490";
+    penwidth=1.2;
+    margin=10;
+
+    scheme [
+      label=<<B>Concept scheme</B><BR/><FONT POINT-SIZE="9">concepts as individuals</FONT>>,
+      fillcolor="#E6F6FA",
+      color="#0E7490"
+    ];
+    labels [
+      label=<<B>Labels + definitions</B><BR/><FONT POINT-SIZE="9">prefLabel · altLabel · notes</FONT>>,
+      fillcolor="#E6F6FA",
+      color="#0E7490"
+    ];
+    hierarchy [
+      label=<<B>Broader / narrower</B><BR/><FONT POINT-SIZE="9">organizes concepts, not classes</FONT>>,
+      fillcolor="#E6F6FA",
+      color="#0E7490"
+    ];
+    scheme -> labels -> hierarchy;
+  }
+
+  subgraph cluster_owl {
+    label=<<B>OWL ONTOLOGY</B><BR/><FONT POINT-SIZE="9">formal domain semantics</FONT>>;
+    labeljust=l;
+    labelloc=t;
+    style="rounded,dashed";
+    color="#1D4ED8";
+    fontcolor="#1D4ED8";
+    penwidth=1.2;
+    margin=10;
+
+    classes [
+      label=<<B>Classes + properties</B><BR/><FONT POINT-SIZE="9">stable IRIs · domains · ranges</FONT>>,
+      fillcolor="#EAF2FB",
+      color="#1D4ED8"
+    ];
+    axioms [
+      label=<<B>Axioms + restrictions</B><BR/><FONT POINT-SIZE="9">subClassOf · disjointness</FONT>>,
+      fillcolor="#EAF2FB",
+      color="#1D4ED8"
+    ];
+    instances [
+      label=<<B>Assertions / instances</B><BR/><FONT POINT-SIZE="9">typed facts + entailments</FONT>>,
+      fillcolor="#EAF2FB",
+      color="#1D4ED8"
+    ];
+    classes -> axioms -> instances;
+  }
+
+  evidence -> scheme [label="terminology"];
+  evidence -> classes [label="formal meaning", style=dashed];
+  hierarchy -> classes [label="reviewed alignment", style=dashed, constraint=false];
+
+  { rank=same; scheme; classes; }
+  { rank=same; labels; axioms; }
+  { rank=same; hierarchy; instances; }
+}

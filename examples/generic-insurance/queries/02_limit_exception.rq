@@ -1,0 +1,18 @@
+PREFIX ins: <https://example.org/insurance/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?amount ?currency ?cause ?effect ?evidenceText
+WHERE {
+  ?coverage a ins:EmergencyCoverageProvision ; ins:hasLimit ?limit .
+  ?limit ins:maximumAmount ?amount ; ins:currency ?currency .
+  ?exception a ins:LimitException ;
+             ins:appliesToLimit ?limit ;
+             ins:exceptionCause ?causeConcept ;
+             ins:exceptionEffect ?effect ;
+             prov:wasDerivedFrom ?evidence .
+  ?causeConcept skos:prefLabel ?cause .
+  FILTER(lang(?cause) = "en")
+  ?evidence ins:evidenceText ?evidenceText .
+}
+ORDER BY ?amount ?cause ?evidenceText

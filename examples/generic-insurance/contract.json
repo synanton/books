@@ -1,0 +1,32 @@
+{
+  "contract_iri": "https://example.org/insurance/contract/document-to-rdf-1.0.0",
+  "version": "1.0.0",
+  "evidence_offsets": "zero-based Unicode code points; start inclusive; end exclusive",
+  "source": {
+    "document_iri": "https://example.org/insurance/data#document-policy",
+    "path": "source/policy.txt",
+    "sha256": "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38"
+  },
+  "ontology": {
+    "path": "ontology.ttl",
+    "iri": "https://example.org/insurance/ontology",
+    "version": "1.0.0",
+    "sha256": "2cfac70134401e98aa3879135f33b471fcb3c761a4fca708016e9ff188562544"
+  },
+  "taxonomy": {
+    "path": "taxonomy.ttl",
+    "iri": "https://example.org/insurance/taxonomy",
+    "version": "1.0.0",
+    "sha256": "844a70ace5de3d456f757a1de8482f40006d8af44b23180b5add1f03567e1d7e"
+  },
+  "promotion": {
+    "required_outcome": "mapped",
+    "required_decision": "accept",
+    "candidate_shacl_required": true,
+    "trusted_shacl_required": true
+  },
+  "permitted_hold_outcomes": [
+    "ontology_gap",
+    "needs_review"
+  ]
+}

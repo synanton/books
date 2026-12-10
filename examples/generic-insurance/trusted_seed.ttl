@@ -1,0 +1,19 @@
+@prefix data: <https://example.org/insurance/data#> .
+@prefix ins: <https://example.org/insurance/ontology#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Reviewed context only: no candidate coverage, limit, exception, or review triples.
+data:document-policy a ins:SourceDocument, prov:Entity ;
+    dcterms:identifier "synthetic-policy-v1" ;
+    dcterms:title "Synthetic insurance excerpt"@en ;
+    ins:sourcePath "source/policy.txt" ;
+    ins:sourceSha256 "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38" .
+
+data:policy-SYN-HOME-001 a ins:Policy ;
+    ins:policyNumber "SYN-HOME-001" ;
+    ins:insurer data:insurer-example-mutual .
+
+data:insurer-example-mutual a ins:Insurer ;
+    rdfs:label "Example Mutual Insurance"@en .

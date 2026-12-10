@@ -1,0 +1,88 @@
+@prefix tax: <https://example.org/insurance/taxonomy#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/insurance/taxonomy> a owl:Ontology ;
+    owl:versionIRI <https://example.org/insurance/taxonomy/1.0.0> ;
+    owl:versionInfo "1.0.0" ;
+    dcterms:title "Synthetic insurance taxonomy"@en ;
+    dcterms:description "SKOS concepts used for benefits, purposes, and causes in the offline capstone."@en .
+
+tax:scheme a skos:ConceptScheme ;
+    skos:prefLabel "Synthetic insurance concepts"@en ;
+    dcterms:identifier "synthetic-insurance-taxonomy-1.0.0" ;
+    skos:hasTopConcept tax:insurance-benefit, tax:mitigation-purpose, tax:insurance-cause .
+
+tax:insurance-benefit a skos:Concept ;
+    skos:inScheme tax:scheme ;
+    skos:topConceptOf tax:scheme ;
+    skos:prefLabel "Insurance benefit"@en ;
+    skos:definition "A service, payment, or cost described by a policy benefit statement."@en .
+
+tax:additional-benefit a skos:Concept ;
+    skos:inScheme tax:scheme ;
+    skos:broader tax:insurance-benefit ;
+    skos:prefLabel "Additional benefit"@en ;
+    skos:definition "A benefit listed in the schedule of additional benefits."@en .
+
+tax:property-damage-mitigation a skos:Concept ;
+    skos:inScheme tax:scheme ;
+    skos:broader tax:insurance-benefit ;
+    skos:prefLabel "Property damage mitigation"@en ;
+    skos:definition "A benefit concerned with limiting further property damage."@en .
+
+tax:emergency-repairs a skos:Concept ;
+    skos:inScheme tax:scheme ;
+    skos:broader tax:property-damage-mitigation ;
+    skos:prefLabel "Emergency repairs"@en ;
+    skos:altLabel "Emergency repair costs"@en ;
+    skos:definition "Repairs undertaken promptly to prevent further damage, without implying a broader coverage grant."@en .
+
+tax:temporary-accommodation a skos:Concept ;
+    skos:inScheme tax:scheme ;
+    skos:broader tax:additional-benefit ;
+    skos:prefLabel "Temporary accommodation"@en ;
+    skos:definition "The synthetic schedule benefit labeled temporary accommodation."@en .
+
+tax:debris-removal a skos:Concept ;
+    skos:inScheme tax:scheme ;
+    skos:broader tax:additional-benefit ;
+    skos:prefLabel "Debris removal"@en ;
+    skos:definition "The synthetic schedule benefit labeled debris removal."@en .
+
+tax:mitigation-purpose a skos:Concept ;
+    skos:inScheme tax:scheme ;
+    skos:topConceptOf tax:scheme ;
+    skos:prefLabel "Mitigation purpose"@en ;
+    skos:definition "A purpose associated with a mitigation-related coverage provision."@en .
+
+tax:prevent-further-damage a skos:Concept ;
+    skos:inScheme tax:scheme ;
+    skos:broader tax:mitigation-purpose ;
+    skos:prefLabel "Prevent further damage"@en ;
+    skos:definition "The stated purpose of emergency repairs in the source wording."@en .
+
+tax:insurance-cause a skos:Concept ;
+    skos:inScheme tax:scheme ;
+    skos:topConceptOf tax:scheme ;
+    skos:prefLabel "Insurance cause"@en ;
+    skos:definition "A cause mentioned by policy wording; membership alone does not assert an exclusion."@en .
+
+tax:excluded-cause a skos:Concept ;
+    skos:inScheme tax:scheme ;
+    skos:broader tax:insurance-cause ;
+    skos:prefLabel "Excluded cause"@en ;
+    skos:definition "The generic excluded-cause condition referenced by the emergency-limit exception."@en .
+
+tax:flood a skos:Concept ;
+    skos:inScheme tax:scheme ;
+    skos:broader tax:excluded-cause ;
+    skos:prefLabel "Flood"@en ;
+    skos:definition "A synthetic cause concept awaiting an explicit enumerated-exclusion model."@en .
+
+tax:intentional-damage a skos:Concept ;
+    skos:inScheme tax:scheme ;
+    skos:broader tax:excluded-cause ;
+    skos:prefLabel "Intentional damage"@en ;
+    skos:definition "A synthetic cause concept awaiting an explicit enumerated-exclusion model."@en .

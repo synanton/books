@@ -1,0 +1,77 @@
+digraph hybrid_retrieval {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    fontname="DejaVu Sans",
+    fontsize=11,
+    pad="0.16",
+    nodesep="0.30",
+    ranksep="0.36",
+    size="6.5,8.5",
+    ratio=compress
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="DejaVu Sans",
+    fontsize=10,
+    penwidth=1.2,
+    margin="0.14,0.07",
+    color="#8FB3C9",
+    fillcolor="#EEF5F9",
+    fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D",
+    penwidth=1.15,
+    arrowsize=0.7,
+    fontname="DejaVu Sans",
+    fontsize=9,
+    fontcolor="#52606D"
+  ];
+
+  question [
+    label=<<B>Competency question</B><BR/><FONT POINT-SIZE="9">answer fields + required citations</FONT>>,
+    fillcolor="#E8EDF5",
+    color="#174A7E"
+  ];
+  seeds [
+    label=<<B>Vector seeds</B><BR/><FONT POINT-SIZE="9">candidate IDs + source revisions + scores</FONT>>,
+    fillcolor="#FFF4E6",
+    color="#B45309"
+  ];
+  filters [
+    label=<<B>Identity / revision / access filters</B><BR/><FONT POINT-SIZE="9">resolve stale seeds · authorize current state</FONT>>,
+    fillcolor="#EAF5EA",
+    color="#2F6B3A"
+  ];
+  rejected [
+    label=<<B>Rejected seed</B><BR/><FONT POINT-SIZE="9">stale · unauthorized · unresolved</FONT>>,
+    fillcolor="#FDECEC",
+    color="#B42318"
+  ];
+  expansion [
+    label=<<B>Bounded graph expansion</B><BR/><FONT POINT-SIZE="9">typed paths in the trusted graph · budgets</FONT>>,
+    fillcolor="#EEF0F3",
+    color="#334E68"
+  ];
+  closure [
+    label=<<B>Evidence closure</B><BR/><FONT POINT-SIZE="9">accepted assertion → proposal → exact span</FONT>>,
+    fillcolor="#E8F3F1",
+    color="#0F766E"
+  ];
+  answer [
+    label=<<B>Evidence-bound answer</B><BR/><FONT POINT-SIZE="9">value + provenance path + citations</FONT>>,
+    fillcolor="#E6F6FA",
+    color="#0E7490"
+  ];
+
+  question -> seeds [label="optional hybrid path"];
+  seeds -> filters [label="resolve + constrain"];
+  filters -> rejected [label="fails checks", color="#B42318", fontcolor="#B42318", constraint=false];
+  filters -> expansion [label="eligible seeds"];
+  expansion -> closure [label="assertions + evidence"];
+  closure -> answer [label="answer + citations"];
+
+  { rank=same; rejected; expansion; }
+}

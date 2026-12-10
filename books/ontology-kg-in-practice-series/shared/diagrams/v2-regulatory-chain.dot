@@ -1,0 +1,25 @@
+digraph regulatory_chain {
+  graph [
+    rankdir=LR, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.12", nodesep="0.16", ranksep="0.20", size="6.5,3.2", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=9.5,
+    penwidth=1.15, margin="0.08,0.055", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43", width=0.86
+  ];
+  edge [
+    color="#52606D", penwidth=1.05, arrowsize=0.62
+  ];
+
+  regulation [label=<<B>Regulation</B>>, fillcolor="#E8F3F1", color="#0F766E"];
+  requirement [label=<<B>Requirement</B>>, fillcolor="#EAF2FB", color="#1D4ED8"];
+  obligation [label=<<B>Obligation</B>>, fillcolor="#EAF2FB", color="#1D4ED8"];
+  policy [label=<<B>Internal policy</B>>, fillcolor="#FFF4E6", color="#B45309"];
+  control [label=<<B>Control</B>>, fillcolor="#EAF5EA", color="#2F6B3A"];
+  procedure [label=<<B>Procedure</B>>, fillcolor="#EAF5EA", color="#2F6B3A"];
+  evidence [label=<<B>Evidence</B>>, fillcolor="#EEF0F3", color="#334E68"];
+  review [label=<<B>Review / remediation</B>>, fillcolor="#FDECEC", color="#B42318"];
+
+  regulation -> requirement -> obligation -> policy -> control -> procedure -> evidence -> review;
+}

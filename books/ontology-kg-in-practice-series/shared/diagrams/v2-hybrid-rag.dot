@@ -1,0 +1,53 @@
+digraph hybrid_rag {
+  graph [
+    rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", margin="0", nodesep="0.28", ranksep="0.28", size="6.5,20", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.12,0.055", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.15, arrowsize=0.7, fontname="DejaVu Sans",
+    fontsize=9, fontcolor="#52606D"
+  ];
+
+  question [
+    label=<<B>Question + principal + tenant + temporal context</B>>,
+    fillcolor="#E8EDF5", color="#174A7E"
+  ];
+  interpret [
+    label=<<B>Ontology interpretation</B><BR/><FONT POINT-SIZE="9">reviewed query plan: intent · bindings</FONT><BR/><FONT POINT-SIZE="9">hard constraints · answer shape</FONT>>,
+    fillcolor="#EAF2FB", color="#1D4ED8"
+  ];
+  selection [
+    label=<<B>Projection selection</B><BR/><FONT POINT-SIZE="9">smallest set covering the plan</FONT>>,
+    fillcolor="#F3F0FA", color="#6B4FA0"
+  ];
+  candidates [
+    label=<<B>Hybrid candidate generation</B><BR/><FONT POINT-SIZE="9">BM25 candidates (exact terms/identifiers)</FONT><BR/><FONT POINT-SIZE="9">Vector seeds (paraphrase recall)</FONT><BR/><FONT POINT-SIZE="9">Graph candidates (deterministic joins/paths)</FONT>>,
+    fillcolor="#E6F6FA", color="#0E7490"
+  ];
+  eligibility [
+    label=<<B>Eligibility: ACL + tenant + time + scope</B><BR/><FONT POINT-SIZE="9">enforced inside candidate generation, not after top-k</FONT>>,
+    fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+  ];
+  fusion [label=<<B>Fusion / rerank</B><BR/><FONT POINT-SIZE="9">optional RRF or verified graph ordering</FONT>>, fillcolor="#EAF5EA", color="#2F6B3A"];
+  evidence [
+    label=<<B>Semantic verification + evidence assembly</B><BR/><FONT POINT-SIZE="9">answer · abstention · conflict · exact citations</FONT>>,
+    fillcolor="#E6F6FA", color="#0E7490"
+  ];
+  lineage [
+    label=<<B>Processing Run lineage (append-only)</B><BR/><FONT POINT-SIZE="9">source revisions · code/image · extraction/chunking</FONT><BR/><FONT POINT-SIZE="9">contracts · prompts · parser/validator</FONT><BR/><FONT POINT-SIZE="9">model/tokenizer · adapters · decoding/seeds</FONT><BR/><FONT POINT-SIZE="9">hardware · artifact digests</FONT>>,
+    shape=note, fillcolor="#E8EDF5", color="#174A7E"
+  ];
+  note [
+    label=<<B>Design-only</B><BR/><FONT POINT-SIZE="9">V1 is a narrow implemented slice, Q0 is contract-only,</FONT><BR/><FONT POINT-SIZE="9">and this hybrid enterprise retrieval plane is a proposal</FONT><BR/><FONT POINT-SIZE="9">requiring controlled evaluation.</FONT>>,
+    shape=note, fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+  ];
+
+  question -> interpret -> selection -> candidates -> eligibility -> fusion -> evidence;
+  evidence -> lineage [style=dotted, label="every answer"];
+  lineage -> note [style=dotted, arrowhead=none];
+}

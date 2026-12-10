@@ -1,0 +1,13 @@
+PREFIX ins: <https://example.org/insurance/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT ?proposalId ?outcome ?description ?evidenceText
+WHERE {
+  ?review a ins:ReviewItem ;
+          ins:reviewProposalId ?proposalId ;
+          ins:reviewOutcome ?outcome ;
+          ins:gapDescription ?description ;
+          prov:wasDerivedFrom ?evidence .
+  ?evidence ins:evidenceText ?evidenceText .
+}
+ORDER BY ?proposalId

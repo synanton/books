@@ -1,0 +1,795 @@
+#!/usr/bin/env python3
+"""Assemble, validate, and publish the two-book series.
+
+The script uses only the Python standard library for discovery and validation,
+then invokes locally installed Pandoc and, when necessary, LibreOffice.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import zipfile
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parents[1]
+BOOKS = ROOT / "books" / "ontology-kg-in-practice-series"
+DIST = ROOT / "dist"
+CSS = ROOT / "publishers" / "book.css"
+DIAGRAMS = BOOKS / "shared" / "diagrams"
+DIAGRAM_BUILD = DIAGRAMS / "build"
+DIAGRAM_FILTER = ROOT / "publishers" / "diagram-filter.lua"
+PDF_FIGURE_HEADER = ROOT / "publishers" / "pdf-figures.tex"
+DIAGRAM_SCRIPT = ROOT / "publishers" / "build_diagrams.py"
+DIAGRAM_DIST = DIST / "diagrams"
+SOURCE_CATALOG = ROOT / "knowledge-base" / "sources" / "source-catalog.jsonl"
+CLAIM_REGISTER = ROOT / "knowledge-base" / "claims" / "claim-register.jsonl"
+REPOSITORY_STATUS = ROOT / "knowledge-base" / "repository-status" / "status.json"
+TODAY = date.today().isoformat()
+MIN_DIAGRAMS = {1: 10, 2: 15}
+
+REQUIRED_SECTIONS = (
+    "learning objectives",
+    "mistake",
+    "exercise",
+    "summary",
+    "references",
+)
+PRACTICAL_SECTIONS = (
+    "verification",
+    "review",
+    "evaluation",
+    "acceptance",
+    "test",
+    "readiness",
+)
+
+LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+IMAGE_SVG_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+\.svg)(?:\s+\"[^\"]*\")?\)")
+CITATION_RE = re.compile(r"\[([A-Z][A-Z0-9]+(?:-[A-Z0-9]+)+)\]")
+H1_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
+
+
+@dataclass(frozen=True)
+class Volume:
+    volume_id: str
+    number: int
+    title: str
+    subtitle: str
+    description: str
+    expected_chapters: int
+    stem: str
+
+    @property
+    def directory(self) -> Path:
+        return BOOKS / self.volume_id
+
+    @property
+    def index(self) -> Path:
+        return self.directory / "index.md"
+
+
+VOLUMES = (
+    Volume(
+        volume_id="volume-1-generic-demo",
+        number=1,
+        title="From Documents to Trustworthy Knowledge Graphs",
+        subtitle="A Standards-Based Engineering Demo",
+        description=(
+            "An offline, standards-first book that builds and evaluates an "
+            "evidence-bearing insurance knowledge graph with RDF, SKOS, OWL, "
+            "SPARQL, SHACL, and PROV-O."
+        ),
+        expected_chapters=16,
+        stem="volume-1-from-documents-to-trustworthy-knowledge-graphs",
+    ),
+    Volume(
+        volume_id="volume-2-synanton",
+        number=2,
+        title="Synanton Knowledge Engineering",
+        subtitle="Ontony, GraphLab, SCEP, and Governed Projections",
+        description=(
+            "An evidence-disciplined guide to Synanton's implemented research "
+            "workflows, integration boundaries, governed projections, temporal "
+            "architecture, security, and evaluation."
+        ),
+        expected_chapters=20,
+        stem="volume-2-synanton-knowledge-engineering",
+    ),
+)
+
+
+class BuildError(RuntimeError):
+    pass
+
+
+def run(command: list[str], cwd: Path = ROOT, timeout: int = 300) -> subprocess.CompletedProcess[str]:
+    executable = shutil.which(command[0])
+    if executable is None:
+        raise BuildError(f"required executable not found: {command[0]}")
+    completed = subprocess.run(
+        [executable, *command[1:]],
+        cwd=cwd,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=timeout,
+    )
+    if completed.returncode != 0:
+        detail = (completed.stderr or completed.stdout).strip()
+        raise BuildError(f"command failed ({completed.returncode}): {' '.join(command)}\n{detail}")
+    return completed
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def read_jsonl(path: Path, id_field: str) -> list[dict]:
+    if not path.is_file():
+        raise BuildError(f"missing registry: {path}")
+    records: list[dict] = []
+    ids: set[str] = set()
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise BuildError(f"{path}:{line_number}: invalid JSON: {exc}") from exc
+        if id_field not in record:
+            raise BuildError(f"{path}:{line_number}: missing {id_field}")
+        if record[id_field] in ids:
+            raise BuildError(f"{path}:{line_number}: duplicate {id_field} {record[id_field]}")
+        ids.add(record[id_field])
+        records.append(record)
+    if not records:
+        raise BuildError(f"empty registry: {path}")
+    return records
+
+
+def strip_code_fences(text: str) -> str:
+    output: list[str] = []
+    fenced = False
+    marker = ""
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        if stripped.startswith(("```", "~~~")):
+            candidate = stripped[:3]
+            if not fenced:
+                fenced = True
+                marker = candidate
+            elif candidate == marker:
+                fenced = False
+            output.append("")
+            continue
+        output.append("" if fenced else line)
+    return "\n".join(output)
+
+
+def local_links(text: str) -> list[tuple[str, str]]:
+    links: list[tuple[str, str]] = []
+    for match in LINK_RE.finditer(strip_code_fences(text)):
+        target = match.group(2).strip("<>")
+        if target.startswith(("http://", "https://", "mailto:", "#")):
+            continue
+        if target.startswith("//"):
+            continue
+        links.append((match.group(1).strip(), target))
+    return links
+
+
+def discover_chapters(volume: Volume) -> list[Path]:
+    if not volume.index.is_file():
+        raise BuildError(f"missing volume index: {volume.index}")
+    index_text = volume.index.read_text(encoding="utf-8")
+    paths: list[Path] = []
+    seen: set[Path] = set()
+    for _, target in local_links(index_text):
+        raw = unquote(target.split("#", 1)[0])
+        if not raw.startswith("chapters/") or not raw.endswith(".md"):
+            continue
+        path = (volume.directory / raw).resolve()
+        if path in seen:
+            raise BuildError(f"{volume.volume_id}: duplicate chapter link {raw}")
+        if not path.is_file():
+            raise BuildError(f"{volume.volume_id}: chapter link does not exist: {raw}")
+        if path.parent != (volume.directory / "chapters").resolve():
+            raise BuildError(f"{volume.volume_id}: chapter outside chapters directory: {raw}")
+        seen.add(path)
+        paths.append(path)
+    actual = sorted((volume.directory / "chapters").glob("*.md"))
+    if len(paths) != volume.expected_chapters:
+        raise BuildError(
+            f"{volume.volume_id}: index lists {len(paths)} chapters; expected {volume.expected_chapters}"
+        )
+    if set(paths) != set(actual):
+        missing = sorted(path.name for path in set(actual) - set(paths))
+        extra = sorted(path.name for path in set(paths) - set(actual))
+        raise BuildError(f"{volume.volume_id}: index/files mismatch; unlisted={missing}, missing={extra}")
+    return paths
+
+
+def validate_chapter(path: Path, source_ids: set[str]) -> dict:
+    text = path.read_text(encoding="utf-8")
+    errors: list[str] = []
+    if len(text.splitlines()) < 80:
+        errors.append("chapter is unexpectedly short")
+    if text.count("```") % 2:
+        errors.append("unbalanced fenced code blocks")
+    h1 = H1_RE.search(text)
+    if not h1:
+        errors.append("missing level-1 chapter heading")
+    headings = "\n".join(
+        line.lower()
+        for line in text.splitlines()
+        if re.match(r"^#{2,6}\s+", line)
+    )
+    for section in REQUIRED_SECTIONS:
+        if section not in headings:
+            errors.append(f"missing section heading containing '{section}'")
+    if not any(section in headings for section in PRACTICAL_SECTIONS):
+        errors.append(
+            "missing practical verification/review/evaluation/acceptance/test heading"
+        )
+    citations = set(CITATION_RE.findall(strip_code_fences(text)))
+    references_text = text.rsplit("\n## References", 1)[-1]
+    reference_ids = set(CITATION_RE.findall(references_text))
+    if not reference_ids:
+        errors.append("no resolvable bracketed source IDs in References")
+    unresolved = sorted(citations - reference_ids - source_ids)
+    if unresolved:
+        errors.append(f"source IDs used but not resolved: {', '.join(unresolved)}")
+    for _, target in IMAGE_SVG_RE.findall(text):
+        resolved = (path.parent / unquote(target.split("#", 1)[0])).resolve()
+        if not resolved.is_file():
+            errors.append(f"missing diagram image: {target}")
+    return {
+        "file": str(path.relative_to(ROOT)),
+        "lines": len(text.splitlines()),
+        "citation_ids": sorted(citations),
+        "errors": errors,
+    }
+
+
+def validate_local_links(volume: Volume) -> list[dict]:
+    failures: list[dict] = []
+    for source in [volume.index, *discover_chapters(volume)]:
+        text = source.read_text(encoding="utf-8")
+        for label, target in local_links(text):
+            path_part = unquote(target.split("#", 1)[0])
+            if not path_part:
+                continue
+            resolved = (source.parent / path_part).resolve()
+            if not resolved.exists():
+                failures.append(
+                    {
+                        "source": str(source.relative_to(ROOT)),
+                        "label": label,
+                        "target": target,
+                        "resolved": str(resolved),
+                    }
+                )
+    return failures
+
+
+def front_matter(volume: Volume, index_text: str) -> str:
+    before_contents = index_text.split("\n## Contents", 1)[0]
+    first_section = before_contents.find("\n### ")
+    details = before_contents[first_section:].strip() if first_section >= 0 else ""
+    details = re.sub(r"^###\s+", "## ", details, flags=re.MULTILINE)
+    return (
+        f"# About This Volume {{#about}}\n\n"
+        f"**Author:** Andrei Minin  \n"
+        f"**Contact:** [aminin@synanton.org](mailto:aminin@synanton.org)  \n"
+        f"**Series:** Ontology and Knowledge Graph Engineering in Practice  \n"
+        f"**Volume:** {volume.number} of 2  \n"
+        f"**Status:** Technical draft — {TODAY}\n\n"
+        f"{volume.description}\n\n"
+        "This edition is a technical draft. It is not a substitute for the cited "
+        "standards, project documentation, or human review. Source and implementation "
+        "claims retain the evidence labels used in the chapters.\n\n"
+        f"{details}\n\n"
+        "## Reading the evidence labels\n\n"
+        "A passing schema, parser, validator, or query does not establish semantic "
+        "correctness. Repository behavior is pinned to the revisions recorded in "
+        "`shared/evidence-status.md`. Recorded experiments are not automatic reproductions.\n"
+    )
+
+
+def publication_safe_links(text: str, chapter_map: dict[str, int]) -> str:
+    """Rewrite chapter links to anchors and remove non-package relative links."""
+
+    def replace(match: re.Match[str]) -> str:
+        label, target = match.group(1), match.group(2)
+        if target.startswith(("http://", "https://", "mailto:", "#", "//")):
+            return match.group(0)
+        raw = unquote(target.split("#", 1)[0])
+        basename = Path(raw).name
+        if basename in chapter_map:
+            return f"[{label}](#chapter-{chapter_map[basename]})"
+        # External workspace documents and companion files are not part of the
+        # publication package. Their identity remains in the references section.
+        return label
+
+    return LINK_RE.sub(replace, text)
+
+
+def package_diagram_images(text: str) -> str:
+    """Map source-tree SVG links to package-local diagrams and copy assets."""
+
+    def replace(match: re.Match[str]) -> str:
+        alt, target = match.group(1), match.group(2)
+        name = Path(unquote(target.split("#", 1)[0])).name
+        for extension in ("svg", "pdf", "png"):
+            source = DIAGRAM_BUILD / f"{Path(name).stem}.{extension}"
+            if not source.is_file():
+                raise BuildError(f"missing generated diagram derivative: {source}")
+            shutil.copy2(source, DIAGRAM_DIST / source.name)
+        return f"![{alt}](diagrams/{name})"
+
+    return IMAGE_SVG_RE.sub(replace, text)
+
+
+def assemble(volume: Volume, chapters: list[Path]) -> tuple[str, list[str]]:
+    index_text = volume.index.read_text(encoding="utf-8")
+    chapter_map = {path.name: number for number, path in enumerate(chapters, 1)}
+    metadata_block = "\n".join(
+        [
+            "---",
+            f"title: {json.dumps(volume.title, ensure_ascii=False)}",
+            f"subtitle: {json.dumps(volume.subtitle, ensure_ascii=False)}",
+            f"description: {json.dumps(volume.description, ensure_ascii=False)}",
+            'author: "Andrei Minin"',
+            'email: "aminin@synanton.org"',
+            f"date: {json.dumps(TODAY)}",
+            'lang: "en"',
+            f"identifier: {json.dumps('ontology-kg-in-practice-' + volume.stem)}",
+            'rights: "Technical draft. Cited standards and source materials retain their respective rights."',
+            "---",
+        ]
+    )
+    pieces = [
+        metadata_block,
+        publication_safe_links(front_matter(volume, index_text), chapter_map),
+    ]
+    errors: list[str] = []
+    for number, path in enumerate(chapters, 1):
+        text = path.read_text(encoding="utf-8")
+        heading = H1_RE.search(text)
+        if not heading:
+            errors.append(f"{path}: missing H1")
+            continue
+        title = heading.group(1).strip()
+        body = text[heading.end() :].lstrip("\n")
+        body = package_diagram_images(body)
+        body = publication_safe_links(body, chapter_map)
+        pieces.append(f"# Chapter {number}. {title} {{#chapter-{number}}}\n\n{body.rstrip()}\n")
+    return "\n\n".join(pieces).rstrip() + "\n", errors
+
+
+def pandoc_base() -> list[str]:
+    return [
+        "pandoc",
+        "--from=markdown+smart+pipe_tables+task_lists-implicit_figures",
+        "--toc",
+        "--toc-depth=2",
+        "--metadata=lang:en",
+        f"--lua-filter={DIAGRAM_FILTER}",
+    ]
+
+
+def build_formats(volume: Volume, markdown_path: Path) -> dict:
+    html_path = DIST / f"{volume.stem}.html"
+    epub_path = DIST / f"{volume.stem}.epub"
+    docx_path = DIST / f"{volume.stem}.docx"
+    pdf_path = DIST / f"{volume.stem}.pdf"
+    for path in (html_path, epub_path, docx_path, pdf_path):
+        path.unlink(missing_ok=True)
+
+    commands: list[str] = []
+    html_cmd = [
+        *pandoc_base(),
+        "--standalone",
+        "--embed-resources",
+        f"--css={CSS}",
+        f"--output={html_path}",
+        str(markdown_path),
+    ]
+    run(html_cmd, cwd=DIST)
+    commands.append(" ".join(html_cmd))
+
+    epub_cmd = [
+        *pandoc_base(),
+        "--epub-chapter-level=1",
+        f"--css={CSS}",
+        f"--output={epub_path}",
+        str(markdown_path),
+    ]
+    run(epub_cmd, cwd=DIST)
+    commands.append(" ".join(epub_cmd))
+
+    docx_cmd = [*pandoc_base(), f"--output={docx_path}", str(markdown_path)]
+    run(docx_cmd, cwd=DIST)
+    commands.append(" ".join(docx_cmd))
+
+    pdf_engine = None
+    try:
+        pdf_cmd = [
+            *pandoc_base(),
+            "--top-level-division=chapter",
+            "--pdf-engine=xelatex",
+            "-Vdocumentclass=report",
+            "-Vclassoption=oneside",
+            "-Vgeometry:a4paper",
+            "-Vgeometry:margin=20mm",
+            "-Vmainfont=DejaVu Serif",
+            "-Vmonofont=DejaVu Sans Mono",
+            "-Vfontsize=10pt",
+            "-Vcolorlinks=true",
+            "-Vlinkcolor=blue",
+            "-Vurlcolor=blue",
+            f"--include-in-header={PDF_FIGURE_HEADER}",
+            f"--output={pdf_path}",
+            str(markdown_path),
+        ]
+        run(pdf_cmd, cwd=DIST, timeout=600)
+        pdf_engine = "pandoc+xelatex"
+        commands.append(" ".join(pdf_cmd))
+    except BuildError as first_error:
+        profile = DIST / ".libreoffice-profile"
+        profile.mkdir(exist_ok=True)
+        lo_cmd = [
+            "libreoffice",
+            f"-env:UserInstallation=file://{profile}",
+            "--headless",
+            "--convert-to",
+            "pdf",
+            "--outdir",
+            str(DIST),
+            str(docx_path),
+        ]
+        run(lo_cmd, timeout=600)
+        generated = DIST / f"{docx_path.stem}.pdf"
+        if generated != pdf_path:
+            generated.replace(pdf_path)
+        pdf_engine = "libreoffice+docx-fallback"
+        commands.append(" ".join(lo_cmd))
+        commands.append(f"# xelatex attempt failed: {first_error}")
+
+    return {
+        "formats": {
+            "markdown": str(markdown_path.relative_to(ROOT)),
+            "html": str(html_path.relative_to(ROOT)),
+            "epub": str(epub_path.relative_to(ROOT)),
+            "docx": str(docx_path.relative_to(ROOT)),
+            "pdf": str(pdf_path.relative_to(ROOT)),
+        },
+        "paths": {
+            "markdown": markdown_path,
+            "html": html_path,
+            "epub": epub_path,
+            "docx": docx_path,
+            "pdf": pdf_path,
+        },
+        "commands": commands,
+        "pdf_engine": pdf_engine,
+    }
+
+
+def validate_markdown(path: Path, volume: Volume) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    errors: list[str] = []
+    if not text.startswith("---\n"):
+        errors.append("missing YAML metadata")
+    if text.count("```") % 2:
+        errors.append("unbalanced code fences")
+    chapters = re.findall(r"^# Chapter (\d+)\. ", text, flags=re.MULTILINE)
+    if len(chapters) != volume.expected_chapters:
+        errors.append(f"found {len(chapters)} chapter headings; expected {volume.expected_chapters}")
+    if [int(x) for x in chapters] != list(range(1, volume.expected_chapters + 1)):
+        errors.append("chapter numbering is not continuous")
+    remaining_links = [
+        target for _, target in local_links(text) if not target.startswith("diagrams/")
+    ]
+    if remaining_links:
+        errors.append(
+            "assembled Markdown still contains non-package relative links: "
+            + ", ".join(remaining_links[:5])
+        )
+    return errors
+
+
+def validate_html(path: Path, volume: Volume) -> list[str]:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    errors: list[str] = []
+    if "<html" not in text.lower() or "</html>" not in text.lower():
+        errors.append("not a complete HTML document")
+    if "Chapter 1." not in text or f"Chapter {volume.expected_chapters}." not in text:
+        errors.append("missing chapter content")
+    if 'id="TOC"' not in text and "Table of Contents" not in text:
+        errors.append("missing table of contents")
+    image_count = text.count("<img")
+    if image_count < MIN_DIAGRAMS[volume.number]:
+        errors.append(f"HTML contains {image_count} images; expected at least {MIN_DIAGRAMS[volume.number]}")
+    return errors
+
+
+def validate_epub(path: Path, volume: Volume) -> list[str]:
+    errors: list[str] = []
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            bad = archive.testzip()
+            if bad:
+                errors.append(f"corrupt ZIP member: {bad}")
+            if "mimetype" not in names:
+                errors.append("missing mimetype")
+            if not any(name.endswith("content.opf") for name in names):
+                errors.append("missing package document")
+            if not any(name.endswith("nav.xhtml") for name in names):
+                errors.append("missing navigation document")
+            content = [name for name in names if name.endswith((".xhtml", ".html"))]
+            # Pandoc EPUBs use one or more text files; chapter count is not
+            # guaranteed to equal file count because of front/back matter.
+            if len(content) < 3:
+                errors.append("too few XHTML documents")
+            media = [name for name in names if "/media/" in name or name.startswith("media/")]
+            if len(media) < MIN_DIAGRAMS[volume.number]:
+                errors.append(
+                    f"EPUB contains {len(media)} media files; expected at least {MIN_DIAGRAMS[volume.number]}"
+                )
+            opf = next((name for name in names if name.endswith("content.opf")), None)
+            if opf:
+                metadata_text = archive.read(opf).decode("utf-8", errors="replace")
+                title_pages = [name for name in names if name.endswith("title_page.xhtml")]
+                for name in title_pages:
+                    metadata_text += archive.read(name).decode("utf-8", errors="replace")
+                for needle in (volume.title, volume.subtitle):
+                    if needle not in metadata_text:
+                        errors.append(f"metadata missing {needle!r}")
+    except zipfile.BadZipFile:
+        errors.append("invalid EPUB ZIP archive")
+    return errors
+
+
+def validate_docx(path: Path, volume: Volume) -> list[str]:
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            errors = []
+            if "word/document.xml" not in names:
+                errors.append("missing word/document.xml")
+            media = [name for name in names if name.startswith("word/media/")]
+            if len(media) < MIN_DIAGRAMS[volume.number]:
+                errors.append(
+                    f"DOCX contains {len(media)} media files; expected at least {MIN_DIAGRAMS[volume.number]}"
+                )
+            return errors
+    except zipfile.BadZipFile:
+        return ["invalid DOCX ZIP archive"]
+
+
+def validate_pdf(path: Path, volume: Volume) -> tuple[list[str], dict]:
+    errors: list[str] = []
+    info: dict = {}
+    completed = run(["pdfinfo", str(path)])
+    for line in completed.stdout.splitlines():
+        if ":" in line:
+            key, value = line.split(":", 1)
+            if key.strip() in {"Pages", "Page size", "Title"}:
+                info[key.strip()] = value.strip()
+    pages = int(info.get("Pages", "0").split()[0]) if info.get("Pages") else 0
+    if pages < 20:
+        errors.append(f"PDF has unexpectedly few pages: {pages}")
+    extracted = run(["pdftotext", "-layout", str(path), "-"])
+    text = extracted.stdout
+    if len(text) < 50000:
+        errors.append(f"PDF extracted text is unexpectedly short: {len(text)} characters")
+    if "Chapter 1." not in text:
+        errors.append("Chapter 1 not found in PDF text")
+    if f"Chapter {volume.expected_chapters}." not in text:
+        errors.append(f"Chapter {volume.expected_chapters} not found in PDF text")
+    # Diagrams are vector PDFs, so pdfimages reports no raster images. Their
+    # captions and labels remain extractable and provide a format-level check.
+    captions = set(re.findall(r"Figure \d+\.\d+", text))
+    if len(captions) < MIN_DIAGRAMS[volume.number]:
+        errors.append(
+            f"PDF contains {len(captions)} figure captions; expected at least {MIN_DIAGRAMS[volume.number]}"
+        )
+    raster_images = run(["pdfimages", "-list", str(path)]).stdout.splitlines()[2:]
+    info["raster_images"] = len([line for line in raster_images if line.strip()])
+    info["figure_captions"] = len(captions)
+    info["extracted_characters"] = len(text)
+    return errors, info
+
+
+def main() -> int:
+    DIST.mkdir(exist_ok=True)
+    if not CSS.is_file():
+        raise BuildError(f"missing stylesheet: {CSS}")
+    if not DIAGRAM_FILTER.is_file():
+        raise BuildError(f"missing diagram filter: {DIAGRAM_FILTER}")
+    if not PDF_FIGURE_HEADER.is_file():
+        raise BuildError(f"missing PDF figure header: {PDF_FIGURE_HEADER}")
+    if shutil.which("pandoc") is None:
+        raise BuildError("pandoc is required")
+    if shutil.which("dot") is None:
+        raise BuildError("Graphviz 'dot' is required")
+    run([sys.executable, str(DIAGRAM_SCRIPT)], cwd=ROOT, timeout=300)
+    shutil.rmtree(DIAGRAM_DIST, ignore_errors=True)
+    DIAGRAM_DIST.mkdir(parents=True, exist_ok=True)
+    diagram_sources = sorted(DIAGRAMS.glob("*.dot"))
+    sources = read_jsonl(SOURCE_CATALOG, "source_id")
+    read_jsonl(CLAIM_REGISTER, "claim_id")
+    status = json.loads(REPOSITORY_STATUS.read_text(encoding="utf-8"))
+    source_ids = {record["source_id"] for record in sources}
+
+    report: dict = {
+        "series": "Ontology and Knowledge Graph Engineering in Practice",
+        "generated_at": TODAY,
+        "publication_status": "technical-draft",
+        "human_approval": "pending",
+        "source_records": len(sources),
+        "diagram_sources": len(diagram_sources),
+        "repository_baselines": status["repositories"],
+        "volumes": {},
+        "blocking_errors": [],
+        "limitations": [],
+    }
+
+    for volume in VOLUMES:
+        chapters = discover_chapters(volume)
+        chapter_reports = [validate_chapter(path, source_ids) for path in chapters]
+        chapter_errors = [
+            f"{item['file']}: {error}"
+            for item in chapter_reports
+            for error in item["errors"]
+        ]
+        link_failures = validate_local_links(volume)
+        for failure in link_failures:
+            chapter_errors.append(
+                f"{failure['source']}: broken local link {failure['target']}"
+            )
+        if chapter_errors:
+            raise BuildError(
+                f"{volume.volume_id}: manuscript validation failed:\n- "
+                + "\n- ".join(chapter_errors)
+            )
+
+        assembled, assembly_errors = assemble(volume, chapters)
+        if assembly_errors:
+            raise BuildError("\n".join(assembly_errors))
+        markdown_path = DIST / f"{volume.stem}.md"
+        markdown_path.write_text(assembled, encoding="utf-8")
+        markdown_errors = validate_markdown(markdown_path, volume)
+        if markdown_errors:
+            raise BuildError(f"{volume.volume_id}: assembled Markdown invalid: {markdown_errors}")
+
+        output = build_formats(volume, markdown_path)
+        format_errors = {
+            "html": validate_html(output["paths"]["html"], volume),
+            "epub": validate_epub(output["paths"]["epub"], volume),
+            "docx": validate_docx(output["paths"]["docx"], volume),
+        }
+        pdf_errors, pdf_info = validate_pdf(output["paths"]["pdf"], volume)
+        format_errors["pdf"] = pdf_errors
+        all_errors = [error for errors in format_errors.values() for error in errors]
+        if all_errors:
+            raise BuildError(f"{volume.volume_id}: publication validation failed: {all_errors}")
+
+        files = {}
+        for format_name, path in output["paths"].items():
+            files[format_name] = {
+                "path": str(path.relative_to(ROOT)),
+                "bytes": path.stat().st_size,
+                "sha256": sha256(path),
+            }
+        report["volumes"][volume.volume_id] = {
+            "title": volume.title,
+            "subtitle": volume.subtitle,
+            "chapter_count": len(chapters),
+            "diagram_count": len(IMAGE_SVG_RE.findall(assembled)),
+            "chapters": chapter_reports,
+            "local_link_failures": link_failures,
+            "word_count_markdown": len(assembled.split()),
+            "pdf_engine": output["pdf_engine"],
+            "pdf": pdf_info,
+            "commands": output["commands"],
+            "files": files,
+            "validation": {
+                "manuscript": "passed",
+                "markdown": "passed",
+                "html": "passed",
+                "epub_structural": "passed",
+                "docx_structural": "passed",
+                "pdf": "passed",
+            },
+        }
+
+    report["limitations"] = [
+        "EPUBCheck is not installed. EPUB validation is structural (ZIP, package, navigation, metadata, XHTML presence), not full conformance.",
+        "PDF verification checks page count and extractable text with pdfinfo/pdftotext; it does not establish visual perfection.",
+        "Both volumes remain technical drafts until independent human editorial and technical approval.",
+    ]
+    (DIST / "build-report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+    lines = [
+        "# Book Build Report",
+        "",
+        f"**Generated:** {TODAY}  ",
+        "**Status:** Technical draft; human approval pending  ",
+        "**Series:** Ontology and Knowledge Graph Engineering in Practice",
+        "",
+        "## Outputs",
+        "",
+    ]
+    for volume in VOLUMES:
+        item = report["volumes"][volume.volume_id]
+        lines.extend(
+            [
+                f"### Volume {volume.number}: {volume.title}",
+                "",
+                f"- Chapters: {item['chapter_count']}",
+                f"- Diagrams: {item['diagram_count']}",
+                f"- Markdown words: {item['word_count_markdown']:,}",
+                f"- PDF engine: {item['pdf_engine']}",
+                f"- PDF pages: {item['pdf'].get('Pages', 'unknown')}",
+                "",
+                "| Format | File | Size | SHA-256 |",
+                "|---|---|---:|---|",
+            ]
+        )
+        for format_name, file_info in item["files"].items():
+            lines.append(
+                f"| {format_name.upper()} | `{file_info['path']}` | "
+                f"{file_info['bytes']:,} B | `{file_info['sha256']}` |"
+            )
+        lines.extend(["", "Commands:", ""])
+        for command in item["commands"]:
+            if command.startswith("#"):
+                lines.append(f"- {command}")
+            else:
+                lines.extend(["```bash", command, "```"])
+        lines.append("")
+
+    lines.extend(["## Validation", ""])
+    lines.append(
+        "The build rendered every Graphviz source in SVG, PDF, and PNG; validated chapter counts, "
+        "required section headings, balanced code fences, source-ID resolution, local links, diagram "
+        "assets, assembled chapter numbering, embedded HTML/EPUB/DOCX images, and PDF page/text/image extraction."
+    )
+    lines.extend(["", "## Limitations", ""])
+    lines.extend(f"- {item}" for item in report["limitations"])
+    (DIST / "BUILD.md").write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+
+    print("BUILD PASSED")
+    for volume in VOLUMES:
+        item = report["volumes"][volume.volume_id]
+        print(
+            f"- {volume.title}: {item['chapter_count']} chapters, "
+            f"{item['word_count_markdown']:,} words, {item['pdf'].get('Pages')} PDF pages"
+        )
+    print(f"Report: {DIST / 'build-report.json'}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (BuildError, subprocess.TimeoutExpired) as exc:
+        print(f"BUILD FAILED: {exc}", file=sys.stderr)
+        raise SystemExit(1)

@@ -1,0 +1,46 @@
+digraph skos_taxonomy {
+  graph [
+    rankdir=LR, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", nodesep="0.22", ranksep="0.45", size="6.5,5.0", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.12,0.06", color="#1D4ED8",
+    fillcolor="#EAF2FB", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.05, arrowsize=0.65,
+    fontname="DejaVu Sans", fontsize=8.5, fontcolor="#52606D"
+  ];
+
+  subgraph cluster_scheme {
+    label=<<B>SKOS concept scheme</B><BR/><FONT POINT-SIZE="9">insurance-benefits-v1</FONT>>;
+    labeljust=l; labelloc=t; style="rounded,dashed";
+    color="#0F766E"; fontcolor="#0F766E"; margin=12;
+
+    scheme [label=<<B>Insurance benefit</B><BR/><FONT POINT-SIZE="9">top concept</FONT>>, shape=note, fillcolor="#E8F3F1", color="#0F766E"];
+    additional [label=<<B>Additional benefit</B>>];
+    property [label=<<B>Property damage mitigation</B>>];
+    accommodation [label=<<B>Temporary accommodation</B>>];
+    removal [label=<<B>Debris removal</B>>];
+    emergency [label=<<B>Emergency repairs</B>>];
+    purpose [label=<<B>Mitigation purpose</B><BR/><FONT POINT-SIZE="9">top concept</FONT>>, shape=note, fillcolor="#E8F3F1", color="#0F766E"];
+    prevent [label=<<B>Prevent further damage</B>>];
+    cause [label=<<B>Insurance cause</B><BR/><FONT POINT-SIZE="9">top concept</FONT>>, shape=note, fillcolor="#E8F3F1", color="#0F766E"];
+    excluded [label=<<B>Excluded cause</B>>];
+    flood [label=<<B>Flood</B>>];
+    intentional [label=<<B>Intentional damage</B>>];
+
+    scheme -> additional [label="narrower"];
+    scheme -> property [label="narrower"];
+    additional -> accommodation [label="narrower"];
+    additional -> removal [label="narrower"];
+    property -> emergency [label="narrower"];
+    purpose -> prevent [label="narrower"];
+    cause -> excluded [label="narrower"];
+    excluded -> flood [label="narrower"];
+    excluded -> intentional [label="narrower"];
+    scheme -> purpose [style=dashed, label="inScheme", constraint=false];
+    scheme -> cause [style=dashed, label="inScheme", constraint=false];
+  }
+}

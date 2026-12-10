@@ -1,0 +1,49 @@
+digraph auth_retrieval {
+  graph [
+    rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", margin="0", nodesep="0.28", ranksep="0.28", size="6.5,20", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.12,0.055", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.15, arrowsize=0.7, fontname="DejaVu Sans",
+    fontsize=9, fontcolor="#52606D"
+  ];
+
+  ctx [
+    label=<<B>Principal + tenant + action + purpose</B><BR/><FONT POINT-SIZE="9">observation cut · valid time · policy epoch</FONT>>,
+    fillcolor="#E8EDF5", color="#174A7E"
+  ];
+  decision [
+    label=<<B>Policy decision + immutable request context</B><BR/><FONT POINT-SIZE="9">fail closed if unavailable or ambiguous</FONT>>,
+    fillcolor="#FFF8E5", color="#8A6D1D", style="rounded,filled,dashed"
+  ];
+  constraints [
+    label=<<B>Eligible candidate constraints for this snapshot</B><BR/><FONT POINT-SIZE="9">tenant · ACL · temporal · purpose · mask contract</FONT>>,
+    fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+  ];
+  generators [
+    label=<<B>Candidate generation under eligibility</B><BR/><FONT POINT-SIZE="9">Lexical (BM25 postings)</FONT><BR/><FONT POINT-SIZE="9">Vector / HNSW (bounded traversal)</FONT><BR/><FONT POINT-SIZE="9">Graph traversal (authorize nodes and edges first)</FONT>>,
+    fillcolor="#F3F0FA", color="#6B4FA0"
+  ];
+  fusion [label=<<B>Rank / fuse only eligible candidates</B>>, fillcolor="#EAF5EA", color="#2F6B3A"];
+  evidence [
+    label=<<B>Authorized masked views + evidence</B><BR/><FONT POINT-SIZE="9">safe facets · citations · abstention</FONT>>,
+    fillcolor="#E6F6FA", color="#0E7490"
+  ];
+  sidechannels [
+    label=<<B>Side-channel controls and tests</B><BR/><FONT POINT-SIZE="9">facets/counts · autocomplete/highlights · graph topology</FONT><BR/><FONT POINT-SIZE="9">logs/traces · cache/timing · model context · errors/absence</FONT>>,
+    shape=note, fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+  ];
+  note [
+    label=<<B>Design-only</B><BR/><FONT POINT-SIZE="9">Authorization is a pre-ranking constraint, not a post-filter</FONT><BR/><FONT POINT-SIZE="9">over top-k. No control here is a certification or a claim</FONT><BR/><FONT POINT-SIZE="9">that the pinned repositories implement it.</FONT>>,
+    shape=note, fillcolor="#E8EDF5", color="#174A7E"
+  ];
+
+  ctx -> decision -> constraints -> generators -> fusion -> evidence;
+  evidence -> sidechannels [style=dotted, label="test every channel"];
+  sidechannels -> note [style=dotted, arrowhead=none];
+}

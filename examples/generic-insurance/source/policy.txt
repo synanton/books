@@ -1,0 +1,20 @@
+Synthetic insurance excerpt for the two-book companion example
+Document ID: synthetic-policy-v1
+Policy number: SYN-HOME-001
+Insurer: Example Mutual Insurance
+Currency: USD
+
+Coverage wording
+The insurer will pay the reasonable cost of emergency repairs to prevent further damage, up to $2,500 for any one occurrence. This limit does not apply where the damage results from an excluded cause.
+
+Schedule of additional benefits
+Benefit | Limit | Scope
+Temporary accommodation | $1,200 | any one occurrence
+Debris removal | $500 | any one occurrence
+
+Excluded causes in this synthetic policy: flood and intentional damage.
+
+Reading notes
+For this synthetic example, the schedule's Limit column is a per-row maximum; no aggregate limit is stated.
+The phrase "reasonable cost" is not separately defined in this excerpt.
+All names, amounts, and policy details are fictitious and exist only for this standards-first demonstration.

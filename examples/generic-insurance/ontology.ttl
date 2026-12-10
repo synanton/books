@@ -1,0 +1,262 @@
+@prefix ins: <https://example.org/insurance/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/insurance/ontology> a owl:Ontology ;
+    owl:versionIRI <https://example.org/insurance/ontology/1.0.0> ;
+    owl:versionInfo "1.0.0" ;
+    dcterms:title "Synthetic document-to-RDF insurance ontology"@en ;
+    dcterms:description "A small OWL/RDFS ontology for explicitly qualified, evidence-linked insurance assertions."@en .
+
+ins:Policy a owl:Class ;
+    rdfs:label "Policy"@en ;
+    skos:definition "A synthetic insurance contract identified by a policy number."@en .
+
+ins:Insurer a owl:Class ;
+    rdfs:label "Insurer"@en ;
+    skos:definition "The party identified as the insurer in the source document."@en .
+
+ins:CoverageProvision a owl:Class ;
+    rdfs:label "Coverage provision"@en ;
+    skos:definition "A reified source statement linking a policy to a covered concept and its qualifiers."@en .
+
+ins:EmergencyCoverageProvision a owl:Class ;
+    rdfs:subClassOf ins:CoverageProvision ;
+    rdfs:label "Emergency coverage provision"@en ;
+    skos:definition "A coverage provision for reasonable emergency-repair costs and a mitigation purpose."@en .
+
+ins:ScheduledCoverageProvision a owl:Class ;
+    rdfs:subClassOf ins:CoverageProvision ;
+    rdfs:label "Scheduled coverage provision"@en ;
+    skos:definition "A coverage provision whose monetary qualifier comes from a schedule row."@en .
+
+ins:MonetaryLimit a owl:Class ;
+    rdfs:label "Monetary limit"@en ;
+    skos:definition "A qualified maximum amount, currency, and scope attached to a coverage provision."@en .
+
+ins:LimitException a owl:Class ;
+    rdfs:label "Limit exception"@en ;
+    skos:definition "A source-backed condition under which a particular monetary limit does not apply."@en .
+
+ins:SourceDocument a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Source document"@en ;
+    skos:definition "An immutable local text source identified by path and SHA-256 digest."@en .
+
+ins:Evidence a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Evidence span"@en ;
+    skos:definition "An exact half-open Unicode character span in a source document."@en .
+
+ins:MappingContract a owl:Class ;
+    rdfs:label "Mapping contract"@en ;
+    skos:definition "The versioned source, ontology, and taxonomy references used for an interpretation."@en .
+
+ins:Assertion a owl:Class ;
+    rdfs:label "Assertion record"@en ;
+    skos:definition "Common parent for candidate and trusted assertion records."@en .
+
+ins:CandidateAssertion a owl:Class ;
+    rdfs:subClassOf ins:Assertion ;
+    rdfs:label "Candidate assertion"@en ;
+    skos:definition "A proposed assertion that has not been promoted to the trusted graph."@en .
+
+ins:TrustedAssertion a owl:Class ;
+    rdfs:subClassOf ins:Assertion ;
+    rdfs:label "Trusted assertion"@en ;
+    skos:definition "An accepted assertion emitted only after all deterministic promotion gates pass."@en .
+
+ins:ReviewItem a owl:Class ;
+    rdfs:label "Review item"@en ;
+    skos:definition "A non-promoted proposal recording an ontology gap or a need for human review."@en .
+
+ins:policyNumber a owl:DatatypeProperty ;
+    rdfs:domain ins:Policy ;
+    rdfs:range xsd:string ;
+    rdfs:label "policy number"@en ;
+    skos:definition "The policy identifier exactly as represented in the synthetic source."@en .
+
+ins:insurer a owl:ObjectProperty ;
+    rdfs:domain ins:Policy ;
+    rdfs:range ins:Insurer ;
+    rdfs:label "insurer"@en ;
+    skos:definition "Relates a policy to its identified insurer."@en .
+
+ins:forPolicy a owl:ObjectProperty ;
+    rdfs:domain ins:CoverageProvision ;
+    rdfs:range ins:Policy ;
+    rdfs:label "for policy"@en ;
+    skos:definition "Relates a reified coverage provision to the policy it qualifies."@en .
+
+ins:covers a owl:ObjectProperty ;
+    rdfs:domain ins:CoverageProvision ;
+    rdfs:range skos:Concept ;
+    rdfs:label "covers"@en ;
+    skos:definition "Relates a coverage provision to the SKOS concept describing its benefit."@en .
+
+ins:hasLimit a owl:ObjectProperty ;
+    rdfs:domain ins:CoverageProvision ;
+    rdfs:range ins:MonetaryLimit ;
+    rdfs:label "has limit"@en ;
+    skos:definition "Attaches a qualified monetary limit to a coverage provision."@en .
+
+ins:costBasis a owl:DatatypeProperty ;
+    rdfs:domain ins:EmergencyCoverageProvision ;
+    rdfs:range xsd:string ;
+    rdfs:label "cost basis"@en ;
+    skos:definition "The source-level cost qualifier, such as reasonable, without inventing a definition."@en .
+
+ins:purpose a owl:ObjectProperty ;
+    rdfs:domain ins:EmergencyCoverageProvision ;
+    rdfs:range skos:Concept ;
+    rdfs:label "purpose"@en ;
+    skos:definition "Relates emergency coverage to the SKOS concept for its stated mitigation purpose."@en .
+
+ins:maximumAmount a owl:DatatypeProperty ;
+    rdfs:domain ins:MonetaryLimit ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "maximum amount"@en ;
+    skos:definition "The numeric per-row or per-provision maximum, represented without rounding."@en .
+
+ins:currency a owl:DatatypeProperty ;
+    rdfs:domain ins:MonetaryLimit ;
+    rdfs:range xsd:string ;
+    rdfs:label "currency"@en ;
+    skos:definition "The three-letter currency code supplied by the document context."@en .
+
+ins:limitScope a owl:DatatypeProperty ;
+    rdfs:domain ins:MonetaryLimit ;
+    rdfs:range xsd:string ;
+    rdfs:label "limit scope"@en ;
+    skos:definition "The source qualifier defining the scope to which the maximum applies."@en .
+
+ins:appliesToLimit a owl:ObjectProperty ;
+    rdfs:domain ins:LimitException ;
+    rdfs:range ins:MonetaryLimit ;
+    rdfs:label "applies to limit"@en ;
+    skos:definition "Identifies the limit whose ordinary effect is overridden by an exception."@en .
+
+ins:exceptionCause a owl:ObjectProperty ;
+    rdfs:domain ins:LimitException ;
+    rdfs:range skos:Concept ;
+    rdfs:label "exception cause"@en ;
+    skos:definition "Relates a limit exception to the cause concept stated in the source."@en .
+
+ins:exceptionEffect a owl:DatatypeProperty ;
+    rdfs:domain ins:LimitException ;
+    rdfs:range xsd:string ;
+    rdfs:label "exception effect"@en ;
+    skos:definition "The exact normalized effect of the exception, such as limit does not apply."@en .
+
+ins:sourceDocument a owl:ObjectProperty ;
+    rdfs:domain ins:Evidence ;
+    rdfs:range ins:SourceDocument ;
+    rdfs:label "source document"@en ;
+    skos:definition "Relates an evidence span to its immutable source document."@en .
+
+ins:sourcePath a owl:DatatypeProperty ;
+    rdfs:domain prov:Entity ;
+    rdfs:range xsd:string ;
+    rdfs:label "source path"@en ;
+    skos:definition "The workspace-relative local path used to resolve evidence without network access."@en .
+
+ins:sourceSha256 a owl:DatatypeProperty ;
+    rdfs:domain prov:Entity ;
+    rdfs:range xsd:string ;
+    rdfs:label "source SHA-256"@en ;
+    skos:definition "The lowercase hexadecimal SHA-256 digest of the source bytes."@en .
+
+ins:startOffset a owl:DatatypeProperty ;
+    rdfs:domain ins:Evidence ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "start offset"@en ;
+    skos:definition "The inclusive zero-based Unicode character offset of an evidence span."@en .
+
+ins:endOffset a owl:DatatypeProperty ;
+    rdfs:domain ins:Evidence ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "end offset"@en ;
+    skos:definition "The exclusive zero-based Unicode character offset of an evidence span."@en .
+
+ins:evidenceText a owl:DatatypeProperty ;
+    rdfs:domain ins:Evidence ;
+    rdfs:range xsd:string ;
+    rdfs:label "evidence text"@en ;
+    skos:definition "The exact source substring delimited by startOffset and endOffset."@en .
+
+ins:proposalId a owl:DatatypeProperty ;
+    rdfs:domain ins:Assertion ;
+    rdfs:range xsd:string ;
+    rdfs:label "proposal identifier"@en ;
+    skos:definition "The stable source-proposal key carried through candidate and trusted graphs."@en .
+
+ins:interpretationId a owl:DatatypeProperty ;
+    rdfs:domain ins:Assertion ;
+    rdfs:range xsd:string ;
+    rdfs:label "interpretation identifier"@en ;
+    skos:definition "The stable interpretation key authorizing an assertion mapping."@en .
+
+ins:assertedResource a owl:ObjectProperty ;
+    rdfs:domain ins:Assertion ;
+    rdfs:range rdfs:Resource ;
+    rdfs:label "asserted resource"@en ;
+    skos:definition "The primary domain individual produced by an assertion mapping."@en .
+
+ins:mappedByContract a owl:ObjectProperty ;
+    rdfs:domain ins:Assertion ;
+    rdfs:range ins:MappingContract ;
+    rdfs:label "mapped by contract"@en ;
+    skos:definition "Pins an assertion record to the mapping contract used for interpretation."@en .
+
+ins:memberOfAssertion a owl:ObjectProperty ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range ins:CandidateAssertion ;
+    rdfs:label "member of candidate assertion"@en ;
+    skos:definition "Marks a candidate resource for selective copying during accepted-assertion promotion."@en .
+
+ins:reviewProposalId a owl:DatatypeProperty ;
+    rdfs:domain ins:ReviewItem ;
+    rdfs:range xsd:string ;
+    rdfs:label "review proposal identifier"@en ;
+    skos:definition "The proposal key held in the review queue rather than promoted."@en .
+
+ins:reviewOutcome a owl:DatatypeProperty ;
+    rdfs:domain ins:ReviewItem ;
+    rdfs:range xsd:string ;
+    rdfs:label "review outcome"@en ;
+    skos:definition "The non-promotion outcome, such as ontology_gap or needs_review."@en .
+
+ins:gapDescription a owl:DatatypeProperty ;
+    rdfs:domain ins:ReviewItem ;
+    rdfs:range xsd:string ;
+    rdfs:label "gap description"@en ;
+    skos:definition "A human-readable explanation of the unresolved mapping or modeling gap."@en .
+
+ins:contractVersion a owl:DatatypeProperty ;
+    rdfs:domain ins:MappingContract ;
+    rdfs:range xsd:string ;
+    rdfs:label "contract version"@en ;
+    skos:definition "The semantic version of the deterministic mapping contract."@en .
+
+ins:contractDigest a owl:DatatypeProperty ;
+    rdfs:domain ins:MappingContract ;
+    rdfs:range xsd:string ;
+    rdfs:label "contract digest"@en ;
+    skos:definition "The SHA-256 digest of the canonical contract.json file bytes."@en .
+
+ins:ontologyVersion a owl:DatatypeProperty ;
+    rdfs:domain ins:MappingContract ;
+    rdfs:range xsd:string ;
+    rdfs:label "ontology version"@en ;
+    skos:definition "The OWL versionInfo required by the mapping contract."@en .
+
+ins:ontologyDigest a owl:DatatypeProperty ;
+    rdfs:domain ins:MappingContract ;
+    rdfs:range xsd:string ;
+    rdfs:label "ontology digest"@en ;
+    skos:definition "The SHA-256 digest of the pinned ontology.ttl file bytes."@en .

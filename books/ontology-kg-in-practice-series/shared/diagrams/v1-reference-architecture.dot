@@ -1,0 +1,122 @@
+digraph reference_architecture {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    fontname="DejaVu Sans",
+    fontsize=11,
+    pad="0.16",
+    nodesep="0.30",
+    ranksep="0.38",
+    size="6.5,7.8",
+    ratio=compress
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="DejaVu Sans",
+    fontsize=10.5,
+    penwidth=1.2,
+    margin="0.14,0.075",
+    color="#8FB3C9",
+    fillcolor="#EEF5F9",
+    fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D",
+    penwidth=1.15,
+    arrowsize=0.7,
+    fontname="DejaVu Sans",
+    fontsize=9,
+    fontcolor="#52606D"
+  ];
+
+  subgraph cluster_governance {
+    label=<<B>L7 · ORCHESTRATION + GOVERNANCE</B><BR/><FONT POINT-SIZE="9.5">run manifest · authority · audit · release policy</FONT>>;
+    labeljust=l;
+    labelloc=t;
+    style="rounded,dashed";
+    color="#174A7E";
+    fontcolor="#174A7E";
+    penwidth=1.3;
+    margin=18;
+
+    raw [
+      label=<<B>Raw sources</B><BR/><FONT POINT-SIZE="9">bytes · tables · revisions</FONT>>,
+      shape=note,
+      fillcolor="#F7F8FA",
+      color="#8492A6",
+      width=3.3
+    ];
+    L1 [
+      label=<<B>L1 · INGESTION</B><BR/><FONT POINT-SIZE="9">canonical text · table evidence · exact coordinates</FONT>>,
+      fillcolor="#E8F3F1",
+      color="#0F766E",
+      width=4.9
+    ];
+    L2 [
+      label=<<B>L2 · EXTRACTION</B><BR/><FONT POINT-SIZE="9">source assertions</FONT><BR/><FONT POINT-SIZE="9">semantic proposals</FONT>>,
+      fillcolor="#FFF4E6",
+      color="#B45309",
+      width=2.9
+    ];
+    L3 [
+      label=<<B>L3 · ONTOLOGY</B><BR/><FONT POINT-SIZE="9">SKOS · OWL · SHACL</FONT><BR/><FONT POINT-SIZE="9">versioned interpretation</FONT>>,
+      fillcolor="#EAF2FB",
+      color="#1D4ED8",
+      width=3.2
+    ];
+    L5 [
+      label=<<B>L5 · VALIDATION + REASONING</B><BR/><FONT POINT-SIZE="9">evidence · ontology · graph checks → reports and dispositions</FONT>>,
+      fillcolor="#EAF5EA",
+      color="#2F6B3A",
+      width=5.0
+    ];
+    gate [
+      label=<<B>ACCEPTANCE GATE</B><BR/><FONT POINT-SIZE="9">versioned policy + authority</FONT>>,
+      shape=diamond,
+      style="filled",
+      fillcolor="#FFF8E5",
+      color="#8A6D1D",
+      width=2.55,
+      height=0.9
+    ];
+    review [
+      label=<<B>Rejected / review queue</B><BR/><FONT POINT-SIZE="9">preserved · auditable</FONT>>,
+      fillcolor="#FDECEC",
+      color="#B42318",
+      width=2.65
+    ];
+    L4 [
+      label=<<B>L4 · KNOWLEDGE GRAPH</B><BR/><FONT POINT-SIZE="9">accepted assertions · identity ledger · provenance · versions</FONT>>,
+      fillcolor="#EEF0F3",
+      color="#334E68",
+      width=5.2
+    ];
+    projections [
+      label=<<B>Workload projections</B><BR/><FONT POINT-SIZE="9">RDF · search · analytics · declared lineage</FONT>>,
+      fillcolor="#F3F0FA",
+      color="#6B4FA0",
+      width=4.3
+    ];
+    L6 [
+      label=<<B>L6 · RETRIEVAL + QA</B><BR/><FONT POINT-SIZE="9">competency questions · answers + exact citations</FONT>>,
+      fillcolor="#E6F6FA",
+      color="#0E7490",
+      width=5.0
+    ];
+
+    raw -> L1 [label="immutable revision"];
+    L1 -> L2 [label="text + evidence"];
+    L2 -> L5 [label="proposals"];
+    L3 -> L5 [label="interpretations\n+ constraints", style=dashed];
+    L5 -> gate [label="reports"];
+    gate -> review [label="not accepted", color="#B42318", fontcolor="#B42318", constraint=false];
+    gate -> L4 [label="accepted only", color="#2F6B3A", fontcolor="#2F6B3A"];
+    L4 -> projections [label="rebuild + projection checks"];
+    projections -> L6 [label="eligible views"];
+
+    { rank=same; L2; L3; }
+    { rank=same; gate; review; }
+    L2 -> L3 [style=invis];
+  }
+}

@@ -1,0 +1,77 @@
+digraph integration_target {
+  graph [
+    rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11,
+    pad="0.14", margin="0", nodesep="0.28", ranksep="0.30", size="6.5,20", ratio=compress
+  ];
+  node [
+    shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10,
+    penwidth=1.2, margin="0.12,0.055", color="#8FB3C9",
+    fillcolor="#EEF5F9", fontcolor="#102A43"
+  ];
+  edge [
+    color="#52606D", penwidth=1.15, arrowsize=0.7, fontname="DejaVu Sans",
+    fontsize=9, fontcolor="#52606D"
+  ];
+
+  scep [
+    label=<<B>SCEP DocumentPayload</B><BR/><FONT POINT-SIZE="9">schema/payload/source digests</FONT><BR/><FONT POINT-SIZE="9">element + range identity</FONT>>,
+    fillcolor="#E8F3F1", color="#0F766E"
+  ];
+  validate [
+    label=<<B>validate_scep(payload, rights_policy)</B><BR/><FONT POINT-SIZE="9">gate: supported versions · digests</FONT><BR/><FONT POINT-SIZE="9">offset units · rights</FONT>>,
+    fillcolor="#EAF5EA", color="#2F6B3A"
+  ];
+  handoff [
+    label=<<B>EvidenceHandoff | Rejection</B><BR/><FONT POINT-SIZE="9">preserve document/source/canonical/</FONT><BR/><FONT POINT-SIZE="9">element/execution identity</FONT>>,
+    fillcolor="#E8F3F1", color="#0F766E"
+  ];
+  ontony [
+    label=<<B>Ontony extraction + interpretation</B><BR/><FONT POINT-SIZE="9">proposal · local resolution · bounded slice</FONT><BR/><FONT POINT-SIZE="9">versioned sidecar</FONT>>,
+    fillcolor="#FFF4E6", color="#B45309"
+  ];
+  sidecar [
+    label=<<B>Versioned sidecar</B><BR/><FONT POINT-SIZE="9">retained outcomes + eligible native records</FONT>>,
+    fillcolor="#FFF4E6", color="#B45309"
+  ];
+  consume [
+    label=<<B>GraphLab consume_sidecar</B><BR/><FONT POINT-SIZE="9">offline adapter: preserves abstention</FONT><BR/><FONT POINT-SIZE="9">and unsupported status</FONT>>,
+    fillcolor="#EEF0F3", color="#334E68"
+  ];
+
+  subgraph cluster_notimpl {
+    label=<<B>NOT IMPLEMENTED</B>>;
+    labeljust=l; labelloc=t; style="rounded,dashed";
+    color="#B42318"; fontcolor="#B42318"; penwidth=1.4; margin=10;
+
+    construct [
+      label=<<B>construct(ConstructionInput)</B><BR/><FONT POINT-SIZE="9">neutral resolution · signature</FONT><BR/><FONT POINT-SIZE="9">aggregation · conflict</FONT>>,
+      fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12", style="rounded,filled,dashed"
+    ];
+    accept [
+      label=<<B>Independent validation + acceptance</B><BR/><FONT POINT-SIZE="9">gate: semantic review, not parse success</FONT>>,
+      fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12", style="rounded,filled,dashed"
+    ];
+    publish [
+      label=<<B>Transactional canonical publication</B><BR/><FONT POINT-SIZE="9">full rollback · atomic current pointer</FONT>>,
+      fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12", style="rounded,filled,dashed"
+    ];
+    projection [
+      label=<<B>Separate G1 projections + scoped query views</B>>,
+      fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12", style="rounded,filled,dashed"
+    ];
+    construct -> accept -> publish -> projection;
+  }
+
+  scep -> validate [label="hand off"];
+  validate -> handoff [label="accept / reject"];
+  handoff -> ontony [label="extract + interpret", color="#B42318", fontcolor="#B42318", style="dashed"];
+  ontony -> sidecar [label="version"];
+  sidecar -> consume [label="consume"];
+  consume -> construct [label="eligible only"];
+
+  gap [
+    label=<<B>Integration gap</B><BR/><FONT POINT-SIZE="9">SCEP protobuf contracts exist, but no implemented</FONT><BR/><FONT POINT-SIZE="9">SCEP → Ontony → GraphLab runtime handoff</FONT><BR/><FONT POINT-SIZE="9">or construction engine was established.</FONT>>,
+    shape=note, fillcolor="#FDECEC", color="#B42318", fontcolor="#7A1A12"
+  ];
+  projection -> gap [style=dotted, arrowhead=none];
+}
