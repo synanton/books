@@ -128,7 +128,30 @@ For EX-SC-0002-negative, Qwen's v0.8 response was accepted as a valid negative. 
 
 The model and tokenizer revision were verified against the Hugging Face cache tree. This records the identity used by the development run; it should not be generalized into a claim that every deployment manifest independently enforces the same immutable revision.
 
-The v0.8 implementation record was added to Ontony PR #176 at commit 80e5225. Its CI run passed **432 tests**. The preserved invalid generations from v0.1, v0.6, and v0.7 remain regression evidence. Raw model response, parsed result, adapter decision, and rejection reason are stored as distinct artifacts; this separation makes it possible to diagnose generation behavior without hiding it behind parser or validator transformations.
+The v0.8 implementation record is preserved in Ontony PR #176; the development-robustness and serialization-fixture record is commit `062237c` with **433 tests**. The preserved invalid generations from v0.1, v0.6, and v0.7 remain regression evidence. Raw model response, parsed result, adapter decision, and rejection reason are stored as distinct artifacts; this separation makes it possible to diagnose generation behavior without hiding it behind parser or validator transformations.
+
+### Development robustness v1
+
+The three-example smoke was followed by a separate development robustness run using the same frozen v0.8.0 prompt, adapter, model revision and decoding policy. Nine development documents covering all four development templates and all three outcomes were run three times each: 27 calls at temperature 0.0. No evaluation inputs or labels were used.
+
+| Robustness measure | Recorded result |
+|---|---:|
+| Development examples | 9 |
+| Repeats per example | 3 |
+| Total calls | 27 |
+| Adapter-valid outputs | 24 / 27 (88.9%) |
+| Invalid outputs | 3 / 27 |
+| Semantically correct among valid outputs | 24 / 24 (100%) |
+| Positive valid / correct | 12 / 12 |
+| Negative valid / correct | 9 / 12 |
+| Unknown valid / correct | 3 / 3 |
+| Mean latency | 2.872 s |
+| Total prompt tokens | 37,830 |
+| Total completion tokens | 3,603 |
+
+All three invalid outputs came from the same FAQ-negative example and repeated across all three runs. The model produced the correct candidate-grounded exclusion, but inserted literal line breaks inside a JSON string; the strict parser rejected the output as malformed JSON. This is a **serialization/contract-compliance failure**, not a semantic decision failure. The invalid generations were retained as regression fixtures and were not repaired or silently accepted.
+
+Every example produced one stable decision across its three repeats. The FAQ-negative serialization failure was itself stable. These results support repeatable feasibility on the accepted development outputs; they do not establish representativeness, independence, reliability, or cross-model superiority. Contract validity, semantic correctness and serialization failures are reported as separate metrics.
 
 ### What the result does and does not establish
 
@@ -142,7 +165,7 @@ It does **not** establish:
 - superiority to a larger model, another SLM, or a non-LLM baseline; or
 - independent evaluation performance.
 
-No evaluation labels were used or released, no hosted provider was called, no fine-tuning was performed, and no independent evaluation was run. The GPU deployment was returned to zero replicas after the smoke. The next experiment should freeze the prompt and adapter candidate, then test repeated inference and structurally diverse development documents. Report contract validity separately from evidence sufficiency and semantic correctness. Keep the independent evaluation corpus sealed until its protocol and qualification gates are satisfied.
+No evaluation labels were used or released, no hosted provider was called, no fine-tuning was performed, and no independent evaluation was run. The GPU deployment was returned to zero replicas after each smoke. The robustness run repeated the frozen prompt on structurally different development documents; the independent evaluation corpus remains a separate, sealed experiment. Contract validity, evidence sufficiency and semantic correctness must remain separate measurements.
 
 This is an important distinction for ontology-driven SLM work: the prompt expresses the task contract in model-readable form, but the ontology and deterministic adapter remain the authority for permitted concepts, relations, evidence shape, and acceptance. A prompt is neither an ontology nor a substitute for validation.
 
@@ -188,6 +211,7 @@ A negative or deferred result can still be valuable: it identifies the blocking 
 | “108 accepted cells means table coverage is good” | Accepted evidence is narrow; coverage is 8.8% and unit detection failed |
 | “Loss decreased, so fine-tuning worked” | Contract validity regressed and exact assertion F1 stayed zero |
 | “Perfect E1 scores prove graphs win” | Tiny aligned corpus validates the harness, not general superiority |
+| “24/27 valid means the model is reliable” | Three serialization failures were reproducible; nine development examples are not an evaluation set |
 | “A later agent agreed with adjudication” | Imperfectly blinded agent agreement is not independent human review |
 | “Selective recomputation was cheaper” | Costs were measured, but the compared workloads were not equivalent |
 
@@ -209,7 +233,7 @@ The trade-off is speed of iteration versus strength of evidence. Running more mo
 
 ## Summary
 
-The recorded evidence is most useful when read narrowly. The recorded Ontony v0.4 run achieved 24/24 contract-valid chunks without demonstrating semantic quality. Table extraction accepts a small, well-grounded subset while rejecting most numeric cells. Historical QLoRA completed a pipeline without extraction improvement, and the current runner has a blocking unresolved-name path. The later Qwen v0.8.0 development slice achieved 3/3 contract-valid candidate-match outcomes with zero silent repairs, but its three examples do not establish reliability or semantic accuracy. GraphLab demonstrates comparison, composition, and maintenance mechanisms, but E1, DP3, and VS2 retain corpus, adjudication, provenance, identity, and control limitations. None of these reports has been independently reproduced for this chapter.
+The recorded evidence is most useful when read narrowly. The recorded Ontony v0.4 run achieved 24/24 contract-valid chunks without demonstrating semantic quality. Table extraction accepts a small, well-grounded subset while rejecting most numeric cells. Historical QLoRA completed a pipeline without extraction improvement, and the current runner has a blocking unresolved-name path. The later Qwen v0.8.0 development slice achieved 3/3 contract-valid candidate-match outcomes with zero silent repairs, and a follow-on 9-example × 3-repeat development run produced 24/27 contract-valid outputs with 24/24 semantic correctness among accepted outputs. That run also exposed a reproducible FAQ-negative JSON serialization failure. These are development results, not an independent evaluation or reliability estimate. GraphLab demonstrates comparison, composition, and maintenance mechanisms, but E1, DP3, and VS2 retain corpus, adjudication, provenance, identity, and control limitations. None of these reports has been independently reproduced for this chapter.
 
 ## Appendix A — Rendered Qwen prompt v0.8.0
 
@@ -335,5 +359,5 @@ Insured property: insured property 0002
 
 - **[ON-REPO]** Ontony baseline `76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3`: [`TASK21_V04_SEMANTIC_AUDIT.md`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/docs/experiments/TASK21_V04_SEMANTIC_AUDIT.md), [`TASK20_V04_OFFLINE_EXPERIMENT.md`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/docs/experiments/TASK20_V04_OFFLINE_EXPERIMENT.md), [`TASK77_TABLE_HEADER_RECONSTRUCTION.md`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/docs/experiments/TASK77_TABLE_HEADER_RECONSTRUCTION.md), [`TASK14_QLORA_PILOT.md`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/docs/experiments/TASK14_QLORA_PILOT.md), and [`run_qlora.py`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/deployments/homelab/training/run_qlora.py). Teacher-run report: [`TEACHER_PILOT_RUN_V04.md` at sibling commit `324b330`](https://github.com/synanton/ontony/blob/324b33052cfb2e1436c849fb9563608d6fefdc64/docs/experiments/TEACHER_PILOT_RUN_V04.md).
 - **[GL-REPO]** GraphLab, pinned commit `eb298dc14454e67392193dc59b0a81c5170beeb4`: [`e1-representation-comparison.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/e1-representation-comparison.md), [`e1-stage2-shortfall.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/e1-stage2-shortfall.md), [`dp3-live-run-2.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/dp3-live-run-2.md), [`dp3-independent-review.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/dp3-independent-review.md), [`vs2-query-maintenance.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/vs2-query-maintenance.md), [`vs2-identity-reasoning.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/vs2-identity-reasoning.md), and [`vs2-real-reextraction.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/vs2-real-reextraction.md).
-- **Qwen development record:** Ontony [PR #176](https://github.com/synanton/ontony/pull/176), commit `80e5225`, records the v0.8.0 prompt alignment, pinned Qwen runtime, preserved invalid generations, and 432-test CI result. The development result is not an independent evaluation.
+- **Qwen development record:** Ontony [PR #176](https://github.com/synanton/ontony/pull/176), commits `80e5225` and `062237c`, record the v0.8.0 prompt alignment, pinned Qwen runtime, preserved invalid generations, development robustness run, serialization-failure fixtures, and 433-test CI result. The development result is not an independent evaluation.
 - **[RES-GHANEM-2025]** Hussam Ghanem and Christophe Cruz, “Fine-tuning or prompting on LLMs: evaluating knowledge graph construction task,” *Frontiers in Big Data* (2025), DOI [`10.3389/fdata.2025.1505877`](https://doi.org/10.3389/fdata.2025.1505877). Read from the supplied reader edition `synanton/evaluating-kg-construction.epub`, `ch004.xhtml`–`ch006.xhtml`; primary research for its own task, not for ontology interpretation or Ontony reproduction.
