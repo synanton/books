@@ -329,7 +329,7 @@ Status: not included
 Insured property: insured property 0002
 ~~~~
 
-**Serialization note:** the rendered examples above display multi-line evidence values with literal line breaks inside quoted JSON strings. A strict JSON string must encode those line breaks as `\\n`. The prompt rendering is reproduced as supplied so readers can inspect the actual instructional text; implementations should verify the raw prompt bytes and keep JSON-valid output examples in their regression fixtures. The model's accepted output is not replaced here with a reconstructed or normalized response.
+**Serialization note:** the rendered examples above display multi-line evidence values with literal line breaks inside quoted JSON strings. A strict JSON string must represent those line breaks with the JSON escape sequence consisting of a backslash followed by the letter n. The prompt rendering is reproduced as supplied so readers can inspect the actual instructional text; implementations should verify the raw prompt bytes and keep JSON-valid output examples in their regression fixtures. The model's accepted output is not replaced here with a reconstructed or normalized response.
 
 ## References
 
