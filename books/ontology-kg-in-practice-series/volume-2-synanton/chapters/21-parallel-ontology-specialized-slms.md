@@ -159,13 +159,13 @@ A candidate should be represented as a structured record, for example JSONL. The
   "modality": "actual",
   "evidence": [
     {
-      "start": 94,
-      "end": 127,
+      "start": 149,
+      "end": 187,
       "quote": "It does not extend to the west parcel."
     },
     {
-      "start": 128,
-      "end": 174,
+      "start": 188,
+      "end": 233,
       "quote": "That restriction was added by Endorsement E-9"
     }
   ],
