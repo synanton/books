@@ -27,7 +27,7 @@ The current publication is a standalone two-volume series. It is separate from t
 A progressive, standards-first tutorial that builds a small synthetic insurance knowledge product. It covers taxonomies and ontologies, semantic standards, canonical evidence, document chunking and table extraction, semantic proposals, ontology interpretation, validation, provenance, SPARQL retrieval, evaluation, and evolution.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-1-generic-demo/index.md)
-- [PDF](dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf) · [EPUB](dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub) · [HTML](dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html) · [DOCX](dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx) · [Markdown](dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md)
+- [Download PDF](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.html) · [DOCX](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.md)
 
 <details>
 <summary>Volume I at a glance</summary>
@@ -46,7 +46,7 @@ A progressive, standards-first tutorial that builds a small synthetic insurance 
 An evidence-disciplined engineering case study of the Synanton knowledge lifecycle. It examines component responsibilities, SCEP contracts, Ontony extraction and interpretation, GraphLab document graphs and projections, adapters, temporal behavior, security, retrieval, evaluation, and integration gaps.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-2-synanton/index.md)
-- [PDF](dist/volume-2-synanton-knowledge-engineering.pdf) · [EPUB](dist/volume-2-synanton-knowledge-engineering.epub) · [HTML](dist/volume-2-synanton-knowledge-engineering.html) · [DOCX](dist/volume-2-synanton-knowledge-engineering.docx) · [Markdown](dist/volume-2-synanton-knowledge-engineering.md)
+- [Download PDF](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.html) · [DOCX](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.docx) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.md)
 
 <details>
 <summary>Volume II at a glance</summary>
@@ -67,7 +67,7 @@ Open the PDF or EPUB links above. The generated Markdown editions are also avail
 
 ### Automated builds
 
-GitHub Actions validates relevant pull requests and rebuilds both volumes after changes reach `main`. Each successful run uploads the generated editions and build reports as a 30-day workflow artifact; generated binaries are not committed back to the source branch. The workflow can also be started manually. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements and the recommended `main` branch protection check.
+GitHub Actions validates relevant pull requests and rebuilds both volumes after changes reach `main`. CI builds are retained as 30-day workflow artifacts. To publish downloadable editions, create and push a version tag such as `books-v0.1.0`; the release workflow rebuilds both volumes from that exact commit, validates the outputs, and attaches PDF, EPUB, HTML, DOCX, Markdown, diagrams, checksums, and a build manifest to a GitHub Release. The README download links above always resolve to the latest published release. Generated binaries are not committed to the source branch. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
 
 ### Rebuild the publications
 
@@ -79,7 +79,7 @@ python3 publishers/build_books.py
 
 The build script assembles both volumes, renders diagrams, validates chapter and citation structure, checks local links and publication assets, and writes the generated editions and build reports under `dist/`.
 
-**Build prerequisites:** Python 3, Pandoc, Graphviz, XeLaTeX, and Poppler utilities (`pdfinfo` and `pdftotext`). LibreOffice may be used by the build for document conversion when required. The build script uses the Python standard library for its own discovery and validation logic.
+**Build prerequisites:** Python 3, Pandoc, Graphviz, XeLaTeX, and Poppler utilities (`pdfinfo` and `pdftotext`). XeLaTeX is the sole PDF engine; LibreOffice is not used. The build date is injected into the publication metadata and the visible front matter on every build.
 
 For the exact generated file inventory, hashes, commands, validation coverage, and known limitations, see [`dist/BUILD.md`](dist/BUILD.md) and [`dist/build-report.json`](dist/build-report.json).
 
