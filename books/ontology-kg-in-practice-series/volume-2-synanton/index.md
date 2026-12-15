@@ -53,6 +53,10 @@ Explain the Synanton knowledge lifecycle without confusing vision with implement
 19. [What the Experiments Actually Demonstrate](chapters/19-experimental-evidence.md)
 20. [Capstone: Regulatory Change Impact Analysis](chapters/20-regulatory-change-capstone.md)
 
+### Part V — Research directions
+
+21. [Parallel Ontology-Specialized SLMs and Evidence-Gated Semantic Fusion](chapters/21-parallel-ontology-specialized-slms.md)
+
 ## Evidence convention
 
 “Implemented/test-backed” means source and tests exist at the pinned revision; it does not imply independent reproduction for this book. “Recorded result” refers to a preserved run. “Design-only” identifies proposed behavior. See [Evidence and Verification Status](../shared/evidence-status.md).

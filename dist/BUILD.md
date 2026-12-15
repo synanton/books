@@ -4,6 +4,8 @@
 **Status:** Technical draft; human approval pending  
 **Series:** Ontology and Knowledge Graph Engineering in Practice
 
+> **Rebuild required on this branch:** Volume II source now contains 21 chapters, including the new parallel-SLM research chapter. The generated Markdown/HTML/EPUB/DOCX/PDF files and the output statistics below are still from the 2026-12-10 build (20 chapters) and do not yet include Chapter 21. Run `python3 publishers/build_books.py` before treating the generated editions as current.
+
 ## Outputs
 
 ### Volume 1: From Documents to Trustworthy Knowledge Graphs
