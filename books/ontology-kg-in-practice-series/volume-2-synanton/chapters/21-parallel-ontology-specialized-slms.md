@@ -159,6 +159,16 @@ A candidate should be represented as a structured record, for example JSONL. The
   "modality": "actual",
   "evidence": [
     {
+      "start": 0,
+      "end": 61,
+      "quote": "Northstar Mutual issued policy P-204 to Alder Farms in March."
+    },
+    {
+      "start": 62,
+      "end": 148,
+      "quote": "The schedule lists frost protection for the east orchard, subject to a 10% deductible."
+    },
+    {
       "start": 149,
       "end": 187,
       "quote": "It does not extend to the west parcel."
@@ -177,7 +187,7 @@ A candidate should be represented as a structured record, for example JSONL. The
 }
 ```
 
-The example illustrates the information that needs to travel with a proposal. A production contract must define exact offset semantics, text normalization, span encoding, stable mention identifiers, and whether multiple evidence spans are permitted. Offsets must be checked against the canonical source text; a quote that merely looks similar after normalization is not an exact source span. The model revision, adapter, prompt, ontology, and source digest are part of reproducibility, not optional logging.
+The example illustrates the information that needs to travel with a proposal. Offsets in this conceptual example are zero-based, end-exclusive code-point offsets into the canonical text. A production contract must define exact offset semantics, text normalization, span encoding, stable mention identifiers, and whether multiple evidence spans are permitted. Offsets must be checked against the canonical source text; a quote that merely looks similar after normalization is not an exact source span. The model revision, adapter, prompt, ontology, and source digest are part of reproducibility, not optional logging.
 
 The record should also preserve alternatives where the model cannot resolve a reference uniquely. A specialist must not turn a candidate antecedent into a fact merely to satisfy a schema.
 
