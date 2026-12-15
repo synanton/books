@@ -100,7 +100,7 @@ VOLUMES = (
             "workflows, integration boundaries, governed projections, temporal "
             "architecture, security, and evaluation."
         ),
-        expected_chapters=20,
+        expected_chapters=21,
         stem="volume-2-synanton-knowledge-engineering",
     ),
 )
