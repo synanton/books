@@ -295,7 +295,7 @@ def front_matter(volume: Volume, index_text: str) -> str:
         f"**Contact:** [aminin@synanton.org](mailto:aminin@synanton.org)  \n"
         f"**Series:** Ontology and Knowledge Graph Engineering in Practice  \n"
         f"**Volume:** {volume.number} of 2  \n"
-        f"**Status:** Technical draft — {TODAY}\n\n"
+        f"**Status:** Technical draft  \n**Build date:** {TODAY}\n\n"
         f"{volume.description}\n\n"
         "This edition is a technical draft. It is not a substitute for the cited "
         "standards, project documentation, or human review. Source and implementation "
