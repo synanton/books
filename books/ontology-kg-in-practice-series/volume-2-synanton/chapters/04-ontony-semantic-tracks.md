@@ -96,6 +96,20 @@ For the pair `(InsurancePolicy, Endorsement)`, `other` is the defensible four-cl
 
 For “Policy P includes Coverage C with a USD 500 deductible,” extraction may propose `policy_has_coverage(P,C)` and `coverage_has_deductible(C, money(500,USD))`, each with exact evidence and required fields; any conditions remain separately scoped qualifiers. Expected outcome: two document-scoped candidates, not an InsRel `narrower` label or canonical GraphLab merge.
 
+## A selected next domain experiment: implicit-reference resolution
+
+The two semantic tracks above remain distinct: InsRel classifies ordered concept pairs, while document extraction produces source-scoped, evidence-bearing assertions. The next selected domain experiment belongs to the extraction track; it does not create a third semantic task or change the insurance ontology.
+
+[Ontony issue #184](https://github.com/synanton/ontony/issues/184) proposes an **Implicit Reference Resolution Benchmark** using synthetic genealogy narratives. Its research question is whether a compact ontology-guided SLM can resolve people referred to indirectly across multiple sentences and extract supported `hasParent` assertions while preserving ambiguity.
+
+The ontology is intentionally limited to `Person` and `hasParent` (child → parent). Pronouns, nominal descriptions, unnamed people, candidate antecedents, and coreference clusters are handled by the language/task layer and benchmark annotations; they are not added as ontology predicates or classes. Marriage, siblinghood, parent subtypes, and temporal/name-history properties are explicitly deferred.
+
+The recommended corpus is graph-first: generate deterministic synthetic family graphs as hidden truth, derive discourse scenarios, and render them into independently authored multi-sentence narratives. Keep canonical person IDs, graph edges, gold mention clusters, renderer variables, and labels out of model-visible inputs. Split by graph/scenario family before rendering, hold out a realization family, and qualify ambiguous/unknown examples through human review. A small independently authored challenge set can test whether the benchmark has become overfitted to its own renderer.
+
+The first model arm is the unmodified local `Qwen/Qwen3-4B-Instruct-2507` at the pinned revision recorded in issue #184. Fine-tuning is conditional on baseline error analysis, reviewed data, and a separate authorization gate. This proposal is **design-only**: it does not claim that the generator, dataset, Qwen run, or benchmark results already exist.
+
+Keep source-local coreference separate from global identity resolution. The model proposes mention links and parent assertions; deterministic validation checks evidence and contract integrity. A missing graph edge is not a negative claim, and a plausible family relationship must not be inferred merely because it would make a complete tree.
+
 ## Practical verification and review
 
 At the pinned Ontony checkout, a reviewer can run:

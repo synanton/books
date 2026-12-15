@@ -137,6 +137,28 @@ Treat any commands and outcomes as executed only when listed in `verification.js
 
 Source-local reference resolution connects language to discourse context; global identity decides whether records denote the same entity. Stable, correctly scoped identifiers outrank contextual clues, while names and embeddings only generate candidates. Preserve occurrences, candidate evidence, decisions, and reversals as separate artifacts. Most importantly, `owl:sameAs` publishes logical equality, not a cautious suggestion. Conservative unresolved identity is often safer than an irreversible or logically explosive merge.
 
+## A controlled benchmark for implicit references
+
+The distinction between source-local reference resolution and global identity suggests a focused SLM experiment. In a short narrative, a person may first be named and then referred to by a pronoun, a role description, or an unnamed relationship (“her daughter”, “the couple”, “their first child”). The task is to connect these mentions within the current narrative—not to decide whether two records from different sources identify the same real-world person.
+
+A proposed Ontony benchmark uses synthetic genealogy narratives to isolate this capability. Its ontology is deliberately minimal: class `Person` and property `hasParent`, directed from child to parent. Marriage, siblinghood, gender, name history, and parent subtypes are not ontology predicates in this experiment. Mention spans, candidate antecedents, coreference clusters, and resolution statuses belong to the benchmark annotation contract, not to the ontology.
+
+A graph-first dataset is appropriate because a hidden synthetic family graph provides exact person and parent ground truth. The generator selects a graph and discourse scenario; independent renderers express selected facts through names, pronouns, nominal descriptions, unnamed people, and multi-hop references. Renderer provenance maps each textual assertion to exact evidence offsets. The model sees only the narrative and task contract—not graph IDs, canonical person IDs, gold coreference links, scenario variables, or target labels.
+
+For example:
+
+> Laura Hoffmann married Peter Hartmann in 1978. She later gave birth to Leon. He was their only child.
+
+The resolver should connect “She” to Laura and “He” to Leon, then extract only the parent edges supported by the narrative. By contrast:
+
+> Maria visited her sister Elena with her daughter Sofia. Later, she married Thomas. Her son was born in 1985.
+
+may leave the final antecedent ambiguous. The correct result is to preserve candidates or abstain, not to force an identity or invent a parent edge.
+
+Evaluate mention detection, coreference links/clusters, antecedent selection, `hasParent` edges, evidence spans, ambiguity detection, false merges, unsupported edges, and false abstentions separately. Split by graph/scenario family before rendering and hold out an independently authored realization family; otherwise paraphrases of one underlying graph can leak across partitions. A sealed test set must remain unavailable to prompt and training decisions.
+
+This is a **proposed controlled feasibility experiment**, not evidence that Qwen already resolves genealogical references. It is also not a global entity-resolution benchmark. See [Ontony issue #184](https://github.com/synanton/ontony/issues/184) and the [benchmark protocol](https://github.com/synanton/ontony/blob/main/docs/research/IMPLICIT_REFERENCE_RESOLUTION_BENCHMARK.md).
+
 ## References
 
 - [STD-RDF] — W3C, *RDF 1.1 Concepts and Abstract Syntax*, https://www.w3.org/TR/rdf11-concepts/. Normative standard; verify current status before release.
