@@ -1,0 +1,75 @@
+name: Book build
+
+on:
+  pull_request:
+    paths:
+      - "books/**"
+      - "knowledge-base/**"
+      - "publishers/**"
+      - "examples/**"
+      - ".github/workflows/build-books.yml"
+      - "README.md"
+  push:
+    branches:
+      - main
+    paths:
+      - "books/**"
+      - "knowledge-base/**"
+      - "publishers/**"
+      - "examples/**"
+      - ".github/workflows/build-books.yml"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: book-build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build books
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install publishing toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            fonts-dejavu-core \
+            graphviz \
+            pandoc \
+            poppler-utils \
+            texlive-fonts-recommended \
+            texlive-latex-extra \
+            texlive-xetex
+
+      - name: Build and validate both volumes
+        run: python publishers/build_books.py
+
+      - name: Upload generated editions and build report
+        uses: actions/upload-artifact@v4
+        with:
+          name: book-editions-${{ github.run_number }}
+          path: |
+            dist/*.md
+            dist/*.html
+            dist/*.epub
+            dist/*.docx
+            dist/*.pdf
+            dist/BUILD.md
+            dist/build-report.json
+            dist/diagrams/
+          if-no-files-found: error
+          retention-days: 30
