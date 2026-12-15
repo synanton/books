@@ -74,6 +74,6 @@ jobs:
         run: |
           gh release create "${GITHUB_REF_NAME}" \
             dist/*.pdf dist/*.epub dist/*.html dist/*.docx dist/*.md \
-            dist/SHA256SUMS dist/build-manifest.json dist/BUILD.md \
+            dist/SHA256SUMS dist/build-manifest.json dist/BUILD.md dist/diagrams.zip \
             --title "Ontology and Knowledge Graph Engineering in Practice ${GITHUB_REF_NAME}" \
             --generate-notes
