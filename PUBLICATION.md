@@ -1,0 +1,52 @@
+# Publication and licensing policy
+
+This repository is a technical book-production workspace. Making the repository public is a separate publication decision; public visibility does not itself grant permission to reuse third-party material.
+
+## Current publication status
+
+- The two volumes are technical drafts. Independent human editorial and technical approval remains pending.
+- The Markdown chapters, source catalog, claim register, examples, diagrams, and publishing tools are the authoritative working sources.
+- Files under `dist/` are generated editions. They must be rebuilt from the source tree; they are not edited manually.
+- A successful automated build establishes that the documented structural and format checks passed. It does not establish factual correctness, legal clearance, editorial approval, or permission to redistribute cited material.
+- This repository currently has no root-level `LICENSE`. Do not infer an open-source or open-content license from public visibility.
+
+## Before changing repository visibility
+
+Complete and record a human publication review:
+
+1. **Authorship and ownership**
+   - Confirm that original chapters, examples, diagrams, code, and other contributions may be published by this repository owner.
+   - Confirm contributor permissions and preserve required attribution.
+2. **Third-party material**
+   - Review every source, quotation, adapted figure, image, dataset, code sample, and copied or modified excerpt.
+   - Record the applicable license or permission, attribution requirements, and redistribution restrictions.
+   - Link to sources where possible; do not assume that citation alone grants redistribution rights.
+3. **Data and privacy**
+   - Search the current tree and relevant Git history for credentials, tokens, private URLs, personal data, confidential project details, and accidentally committed files.
+   - Review repository-status snapshots and case studies for information that is approved for public disclosure.
+4. **Licensing decision**
+   - Choose an explicit license for original code and, separately if needed, original book content.
+   - Do not apply a blanket license to third-party material. State clearly which files or materials are excluded and retain their original rights.
+   - Add the selected license files and notices only after the rights review is complete.
+5. **Generated editions**
+   - Rebuild both volumes from the reviewed source tree.
+   - Inspect the resulting PDF and EPUB visually, and verify metadata, links, citations, and attribution in the generated editions.
+6. **Final approval**
+   - Record the reviewer, date, scope, unresolved exceptions, and publication decision before enabling public distribution.
+
+## Automated build behavior
+
+The GitHub Actions workflow in `.github/workflows/build-books.yml` builds both volumes on relevant pull requests and pushes to `main`, and can also be started manually.
+
+The workflow:
+
+- installs the documented Pandoc, Graphviz, XeLaTeX, and Poppler toolchain;
+- runs `python publishers/build_books.py`, including manuscript, link, diagram, and output-format validation;
+- uploads the generated Markdown, HTML, EPUB, DOCX, PDF, diagrams, and build reports as a workflow artifact;
+- retains each artifact for 30 days.
+
+Generated editions are deliberately **not committed back to the source branch**. This keeps Markdown and source assets authoritative, avoids bot-generated commit loops, and makes each artifact traceable to the workflow run and source commit. A reviewed release process can later attach approved editions to a version tag.
+
+## Suggested branch protection
+
+After Actions is enabled, configure `main` to require pull requests and the **Build books** status check. Also consider requiring the branch to be up to date before merge and disallowing force pushes and branch deletion. Select the exact check name shown by the first successful workflow run.
