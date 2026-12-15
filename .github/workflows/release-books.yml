@@ -30,7 +30,7 @@ jobs:
       - name: Validate release tag
         shell: bash
         run: |
-          if [[ ! "${RELEASE_TAG}" =~ ^books-v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+          if [[ ! "${RELEASE_TAG}" =~ ^books-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
             echo "Invalid book release tag: ${RELEASE_TAG}"
             echo "Expected books-vMAJOR.MINOR.PATCH (optionally with a prerelease suffix)."
             exit 1
