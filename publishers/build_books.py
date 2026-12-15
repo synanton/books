@@ -460,7 +460,13 @@ def build_formats(volume: Volume, markdown_path: Path) -> dict:
             str(DIST),
             str(docx_path),
         ]
-        run(lo_cmd, timeout=600)
+        try:
+            run(lo_cmd, timeout=600)
+        except BuildError as fallback_error:
+            raise BuildError(
+                "PDF generation failed with both XeLaTeX "
+                f"({first_error}) and LibreOffice fallback ({fallback_error})"
+            ) from fallback_error
         generated = DIST / f"{docx_path.stem}.pdf"
         if generated != pdf_path:
             generated.replace(pdf_path)
