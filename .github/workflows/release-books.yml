@@ -6,8 +6,8 @@ on:
       - "books-v*"
   workflow_dispatch:
     inputs:
-      release_tag:
-        description: Existing book release tag to rebuild and clean, e.g. books-v0.1.0
+      release_version:
+        description: Short version to rebuild and clean, e.g. v0.1.0
         required: true
         type: string
 
@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: book-release-${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+  group: book-release-${{ github.event_name == 'workflow_dispatch' && inputs.release_version || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -24,22 +24,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && format('books-{0}', inputs.release_version) || github.ref_name }}
 
     steps:
-      - name: Validate release tag
+      - name: Validate release version
         shell: bash
         run: |
           if [[ ! "${RELEASE_TAG}" =~ ^books-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
-            echo "Invalid book release tag: ${RELEASE_TAG}"
-            echo "Expected books-vMAJOR.MINOR.PATCH (optionally with a prerelease suffix)."
+            echo "Invalid book release version: ${RELEASE_TAG}"
+            echo "Enter vMAJOR.MINOR.PATCH (optionally with a prerelease suffix), e.g. v0.1.0."
             exit 1
           fi
 
       - name: Check out tagged source
         uses: actions/checkout@v4
         with:
-          ref: refs/tags/${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+          ref: refs/tags/${{ github.event_name == 'workflow_dispatch' && format('books-{0}', inputs.release_version) || github.ref_name }}
           fetch-depth: 0
 
       - name: Set up Python
