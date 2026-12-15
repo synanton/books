@@ -65,6 +65,10 @@ An evidence-disciplined engineering case study of the Synanton knowledge lifecyc
 
 Open the PDF or EPUB links above. The generated Markdown editions are also available for review, search, and further editing.
 
+### Automated builds
+
+GitHub Actions validates relevant pull requests and rebuilds both volumes after changes reach `main`. Each successful run uploads the generated editions and build reports as a 30-day workflow artifact; generated binaries are not committed back to the source branch. The workflow can also be started manually. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements and the recommended `main` branch protection check.
+
 ### Rebuild the publications
 
 From the repository root:

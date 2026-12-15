@@ -147,8 +147,7 @@ A candidate should be represented as a structured record, for example JSONL. The
   "ontology_version": "insurance-ontology@v1",
   "task": "relation",
   "model": {
-    "family": "small-instruct-model",
-    "revision": "immutable-model-revision",
+    "family": "small-instruct-model",    "revision": "immutable-model-revision",
     "adapter_revision": "immutable-adapter-revision",
     "prompt_version": "relation-v3"
   },
@@ -297,8 +296,7 @@ The benchmark should include:
 
 - direct entity and relation mentions;
 - implicit references across two or three sentences, including pronouns and nominal anaphora;
-- repeated names and aliases that must not be conflated;
-- relations whose arguments are separated across paragraphs;
+- repeated names and aliases that must not be conflated;- relations whose arguments are separated across paragraphs;
 - explicit negative and exclusion statements;
 - unknown cases where the text does not resolve a candidate;
 - temporal, jurisdictional, attribution, and modality qualifiers;
@@ -372,6 +370,20 @@ A staged implementation reduces the risk of building an ensemble before the base
 
 Stop before training or promotion if the evaluation corpus lacks rights approval, family-disjoint splits, exact evidence labels, or a functioning single-SLM baseline. Stop before graph acceptance if any proposal cannot be traced to canonical source evidence or a pinned ontology version. A malformed record must fail closed; no parser repair should convert an invalid generation into a valid model result without recording the transformation.
 
+### 7.1 Verification and acceptance criteria
+
+The following checks define a minimum review gate for a future implementation. They are acceptance criteria for the experiment, not claims that the proposed pipeline is already running:
+
+- **Contract and provenance:** every proposal parses against the versioned task schema and records its source digest, ontology release, model and adapter revisions, prompt version, and specialist role. Invalid or incomplete records fail closed.
+- **Evidence integrity:** every cited offset resolves to the exact canonical source text. Reviewers verify that the evidence entails the complete proposition—including subject, predicate, object, polarity, and qualifiers—not merely that the terms co-occur.
+- **Implicit-reference coverage:** the evaluation set includes multi-sentence references such as “That restriction,” with the relation-bearing span, antecedent span, and resolution decision independently reviewable. Ambiguous antecedents remain unresolved.
+- **Ontology and scope checks:** class and predicate identifiers, domain/range, relation direction, and applicable constraints are checked against the pinned ontology. Time, attribution, modality, and jurisdiction are retained when assessing apparent contradictions.
+- **Decision-state accounting:** accepted, rejected, ambiguous, contradicted, abstained, and review-required cases are all counted. Report coverage and selective risk so that abstention cannot make precision appear better by hiding difficult examples.
+- **Controlled comparison:** all experimental arms use the same frozen corpus, ontology, gold annotations, and sealed test split. Report aggregate inference cost as well as latency; compare quality at matched budgets.
+- **Human review and reproducibility:** reviewers adjudicate a sample from every decision state against the original evidence. A run is reproducible from immutable model, adapter, prompt, data, ontology, and configuration identifiers.
+
+The experiment is ready for a result review only when these checks pass and the single-specialist baseline is reproducible. Any failure affecting source traceability, evidence entailment, ontology compatibility, or split isolation blocks acceptance regardless of model agreement.
+ 
 ## 8. Exercises and expected outcomes
 
 1. **Annotate the sample passage.** Identify the entities, relations, qualifiers, and antecedent of “That restriction.”  
