@@ -341,7 +341,7 @@ Ablate one architectural contribution at a time:
 
 The ablations should retain the same source corpus and gold annotations. If removing a specialist also changes the compute budget, report both the raw ablation and a compute-matched comparison.
 
-## 6. Risks, trade-offs, and failure modes
+## 6. Common mistakes, trade-offs, and failure modes
 
 | Risk | Why it matters | Control |
 |---|---|---|
