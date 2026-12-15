@@ -51,7 +51,7 @@ An evidence-disciplined engineering case study of the Synanton knowledge lifecyc
 <details>
 <summary>Volume II at a glance</summary>
 
-- 20 chapters, 17 diagrams, approximately 37,700 words.
+- 21 chapters, 17 diagrams, approximately 37,700 words (word count and generated editions await rebuild).
 - 124-page PDF.
 - Repository baselines and implementation maturity are recorded in [`dist/build-report.json`](dist/build-report.json) and [`knowledge-base/repository-status/status.json`](knowledge-base/repository-status/status.json).
 
