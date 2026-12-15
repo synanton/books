@@ -62,7 +62,7 @@ jobs:
           mkdir -p release-assets
 
           cp dist/*.pdf dist/*.epub dist/*.html dist/*.docx dist/*.md release-assets/
-          cp dist/BUILD.md dist/build-report.json release-assets/
+          cp dist/build-report.json release-assets/
           if [[ -d dist/diagrams ]]; then
             zip -qr release-assets/book-diagrams.zip dist/diagrams
           fi
