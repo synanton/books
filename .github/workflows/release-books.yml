@@ -1,4 +1,4 @@
-name: Publish books
+name: Release books
 
 on:
   push:
@@ -9,19 +9,29 @@ permissions:
   contents: write
 
 concurrency:
-  group: publish-books-${{ github.ref }}
+  group: book-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  build-and-release:
+  release:
     name: Build and publish book editions
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
 
     steps:
+      - name: Validate release tag
+        shell: bash
+        run: |
+          if [[ ! "${GITHUB_REF_NAME}" =~ ^books-v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid book release tag: ${GITHUB_REF_NAME}"
+            echo "Expected books-vMAJOR.MINOR.PATCH (optionally with a prerelease suffix)."
+            exit 1
+          fi
+
       - name: Check out tagged source
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref }}
           fetch-depth: 0
 
       - name: Set up Python
@@ -45,35 +55,68 @@ jobs:
       - name: Build and validate both volumes
         run: python publishers/build_books.py
 
-      - name: Generate checksums and build manifest
+      - name: Assemble release assets and provenance manifest
+        shell: bash
         run: |
-          cd dist
-          sha256sum *.pdf *.epub *.html *.docx *.md > SHA256SUMS
+          set -euo pipefail
+          mkdir -p release-assets
+
+          cp dist/*.pdf dist/*.epub dist/*.html dist/*.docx dist/*.md release-assets/
+          cp dist/BUILD.md dist/build-report.json release-assets/
+          if [[ -d dist/diagrams ]]; then
+            zip -qr release-assets/book-diagrams.zip dist/diagrams
+          fi
+
           python - <<'PY'
+          import hashlib
           import json
+          import os
           from datetime import datetime, timezone
           from pathlib import Path
-          report = json.loads(Path("build-report.json").read_text())
+
+          output = Path("release-assets")
+          files = sorted(
+              path for path in output.iterdir()
+              if path.is_file() and path.name not in {"release-manifest.json", "SHA256SUMS"}
+          )
           manifest = {
-              "tag": "${{ github.ref_name }}",
-              "commit": "${{ github.sha }}",
-              "built_at": datetime.now(timezone.utc).isoformat(),
-              "generated_at": report["generated_at"],
-              "publication_status": report["publication_status"],
-              "volumes": report["volumes"],
+              "tag": os.environ["GITHUB_REF_NAME"],
+              "source_commit": os.environ["GITHUB_SHA"],
+              "built_at_utc": datetime.now(timezone.utc).isoformat(),
+              "files": [
+                  {
+                      "name": path.name,
+                      "size_bytes": path.stat().st_size,
+                      "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                  }
+                  for path in files
+              ],
           }
-          Path("build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          (output / "release-manifest.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          with (output / "SHA256SUMS").open("w", encoding="utf-8") as checksums:
+              for path in sorted(output.iterdir()):
+                  if path.is_file() and path.name != "SHA256SUMS":
+                      digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                      checksums.write(f"{digest}  {path.name}\n")
           PY
 
-      - name: Package diagram assets
-        run: cd dist && zip -qr diagrams.zip diagrams
-
       - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            dist/*.pdf dist/*.epub dist/*.html dist/*.docx dist/*.md \
-            dist/SHA256SUMS dist/build-manifest.json dist/BUILD.md dist/diagrams.zip \
-            --title "Ontology and Knowledge Graph Engineering in Practice ${GITHUB_REF_NAME}" \
-            --generate-notes
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Books ${{ github.ref_name }}"
+          body: |
+            Automated book editions built from the tagged source commit.
+
+            - Source commit: ${{ github.sha }}
+            - Build validation: passed
+            - Asset integrity: see `SHA256SUMS`
+            - Build provenance: see `release-manifest.json`
+
+            These volumes remain technical drafts pending the independent human review described in the repository publication policy.
+          files: release-assets/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
