@@ -32,14 +32,14 @@ jobs:
       - name: Install publishing toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y \\
-            fonts-dejavu-core \\
-            graphviz \\
-            lmodern \\
-            pandoc \\
-            poppler-utils \\
-            texlive-fonts-recommended \\
-            texlive-latex-extra \\
+          sudo apt-get install --no-install-recommends -y \
+            fonts-dejavu-core \
+            graphviz \
+            lmodern \
+            pandoc \
+            poppler-utils \
+            texlive-fonts-recommended \
+            texlive-latex-extra \
             texlive-xetex
 
       - name: Build and validate both volumes
@@ -62,15 +62,18 @@ jobs:
               "publication_status": report["publication_status"],
               "volumes": report["volumes"],
           }
-          Path("build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\\n")
+          Path("build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           PY
+
+      - name: Package diagram assets
+        run: cd dist && zip -qr diagrams.zip diagrams
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \\
-            dist/*.pdf dist/*.epub dist/*.html dist/*.docx dist/*.md \\
-            dist/SHA256SUMS dist/build-manifest.json dist/BUILD.md \\
-            --title "Ontology and Knowledge Graph Engineering in Practice ${GITHUB_REF_NAME}" \\
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/*.pdf dist/*.epub dist/*.html dist/*.docx dist/*.md \
+            dist/SHA256SUMS dist/build-manifest.json dist/BUILD.md \
+            --title "Ontology and Knowledge Graph Engineering in Practice ${GITHUB_REF_NAME}" \
             --generate-notes
