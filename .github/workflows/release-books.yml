@@ -4,12 +4,18 @@ on:
   push:
     tags:
       - "books-v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing book release tag to rebuild and clean, e.g. books-v0.1.0
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: book-release-${{ github.ref }}
+  group: book-release-${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -17,13 +23,15 @@ jobs:
     name: Build and publish book editions
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
 
     steps:
       - name: Validate release tag
         shell: bash
         run: |
-          if [[ ! "${GITHUB_REF_NAME}" =~ ^books-v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "Invalid book release tag: ${GITHUB_REF_NAME}"
+          if [[ ! "${RELEASE_TAG}" =~ ^books-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid book release tag: ${RELEASE_TAG}"
             echo "Expected books-vMAJOR.MINOR.PATCH (optionally with a prerelease suffix)."
             exit 1
           fi
@@ -31,7 +39,7 @@ jobs:
       - name: Check out tagged source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: refs/tags/${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
           fetch-depth: 0
 
       - name: Set up Python
@@ -55,68 +63,70 @@ jobs:
       - name: Build and validate both volumes
         run: python publishers/build_books.py
 
-      - name: Assemble release assets and provenance manifest
+      - name: Assemble publication assets
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p release-assets
 
-          cp dist/*.pdf dist/*.epub dist/*.html dist/*.docx dist/*.md release-assets/
-          cp dist/build-report.json release-assets/
-          if [[ -d dist/diagrams ]]; then
-            zip -qr release-assets/book-diagrams.zip dist/diagrams
+          for format in pdf epub html docx md; do
+            if ! compgen -G "dist/volume-*.${format}" > /dev/null; then
+              echo "No volume publication found for format: ${format}"
+              exit 1
+            fi
+            cp dist/volume-*."${format}" release-assets/
+          done
+
+          count=$(find release-assets -maxdepth 1 -type f | wc -l)
+          if [[ "${count}" -ne 10 ]]; then
+            echo "Expected exactly 10 publication files (two volumes x five formats); found ${count}."
+            exit 1
           fi
 
-          python - <<'PY'
-          import hashlib
-          import json
-          import os
-          from datetime import datetime, timezone
-          from pathlib import Path
+      - name: Remove optional assets from an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            while IFS= read -r asset; do
+              case "${asset}" in
+                volume-*.pdf|volume-*.epub|volume-*.html|volume-*.docx|volume-*.md)
+                  ;;
+                *)
+                  echo "Removing optional release asset: ${asset}"
+                  gh release delete-asset "${RELEASE_TAG}" "${asset}" --yes
+                  ;;
+              esac
+            done < <(gh release view "${RELEASE_TAG}" --json assets --jq '.assets[].name')
+          fi
 
-          output = Path("release-assets")
-          files = sorted(
-              path for path in output.iterdir()
-              if path.is_file() and path.name not in {"release-manifest.json", "SHA256SUMS"}
-          )
-          manifest = {
-              "tag": os.environ["GITHUB_REF_NAME"],
-              "source_commit": os.environ["GITHUB_SHA"],
-              "built_at_utc": datetime.now(timezone.utc).isoformat(),
-              "files": [
-                  {
-                      "name": path.name,
-                      "size_bytes": path.stat().st_size,
-                      "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                  }
-                  for path in files
-              ],
-          }
-          (output / "release-manifest.json").write_text(
-              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-          )
-          with (output / "SHA256SUMS").open("w", encoding="utf-8") as checksums:
-              for path in sorted(output.iterdir()):
-                  if path.is_file() and path.name != "SHA256SUMS":
-                      digest = hashlib.sha256(path.read_bytes()).hexdigest()
-                      checksums.write(f"{digest}  {path.name}\n")
-          PY
+      - name: Determine release channel
+        id: release_channel
+        shell: bash
+        run: |
+          if [[ "${RELEASE_TAG}" =~ ^books-v[0-9]+\.[0-9]+\.[0-9]+- ]]; then
+            echo "prerelease=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "prerelease=false" >> "${GITHUB_OUTPUT}"
+          fi
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "Books ${{ github.ref_name }}"
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "Books ${{ env.RELEASE_TAG }}"
           body: |
             Automated book editions built from the tagged source commit.
 
-            - Source commit: ${{ github.sha }}
+            - Source tag: ${{ env.RELEASE_TAG }}
             - Build validation: passed
-            - Asset integrity: see `SHA256SUMS`
-            - Build provenance: see `release-manifest.json`
+            - Published formats: PDF, EPUB, HTML, DOCX, Markdown
 
             These volumes remain technical drafts pending the independent human review described in the repository publication policy.
           files: release-assets/*
           fail_on_unmatched_files: true
           generate_release_notes: true
           draft: false
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ steps.release_channel.outputs.prerelease }}
