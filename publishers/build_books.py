@@ -2,7 +2,7 @@
 """Assemble, validate, and publish the two-book series.
 
 The script uses only the Python standard library for discovery and validation,
-then invokes locally installed Pandoc and, when necessary, LibreOffice.
+then invokes locally installed Pandoc and XeLaTeX.
 """
 
 from __future__ import annotations
@@ -424,55 +424,30 @@ def build_formats(volume: Volume, markdown_path: Path) -> dict:
     run(docx_cmd, cwd=DIST)
     commands.append(" ".join(docx_cmd))
 
-    pdf_engine = None
+    pdf_cmd = [
+        *pandoc_base(),
+        "--top-level-division=chapter",
+        "--pdf-engine=xelatex",
+        "-Vdocumentclass=report",
+        "-Vclassoption=oneside",
+        "-Vgeometry:a4paper",
+        "-Vgeometry:margin=20mm",
+        "-Vmainfont=DejaVu Serif",
+        "-Vmonofont=DejaVu Sans Mono",
+        "-Vfontsize=10pt",
+        "-Vcolorlinks=true",
+        "-Vlinkcolor=blue",
+        "-Vurlcolor=blue",
+        f"--include-in-header={PDF_FIGURE_HEADER}",
+        f"--output={pdf_path}",
+        str(markdown_path),
+    ]
     try:
-        pdf_cmd = [
-            *pandoc_base(),
-            "--top-level-division=chapter",
-            "--pdf-engine=xelatex",
-            "-Vdocumentclass=report",
-            "-Vclassoption=oneside",
-            "-Vgeometry:a4paper",
-            "-Vgeometry:margin=20mm",
-            "-Vmainfont=DejaVu Serif",
-            "-Vmonofont=DejaVu Sans Mono",
-            "-Vfontsize=10pt",
-            "-Vcolorlinks=true",
-            "-Vlinkcolor=blue",
-            "-Vurlcolor=blue",
-            f"--include-in-header={PDF_FIGURE_HEADER}",
-            f"--output={pdf_path}",
-            str(markdown_path),
-        ]
         run(pdf_cmd, cwd=DIST, timeout=600)
-        pdf_engine = "pandoc+xelatex"
-        commands.append(" ".join(pdf_cmd))
-    except BuildError as first_error:
-        profile = DIST / ".libreoffice-profile"
-        profile.mkdir(exist_ok=True)
-        lo_cmd = [
-            "libreoffice",
-            f"-env:UserInstallation=file://{profile}",
-            "--headless",
-            "--convert-to",
-            "pdf",
-            "--outdir",
-            str(DIST),
-            str(docx_path),
-        ]
-        try:
-            run(lo_cmd, timeout=600)
-        except BuildError as fallback_error:
-            raise BuildError(
-                "PDF generation failed with both XeLaTeX "
-                f"({first_error}) and LibreOffice fallback ({fallback_error})"
-            ) from fallback_error
-        generated = DIST / f"{docx_path.stem}.pdf"
-        if generated != pdf_path:
-            generated.replace(pdf_path)
-        pdf_engine = "libreoffice+docx-fallback"
-        commands.append(" ".join(lo_cmd))
-        commands.append(f"# xelatex attempt failed: {first_error}")
+    except BuildError as exc:
+        raise BuildError(f"PDF generation requires XeLaTeX; no alternate PDF converter is configured. {exc}") from exc
+    pdf_engine = "pandoc+xelatex"
+    commands.append(" ".join(pdf_cmd))
 
     return {
         "formats": {
