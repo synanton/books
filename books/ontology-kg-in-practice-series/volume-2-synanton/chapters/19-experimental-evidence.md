@@ -355,6 +355,22 @@ Insured property: insured property 0002
 
 **Serialization note:** the rendered examples above display multi-line evidence values with literal line breaks inside quoted JSON strings. A strict JSON string must represent those line breaks with the JSON escape sequence consisting of a backslash followed by the letter n. The prompt rendering is reproduced as supplied so readers can inspect the actual instructional text; implementations should verify the raw prompt bytes and keep JSON-valid output examples in their regression fixtures. The model's accepted output is not replaced here with a reconstructed or normalized response.
 
+## Next selected experiment: implicit-reference resolution
+
+The insurance-domain Qwen PoC established a graph-first synthetic workflow and a local Qwen training/evaluation path, but it did not test indirect entity references distributed across sentences. The next selected Ontony domain experiment is therefore a focused **Implicit Reference Resolution Benchmark** in synthetic genealogy narratives ([issue #184](https://github.com/synanton/ontony/issues/184)).
+
+The research question is narrower than “can a model build a family tree?”: can it resolve a mention such as “she”, “her daughter”, “the couple”, or “their first child” to the right person within one narrative, then extract only the `hasParent` edges supported by that narrative? Ambiguous antecedents, unnamed intermediate people, and omitted context are first-class test cases. The benchmark must reward a justified unresolved outcome over a false merge or invented parent edge.
+
+The proposed ontology has only `Person` and `hasParent` (child → parent). Mention spans, coreference clusters, antecedent candidates, and resolution statuses are task annotations, not ontology expansion. The experiment is not global cross-document identity reconciliation, and it does not add marriage, sibling, or parent-subtype predicates.
+
+The dataset should be graph-first. Generate deterministic family graphs, derive discourse scenarios, and render original multi-sentence narratives through independent realization families. Use graph facts and renderer provenance to create hidden gold mention links, parent edges, and evidence spans. The model must not see the graph, canonical IDs, gold links, renderer variables, or target labels. Split by graph/scenario family before rendering, hold out a separately authored realization family, audit exact and near-duplicate leakage, and human-review all ambiguous/unknown challenge cases.
+
+The first comparison should use the unmodified local `Qwen/Qwen3-4B-Instruct-2507` at the pinned revision specified in issue #184. Do not assume the insurance LoRA adapter transfers to genealogy. Run a base-model baseline first; consider QLoRA only if the error analysis and reviewed dataset justify it and a separate authorization is granted.
+
+### Evidence boundary
+
+This is a **planned experiment**, not an implemented benchmark or recorded model result. Synthetic performance will establish only controlled feasibility under the generated scenarios. Natural genealogical records, real personal data, other languages, and transfer to other domains remain untested. Keep the insurance v0.1 corpus, checkpoint, and one-time evaluation immutable.
+
 ## References
 
 - **[ON-REPO]** Ontony baseline `76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3`: [`TASK21_V04_SEMANTIC_AUDIT.md`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/docs/experiments/TASK21_V04_SEMANTIC_AUDIT.md), [`TASK20_V04_OFFLINE_EXPERIMENT.md`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/docs/experiments/TASK20_V04_OFFLINE_EXPERIMENT.md), [`TASK77_TABLE_HEADER_RECONSTRUCTION.md`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/docs/experiments/TASK77_TABLE_HEADER_RECONSTRUCTION.md), [`TASK14_QLORA_PILOT.md`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/docs/experiments/TASK14_QLORA_PILOT.md), and [`run_qlora.py`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/deployments/homelab/training/run_qlora.py). Teacher-run report: [`TEACHER_PILOT_RUN_V04.md` at sibling commit `324b330`](https://github.com/synanton/ontony/blob/324b33052cfb2e1436c849fb9563608d6fefdc64/docs/experiments/TEACHER_PILOT_RUN_V04.md).
