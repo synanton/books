@@ -338,6 +338,17 @@ Prior work already covers semantic table interpretation, schema-guided extractio
 
 The most defensible approach is to preserve original evidence, make semantic interpretation explicit and versioned, separate schema discovery from schema-guided mapping, and test sample efficiency with leakage-resistant learning curves. A compact JSON representation is a practical candidate contract, not a universal optimum. The experiment—not the serialization format's popularity—must determine whether it helps.
 
+
+## Common mistakes and how to avoid them
+
+- **Treating JSON as the solution.** A JSON wrapper does not make an interpretation canonical or correct. Define and version the semantic contract, validate it, and compare it with alternative representations where appropriate.
+- **Flattening a table before interpreting it.** A sequence of cell strings can erase header paths, merged cells, row identity, footnotes, and layout coordinates. Preserve these relationships in the CIR.
+- **Confusing normalization with inference.** Mapping a source label to a known role is not permission to invent a relationship. Keep candidate mappings and inferred relations distinct, each with its own evidence and status.
+- **Training and testing on sibling variants.** Near-duplicate layouts in different partitions can inflate generalization results. Split by semantic case and source-family lineage.
+- **Evaluating only the final graph.** End-to-end scores conceal whether errors came from structure recognition, normalization, entity resolution, or relation extraction. Retain stage-level metrics and traceable examples.
+- **Assuming fewer extraction examples means lower total cost.** A separate normalization model adds inference and maintenance overhead. Measure total tokens, compute, latency, and reviewed examples across the full pipeline.
+
+
 ## Exercises
 
 1. **Separate the tasks.** Given a table with unfamiliar headers, identify which decisions belong to schema discovery and which belong to relation extraction.  
