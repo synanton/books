@@ -44,6 +44,12 @@ The capstone artifacts live in `examples/generic-insurance/`. The core runtime i
 15. [Prompting, Fine-Tuning, and Generalization](chapters/15-prompting-fine-tuning.md)
 16. [Capstone: Reproducible Knowledge Evolution](chapters/16-capstone-evolution.md)
 
+### Part IV — Research review and design directions
+
+17. [Canonical Semantic Normalization for Efficient Information Extraction](chapters/17-canonical-semantic-normalization.md)
+
+This research review connects semantic table interpretation, schema-driven extraction, and staged knowledge-graph construction. It proposes an evidence-preserving intermediate representation and a benchmark for testing whether structural normalization improves the sample efficiency of domain-specific relation extraction. The architecture is a research proposal, not a capability claimed by the companion capstone.
+
 ## Evidence convention
 
 Source IDs resolve in each chapter’s references and in `knowledge-base/sources/source-catalog.jsonl`. See `../shared/evidence-status.md` for claim and execution labels.
