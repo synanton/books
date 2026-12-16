@@ -43,12 +43,7 @@ The capstone artifacts live in `examples/generic-insurance/`. The core runtime i
 14. [Evaluating the Whole Pipeline](chapters/14-pipeline-evaluation.md)
 15. [Prompting, Fine-Tuning, and Generalization](chapters/15-prompting-fine-tuning.md)
 16. [Capstone: Reproducible Knowledge Evolution](chapters/16-capstone-evolution.md)
-
-### Research companion — Further reading and design directions
-
-[Canonical Semantic Normalization for Efficient Information Extraction](research/canonical-semantic-normalization.md)
-
-This research companion reviews semantic table interpretation, schema-driven extraction, and staged knowledge-graph construction. It proposes an evidence-preserving intermediate representation and a benchmark for testing whether structural normalization improves the sample efficiency of domain-specific relation extraction. It is supplementary research material, not a seventeenth numbered chapter or a capability claimed by the companion capstone.
+17. [Canonical Semantic Normalization for Efficient Information Extraction](chapters/17-canonical-semantic-normalization.md)
 
 ## Evidence convention
 
