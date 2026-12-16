@@ -45,7 +45,7 @@ The workflow:
 - uploads the generated Markdown, HTML, EPUB, DOCX, PDF, diagrams, and build reports as a workflow artifact;
 - retains each artifact for 30 days.
 
-Generated editions are deliberately **not committed back to the source branch**. This keeps Markdown and source assets authoritative, avoids bot-generated commit loops, and makes each artifact traceable to the workflow run and source commit. A reviewed release process can later attach approved editions to a version tag.
+Generated editions are deliberately **not committed back to the source branch**. This keeps Markdown and source assets authoritative, avoids bot-generated commit loops, and makes each artifact traceable to the workflow run and source commit. The separate `.github/workflows/release-books.yml` workflow rebuilds both volumes when a `vMAJOR.MINOR.PATCH` tag (for example, `v0.1.0`) is pushed, then attaches PDF, EPUB, HTML, DOCX, and Markdown editions to a GitHub Release with the same short version as its release title. It removes non-publication assets from an existing release so obsolete optional assets do not remain alongside the current editions. A successful build does not itself constitute editorial, legal, or publication approval.
 
 ## Suggested branch protection
 
