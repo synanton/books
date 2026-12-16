@@ -49,19 +49,6 @@
       ],
       "note": "The 180-record insurance result is synthetic and shares task-construction assumptions with training; it is not evidence of real-world generalization. Genealogy experiment results are task- and evaluator-version-specific."
     },
-    "content_extractor": {
-      "commit": "c58a097c3a6bb0744b3ea929a5a8a5512375d72e",
-      "branch": "main",
-      "implemented_test_backed": [
-        "SCEP protobuf payload and service contracts",
-        "Markdown canonical-text and source-coordinate profile"
-      ],
-      "qualifications": [
-        "Schema support is not universal adapter support",
-        "PDF canonical ranges and new evidence fields require separate verification",
-        "No Ontony or GraphLab-specific runtime handoff API was found"
-      ]
-    },
     "content_service": {
       "commit": "084ad4c5a10db4f2c9ab2a8ef0754174c5681c82",
       "branch": "main",
