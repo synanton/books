@@ -238,7 +238,7 @@ This design also creates a clean evaluation boundary: table classification and h
 
 The proposed architecture has two principal stages. The first converts source fragments into local semantic observations. The second composes those observations under a target ontology and an explicit identity/evidence policy.
 
-![Graphlet stream and ontology-guided composition](../../shared/diagrams/graphlet-stream-composition.svg)
+![Graphlet stream and ontology-guided composition](../../shared/diagrams/build/graphlet-stream-composition.svg)
 
 ### Stage 1 — local graphlet extraction
 
@@ -351,7 +351,7 @@ This separation prevents a local extractor from accidentally making a global ide
 
 Graph composition should be explicit, incremental, and reversible. A robust design keeps three connected layers rather than collapsing everything into one graph.
 
-![Observation, identity, and canonical domain graph layers](../../shared/diagrams/graphlet-three-layers.svg)
+![Observation, identity, and canonical domain graph layers](../../shared/diagrams/build/graphlet-three-layers.svg)
 
 ### 5.1 Observation graph: what the sources say
 
