@@ -9,6 +9,6 @@ digraph GraphletStream {
   integrate [label="Ontology-guided\nintegration engine", fillcolor="#e5f5ec", color="#2f855a"];
   identity [label="Identity decisions\n& relation mapping"];
   validate [label="Deterministic validation\n& conflict checks"];
-  graph [label="Versioned canonical\ndomain graph", fillcolor="#e5f5ec", color="#2f855a"];
-  source -> extract -> stream -> store -> integrate -> identity -> validate -> graph;
+  domain_graph [label="Versioned canonical\ndomain graph", fillcolor="#e5f5ec", color="#2f855a"];
+  source -> extract -> stream -> store -> integrate -> identity -> validate -> domain_graph;
 }
