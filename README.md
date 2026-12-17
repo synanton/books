@@ -32,7 +32,7 @@ A progressive, standards-first tutorial that builds a small synthetic insurance 
 <details>
 <summary>Volume I at a glance</summary>
 
-- 17 chapters and 11 diagrams. Generated word count and page count are refreshed by the build workflow.
+- 18 chapters and 13 diagrams. Generated word count and page count are refreshed by the build workflow.
 - Companion capstone: [`examples/generic-insurance/`](examples/generic-insurance/).
 - The capstone uses synthetic data and runs locally without model calls, GPUs, external documents, or Synanton repositories. Initial dependency installation may require a package index or local package cache.
 
