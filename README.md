@@ -24,7 +24,7 @@ The current publication is a standalone two-volume series. It is separate from t
 
 **A Standards-Based Engineering Demo**
 
-A progressive, standards-first tutorial that builds a small synthetic insurance knowledge product. It covers taxonomies and ontologies, semantic standards, canonical evidence, document chunking and table extraction, semantic proposals, ontology interpretation, validation, provenance, SPARQL retrieval, evaluation, and evolution.
+A progressive, standards-first tutorial organized into five parts: foundations and knowledge modeling; source evidence and semantic interpretation; identity, normalization, and validation; provenance, retrieval, and evaluation; and adaptation, evolution, and compositional graphs. It builds a small synthetic insurance knowledge product across 18 chapters.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-1-generic-demo/index.md)
 - [Download PDF](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.html) · [DOCX](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.md)
@@ -32,7 +32,7 @@ A progressive, standards-first tutorial that builds a small synthetic insurance 
 <details>
 <summary>Volume I at a glance</summary>
 
-- 18 chapters and 13 diagrams. Generated word count and page count are refreshed by the build workflow.
+- 18 chapters organized into five architectural parts, with 13 diagrams. Generated word count and page count are refreshed by the build workflow.
 - Chapter 18 adds context-aware semantic table interpretation and routes tables to registered structure handlers before graphlet extraction.
 - Companion capstone: [`examples/generic-insurance/`](examples/generic-insurance/).
 - The capstone uses synthetic data and runs locally without model calls, GPUs, external documents, or Synanton repositories. Initial dependency installation may require a package index or local package cache.
