@@ -129,6 +129,111 @@ Zeng et al.'s Graph Aggregation-and-Inference Network (GAIN) constructs two grap
 
 Together, these papers support the feasibility and importance of local semantic graphs, cross-sentence links, graph alignment, and separate mention/entity representations. They do **not** prove that every domain should use AMR, that graphlet extraction is always more accurate, or that a deterministic ontology integrator will outperform all learned alternatives.
 
+### 2.7 Semantic table understanding: classify before constructing
+
+A table is not self-describing. Its headers and cell values provide important evidence, but the table's meaning may depend on the document title, section heading, caption, footnotes, and nearby prose. The same apparent schema can represent different real-world structures in different contexts. A robust document pipeline should therefore identify a table's semantic role before selecting a graph or extraction procedure.
+
+This is a distinct task from extracting relationships once a table has already been identified as genealogical. It is also distinct from semantic table annotation: annotating a column as a person, date, or property is useful, but it does not necessarily determine whether the table should become a family graph, an organizational graph, a financial report, or no graph at all.
+
+Several research lines support this separation:
+
+- **Semantic Table Interpretation (STI) survey [RES-STI-SURVEY-2023].** Liu et al. survey the tasks involved in interpreting tables against semantic artifacts such as ontologies and knowledge graphs. Their taxonomy highlights the heterogeneity of table types and separates several annotation tasks. The practical lesson is that "understand this table" is not one operation: table type, column meaning, entity linking, and relation/property interpretation are related but distinct decisions.
+- **TableMiner+ [RES-TABLEMINER-2017].** Zhang shows how context both inside and outside a table can improve semantic interpretation. Out-of-table context includes page titles, captions, and surrounding paragraphs. The paper's example of an ambiguous "Title" header illustrates why headers alone can be misleading: repeated mentions of a topic such as "film" in the surrounding page can reveal the intended meaning. TableMiner+ also uses incremental inference, refining preliminary annotations as more table evidence becomes available.
+- **TURL [RES-TURL-2021].** Deng et al. apply pretraining and fine-tuning to relational tables using a structure-aware Transformer that models row/column organization and a masked-entity-recovery objective. Its evaluation across multiple table-understanding tasks supports the feasibility of adapting pretrained models to tabular semantics. Its scope is relational Web tables; it does not, by itself, solve document-level enterprise routing or choose an application's graph builder.
+- **LinkingPark [RES-LINKINGPARK-2022].** Chen et al. present a modular table-to-knowledge-graph annotation system covering cell-to-entity annotation, column-type annotation, and column-property annotation. These are useful semantic signals for a downstream router, but annotation is not the same as deciding whether a table should be processed as genealogy or ignored.
+- **DoTabler [RES-DOTABLER-2026].** Li, Dong, and Wong study table-centric semantic parsing of documents, explicitly linking tables with relevant contextual segments. This is especially relevant to PDF and enterprise-document settings where the meaning of a table may be distributed across surrounding paragraphs rather than contained in its cells.
+
+Taken together, these works motivate a context bundle for each table:
+
+1. document title and document type;
+2. section heading and subsection labels;
+3. table caption, title, and footnotes;
+4. column headers and representative rows;
+5. nearby paragraphs that describe, qualify, or introduce the table; and
+6. stable source coordinates linking every item back to the document revision and page/table location.
+
+The context window should be bounded and source-addressable. It should include enough surrounding material to disambiguate the table without turning the classifier into an unconstrained whole-document summarizer.
+
+### 2.8 Example: identical-looking tables can require different structures
+
+Consider tables with similar columns:
+
+| Name | Related person | Relationship |
+|---|---|---|
+| Elena Petrov | Noah Petrov | Parent |
+
+The row alone does not establish what kind of relationship is being recorded. Context changes the interpretation:
+
+| Document / section context | Semantic interpretation | Routing decision |
+|---|---|---|
+| Family archive / "Lineage records" | Family relationship | Genealogy handler |
+| Corporate history / "Executive succession" | Predecessor-successor relationship | Succession handler |
+| Employee handbook / "Reporting relationships" | Manager-report relationship | Organization handler |
+| Case study / "Example relationship schema" | Illustrative example, not source records | Ignore or reference handler |
+| Missing title, section, and explanatory text | Insufficient context | Unknown / abstain |
+
+A second example shows why not every table should produce a graph:
+
+| Context | Table | Appropriate outcome |
+|---|---|---|
+| Annual financial report | Year, Revenue, Expenses | Financial structure or analytical handler |
+| Asset register | Asset ID, Location, Value | Inventory/asset handler |
+| Document appendix | Abbreviations and definitions | Reference; normally no graph |
+| Unlabeled two-column list | Name, Value | Unknown until context is available |
+
+The intended result is not "extract as many edges as possible." It is "select the right interpretation and processing contract, or decline to process the table."
+
+### 2.9 Semantic routing before graphlet extraction
+
+The proposed pipeline adds a routing decision before local graphlets are produced:
+
+~~~text
+Document revision
+      |
+      v
+Table + bounded document context
+      |
+      v
+Semantic table classifier
+      |
+      +---- genealogy ------> genealogy graphlet extractor
+      |
+      +---- organization ---> organization graphlet extractor
+      |
+      +---- ownership ------> ownership graphlet extractor
+      |
+      +---- events ---------> event graphlet extractor
+      |
+      +---- reference ------> no graph / reference index
+      |
+      +---- irrelevant -----> ignore
+      |
+      +---- unknown --------> abstain
+      |
+      +---- unsupported ----> report missing handler
+                                  |
+                                  v
+                         evidence-bearing graphlets
+                                  |
+                                  v
+                       ontology-guided composition
+                                  |
+                                  v
+                       validated domain projection
+~~~
+
+The classifier should emit a typed routing proposal, not executable code or an arbitrary graph schema. A versioned Structure Registry maps supported semantic types to registered structure contracts and handlers. The registry validates the selected handler key; the model cannot invent a handler.
+
+Keep three negative outcomes distinct:
+
+- **Irrelevant:** the table is understood but does not warrant structural processing.
+- **Unknown:** available evidence does not establish the table's meaning; abstain.
+- **Unsupported:** the table has meaningful structure, but no registered handler exists.
+
+A routing result should cite the evidence that supports its classification. Confidence may be logged for evaluation, but it is not evidence and must not override an unknown or unsupported outcome. Only after a table is routed to a supported handler should that handler emit local graphlets under the common evidence-bearing contract described in this chapter.
+
+This design also creates a clean evaluation boundary: table classification and handler selection are measured separately from graphlet extraction, identity resolution, and graph composition. A genealogy extraction benchmark cannot, by itself, establish that a model can distinguish genealogy tables from corporate succession, organization charts, financial summaries, or irrelevant appendices.
+
 ## 3. Proposed architecture: a graphlet stream and an integration engine
 
 The proposed architecture has two principal stages. The first converts source fragments into local semantic observations. The second composes those observations under a target ontology and an explicit identity/evidence policy.
