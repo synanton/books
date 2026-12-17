@@ -15,9 +15,11 @@ Explain the Synanton knowledge lifecycle without confusing vision with implement
 
 ### Repository baselines
 
-- GraphLab `eb298dc14454e67392193dc59b0a81c5170beeb4` (`feature/tokenization-v1`).
-- Ontony `76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3` (`research/task21-v04-semantic-audit`).
-- Content Extractor `c58a097c3a6bb0744b3ea929a5a8a5512375d72e` (`main`).
+- GraphLab `8f309bde0b99b5e2851b3c6225adba4651a18ed2` (`main`, captured 2026-12-16).
+- Ontony `2817384dc53044c72380c0be0094b3f5ff5fa4d3` (`main`, captured 2026-12-16).
+- Content Service `084ad4c5a10db4f2c9ab2a8ef0754174c5681c82` (`main`, captured 2026-12-16).
+
+These are documentation baselines, not claims that the book's examples were rerun against these commits. See the repository-status snapshot and evidence-status policy.
 
 ## Contents
 

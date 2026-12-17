@@ -32,8 +32,7 @@ A progressive, standards-first tutorial that builds a small synthetic insurance 
 <details>
 <summary>Volume I at a glance</summary>
 
-- 16 chapters, 11 diagrams, approximately 30,000 words.
-- 98-page PDF.
+- 17 chapters and 11 diagrams. Generated word count and page count are refreshed by the build workflow.
 - Companion capstone: [`examples/generic-insurance/`](examples/generic-insurance/).
 - The capstone uses synthetic data and runs locally without model calls, GPUs, external documents, or Synanton repositories. Initial dependency installation may require a package index or local package cache.
 
@@ -51,8 +50,7 @@ An evidence-disciplined engineering case study of the Synanton knowledge lifecyc
 <details>
 <summary>Volume II at a glance</summary>
 
-- 21 chapters and 17 diagrams; generated editions and updated word count are pending rebuild.
-- 124-page PDF.
+- 21 chapters and 17 diagrams. Generated word count and page count are refreshed by the build workflow.
 - Repository baselines and implementation maturity are recorded in [`dist/build-report.json`](dist/build-report.json) and [`knowledge-base/repository-status/status.json`](knowledge-base/repository-status/status.json).
 
 </details>
@@ -67,7 +65,7 @@ Open the PDF or EPUB links above. The generated Markdown editions are also avail
 
 ### Automated builds
 
-GitHub Actions validates relevant pull requests and rebuilds both volumes after changes reach `main`. CI builds are retained as 30-day workflow artifacts. To publish downloadable editions, create and push a version tag such as `books-v0.1.0`; the release workflow rebuilds both volumes from that exact commit, validates the outputs, and attaches PDF, EPUB, HTML, DOCX, Markdown, diagrams, checksums, and a build manifest to a GitHub Release. The README download links above always resolve to the latest published release. Generated binaries are not committed to the source branch. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
+GitHub Actions validates relevant pull requests and rebuilds both volumes after changes reach `main`. CI builds are retained as 30-day workflow artifacts. To publish downloadable editions, create and push a version tag such as `v0.1.0`; the release workflow rebuilds both volumes from that exact tagged commit, validates the outputs, and attaches the five publication formats (PDF, EPUB, HTML, DOCX, and Markdown) to a GitHub Release whose title matches the tag. The README download links above always resolve to the latest published release. Generated binaries are not committed to the source branch. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
 
 ### Rebuild the publications
 
@@ -132,7 +130,7 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 - EPUB validation is structural; EPUBCheck was not available when the recorded build was produced.
 - PDF checks cover page count and extractable text, not a guarantee of visual perfection on every renderer.
 - The generic capstone is intentionally small and synthetic; it demonstrates engineering controls, not a production insurance ontology.
-- Synanton project status is tied to the commits recorded in the build report. Recheck upstream repositories before relying on those status statements as current.
+- The committed `dist/` reports and editions are generated snapshots, not live status. Treat them as stale after source or upstream changes; use the latest successful **Build books** workflow artifact for the current build, and refresh repository baselines before publication.
 - The Ebook Agent Builder is a proposed direction in `ebook_plan.md`; autonomous source discovery, research orchestration, and book generation are not yet delivered as an agent runtime.
 
 ## Next engineering priorities

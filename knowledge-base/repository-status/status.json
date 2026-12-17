@@ -1,27 +1,67 @@
 {
-  "captured_at": "2026-12-10",
-  "verification_method": "read-only repository and document inspection during book planning; no full test suites were run",
+  "captured_at": "2026-12-16",
+  "verification_method": "Read-only inspection of default-branch README files and GitHub main-branch commit metadata on 2026-12-16. No upstream test suites were run; implementation labels are repository-reported, not independently revalidated.",
   "repositories": {
     "graphlab": {
-      "commit": "eb298dc14454e67392193dc59b0a81c5170beeb4",
-      "branch": "feature/tokenization-v1",
-      "implemented_test_backed": ["G0 document graphs and lifecycle", "G1 explicit ontology projections and registries", "V1 controlled graph queries and evidence paths", "DP2 model/fixture orchestration", "offline Ontony sidecar consumer", "bounded source-local token candidate generation"],
-      "recorded_results": ["E1 controlled representation comparison", "DP3 development run with adjudication pending", "VS2 real-document maintenance artifacts", "H0 reference benchmark"],
-      "contract_or_design_only": ["Q0 retrieval engine", "token store and postings index", "canonical construction engine", "configuration binding execution", "SCEP connector", "production platform deployment"]
+      "commit": "8f309bde0b99b5e2851b3c6225adba4651a18ed2",
+      "branch": "main",
+      "implemented_test_backed": [
+        "G0 document graphs and lifecycle",
+        "G1 ontology projections and lifecycle",
+        "V1 controlled graph queries and evidence paths",
+        "DP2.1 OpenCode client, DP2.2 prompt compiler, DP2.3 normalization, and DP2.4 orchestration",
+        "VS2 real-document extraction, query, maintenance, identity-sensitive composition, invalidation, and re-extraction experiments",
+        "read-only research workbench and opt-in extraction debug traces"
+      ],
+      "recorded_results": [
+        "E1 Stage 1 representation comparison",
+        "VS2 real-document research artifacts",
+        "DP3 development experiment; agent review complete, human adjudication pending, quality superiority inconclusive",
+        "H0 graph-token identity contract and reference benchmark"
+      ],
+      "contract_or_design_only": [
+        "Q0 query semantics contract; no separate query engine",
+        "post-Q0 retrieval architecture proposal",
+        "token generation/indexing/retrieval beyond bounded candidate work",
+        "production Platform deployment"
+      ],
+      "note": "Status copied from the current README at the pinned main commit; no test suite was executed for this snapshot."
     },
     "ontony": {
-      "commit": "76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3",
-      "branch": "research/task21-v04-semantic-audit",
-      "implemented_test_backed": ["strict InsRel and extraction contracts", "synthetic data and validation", "family-disjoint splits", "deterministic chunking", "table evidence extraction", "HITL workflows", "backend-neutral inference harness", "evaluation", "offline GraphLab adapters"],
-      "recorded_results": ["v0.4 semantic audit", "historical QLoRA pilot with no extraction-quality improvement", "32-document chunking report", "table-header reconstruction report"],
-      "contract_or_design_only": ["InsRel-4K benchmark", "live SCEP integration", "live GraphLab persistence integration", "production extraction service", "validated fine-tuning improvement"],
-      "publication_warning": "The current v3 QLoRA runner has an unverified NameError path and must not be published as a working tutorial."
-    },
-    "content_extractor": {
-      "commit": "c58a097c3a6bb0744b3ea929a5a8a5512375d72e",
+      "commit": "2817384dc53044c72380c0be0094b3f5ff5fa4d3",
       "branch": "main",
-      "implemented_test_backed": ["SCEP protobuf payload and service contracts", "Markdown canonical-text and source-coordinate profile"],
-      "qualifications": ["Schema support is not universal adapter support", "PDF canonical ranges and new evidence fields require separate verification", "No Ontony or GraphLab-specific runtime handoff API was found"]
+      "implemented_test_backed": [
+        "insurance candidate-matching QLoRA training and frozen-checkpoint inference harness",
+        "strict extraction contracts and synthetic validation",
+        "independent sealed synthetic evaluation harness",
+        "family-disjoint splits and evaluation tooling"
+      ],
+      "recorded_results": [
+        "insurance synthetic evaluation: 180/180 correctly classified and adapter-valid; gold-span containment 180/180; exact span equality 0/180",
+        "genealogy benchmark and evaluator work continued through 2026-12-16; see current research reports for task-scoped scores and incomplete conditions"
+      ],
+      "contract_or_design_only": [
+        "real-document generalization and cross-domain transfer",
+        "live SCEP integration",
+        "live GraphLab persistence integration",
+        "production extraction service",
+        "validated quality improvement from fine-tuning beyond the controlled insurance PoC"
+      ],
+      "note": "The 180-record insurance result is synthetic and shares task-construction assumptions with training; it is not evidence of real-world generalization. Genealogy experiment results are task- and evaluator-version-specific."
+    },
+    "content_service": {
+      "commit": "084ad4c5a10db4f2c9ab2a8ef0754174c5681c82",
+      "branch": "main",
+      "implemented_test_backed": [
+        "SCEP protobuf payload and service contracts",
+        "Markdown canonical-text and source-coordinate profile"
+      ],
+      "qualifications": [
+        "Schema support is not universal adapter support",
+        "PDF canonical ranges and new evidence fields require separate verification",
+        "No Ontony- or GraphLab-specific runtime handoff API was found in the reviewed baseline"
+      ],
+      "note": "This replaces the previous content_extractor label with the actual repository name, synanton/content-service."
     }
   }
 }
