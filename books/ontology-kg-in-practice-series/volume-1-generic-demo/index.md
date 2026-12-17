@@ -45,6 +45,10 @@ The capstone artifacts live in `examples/generic-insurance/`. The core runtime i
 16. [Capstone: Reproducible Knowledge Evolution](chapters/16-capstone-evolution.md)
 17. [Canonical Semantic Normalization for Efficient Information Extraction](chapters/17-canonical-semantic-normalization.md)
 
+### Part IV — Compositional knowledge construction
+
+18. [From Local Graphlets to Compositional Knowledge Graphs](chapters/18-local-graphlets-compositional-knowledge-graphs.md)
+
 ## Evidence convention
 
 Source IDs resolve in each chapter’s references and in `knowledge-base/sources/source-catalog.jsonl`. See `../shared/evidence-status.md` for claim and execution labels.
