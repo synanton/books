@@ -19,36 +19,35 @@ The capstone artifacts live in `examples/generic-insurance/`. The core runtime i
 
 ## Organization
 
-The 18 chapters are grouped into five parts that follow the lifecycle from foundations and source evidence through semantic normalization, trust controls, and compositional knowledge applications. The parts are architectural groupings, not rigidly sequential runtime stages: identity, validation, provenance, and evaluation can interact iteratively as knowledge is constructed.
+The 18 chapters are grouped into five consecutive parts. Chapter numbering and reading order remain continuous from beginning to end; the parts provide thematic waypoints rather than a rigid runtime pipeline.
 
 ## Contents
 
 ### Part I — Foundations and knowledge modeling
 
-Establish the conceptual vocabulary, standards, reference architecture, requirements, and domain model.
+Establish the conceptual vocabulary, standards, reference architecture, and requirements for the insurance knowledge product.
 
 1. [Taxonomies, Ontologies, Graphs, and Assertions](chapters/01-taxonomies-ontologies-graphs.md)
 2. [The Semantic Standards Toolkit](chapters/02-semantic-standards.md)
 3. [A Reference Architecture for Trustworthy Construction](chapters/03-reference-architecture.md)
 4. [Demo Brief and Competency Questions](chapters/04-demo-brief.md)
-6. [Engineering the Insurance Taxonomy and Ontology](chapters/06-taxonomy-ontology-design.md)
 
-### Part II — Source evidence and semantic interpretation
+### Part II — Domain modeling and source evidence
 
-Preserve source structure and turn document fragments into bounded, ontology-aware semantic proposals.
+Define the insurance domain model, then establish canonical source text, revisions, evidence coordinates, and lossless document/table evidence.
 
 5. [Canonical Text, Revisions, and Evidence Coordinates](chapters/05-canonical-evidence.md)
+6. [Engineering the Insurance Taxonomy and Ontology](chapters/06-taxonomy-ontology-design.md)
 7. [Lossless Chunking and Table Evidence](chapters/07-chunking-table-evidence.md)
 8. [Source-Level Semantic Proposals](chapters/08-semantic-proposals.md)
 9. [Ontology Slicing and Interpretation](chapters/09-ontology-interpretation.md)
 
 ### Part III — Identity, normalization, and validation
 
-Resolve references, normalize heterogeneous representations, and determine which proposals satisfy semantic and structural constraints.
+Resolve references and validate semantic proposals against structural and domain constraints.
 
 10. [Reference Resolution and Identity](chapters/10-reference-resolution-identity.md)
 11. [Validation, Disposition, and Bounded Correction](chapters/11-validation-disposition.md)
-17. [Canonical Semantic Normalization for Efficient Information Extraction](chapters/17-canonical-semantic-normalization.md)
 
 ### Part IV — Provenance, retrieval, and evaluation
 
@@ -58,12 +57,13 @@ Make graph assertions traceable, queryable, and measurable against evidence-back
 13. [SPARQL and Evidence-Backed Retrieval](chapters/13-sparql-evidence-retrieval.md)
 14. [Evaluating the Whole Pipeline](chapters/14-pipeline-evaluation.md)
 
-### Part V — Adaptation, evolution, and compositional graphs
+### Part V — Adaptation, normalization, and compositional graphs
 
-Examine model adaptation, integrate the end-to-end example, and extend construction from local graphlets to larger knowledge graphs.
+Examine model adaptation, canonical semantic normalization, reproducible knowledge evolution, and the extension from local graphlets to larger knowledge graphs.
 
 15. [Prompting, Fine-Tuning, and Generalization](chapters/15-prompting-fine-tuning.md)
 16. [Capstone: Reproducible Knowledge Evolution](chapters/16-capstone-evolution.md)
+17. [Canonical Semantic Normalization for Efficient Information Extraction](chapters/17-canonical-semantic-normalization.md)
 18. [From Local Graphlets to Compositional Knowledge Graphs](chapters/18-local-graphlets-compositional-knowledge-graphs.md)
 
 ## Evidence convention
