@@ -190,6 +190,16 @@ def local_links(text: str) -> list[tuple[str, str]]:
     return links
 
 
+CHAPTER_FILENAME_RE = re.compile(r"^(\d{2})-.+\.md$")
+
+
+def chapter_number(path: Path) -> int:
+    match = CHAPTER_FILENAME_RE.match(path.name)
+    if not match:
+        raise BuildError(f"chapter filename must start with a two-digit chapter number: {path}")
+    return int(match.group(1))
+
+
 def discover_chapters(volume: Volume) -> list[Path]:
     if not volume.index.is_file():
         raise BuildError(f"missing volume index: {volume.index}")
@@ -218,6 +228,13 @@ def discover_chapters(volume: Volume) -> list[Path]:
         missing = sorted(path.name for path in set(actual) - set(paths))
         extra = sorted(path.name for path in set(paths) - set(actual))
         raise BuildError(f"{volume.volume_id}: index/files mismatch; unlisted={missing}, missing={extra}")
+    numbers = [chapter_number(path) for path in paths]
+    expected = list(range(1, volume.expected_chapters + 1))
+    if numbers != expected:
+        raise BuildError(
+            f"{volume.volume_id}: chapter links are out of order or numbering is not continuous; "
+            f"index order={numbers}, expected={expected}"
+        )
     return paths
 
 
@@ -344,7 +361,7 @@ def package_diagram_images(text: str) -> str:
 
 def assemble(volume: Volume, chapters: list[Path]) -> tuple[str, list[str]]:
     index_text = volume.index.read_text(encoding="utf-8")
-    chapter_map = {path.name: number for number, path in enumerate(chapters, 1)}
+    chapter_map = {path.name: chapter_number(path) for path in chapters}
     metadata_block = "\n".join(
         [
             "---",
@@ -365,7 +382,8 @@ def assemble(volume: Volume, chapters: list[Path]) -> tuple[str, list[str]]:
         publication_safe_links(front_matter(volume, index_text), chapter_map),
     ]
     errors: list[str] = []
-    for number, path in enumerate(chapters, 1):
+    for path in chapters:
+        number = chapter_number(path)
         text = path.read_text(encoding="utf-8")
         heading = H1_RE.search(text)
         if not heading:
