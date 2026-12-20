@@ -617,6 +617,12 @@ def validate_pdf(path: Path, volume: Volume) -> tuple[list[str], dict]:
 
 def main() -> int:
     DIST.mkdir(exist_ok=True)
+    # A successful build must publish only the editions produced by the current
+    # VOLUMES configuration. Remove stale volume outputs left by renamed or
+    # retired editions so release assembly cannot accidentally package them.
+    for pattern in ("volume-*.pdf", "volume-*.epub", "volume-*.html", "volume-*.docx", "volume-*.md"):
+        for stale_output in DIST.glob(pattern):
+            stale_output.unlink()
     if not CSS.is_file():
         raise BuildError(f"missing stylesheet: {CSS}")
     if not DIAGRAM_FILTER.is_file():
