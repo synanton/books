@@ -1,64 +1,79 @@
-# Synanton Knowledge Engineering
+# From Documents to Trusted Knowledge
 
-## Ontony, GraphLab, SCEP, and Governed Projections
+## Building, Testing, and Improving Domain-Specific AI Knowledge Systems
 
 **Volume II of Ontology and Knowledge Graph Engineering in Practice**  
 **Status:** Technical draft
 
 ### Audience
 
-Synanton contributors, ontology and knowledge engineers, solution architects, and technical reviewers.
+Software developers, solution architects, data engineers, and technical reviewers who want to build reliable knowledge applications. Readers do not need prior expertise in insurance, ontologies, or knowledge graphs; technical terms are introduced through practical examples.
 
 ### Promise
 
-Explain the Synanton knowledge lifecycle without confusing vision with implementation. The book connects actual contracts and offline research workflows to the broader projection, temporal, security, and retrieval architecture, and identifies the evidence required before production claims are justified.
+Explain how to turn business documents and datasets into reliable, searchable, evidence-backed knowledge—and how to test, govern, and maintain that knowledge as sources change.
 
-### Repository baselines
+The book uses an insurance knowledge application as its continuous practical example, then compares Geography, Genealogy, and technical-documentation domains to show what can be reused and what must remain domain-specific.
 
-- GraphLab `8f309bde0b99b5e2851b3c6225adba4651a18ed2` (`main`, captured 2026-12-16).
-- Ontony `2817384dc53044c72380c0be0094b3f5ff5fa4d3` (`main`, captured 2026-12-16).
-- Content Service `084ad4c5a10db4f2c9ab2a8ef0754174c5681c82` (`main`, captured 2026-12-16).
+The central engineering idea is that a complete experiment is defined and evaluated as a whole, while individual processing stages remain replaceable behind explicit contracts. The book connects that method to the full knowledge lifecycle: source identity, evidence, semantic interpretation, ontology governance, graph construction, retrieval, and change management.
 
-These are documentation baselines, not claims that the book's examples were rerun against these commits. See the repository-status snapshot and evidence-status policy.
+### Reading approach
 
-## Contents
+Start with the business problem, introduce concepts in plain language, then explain the Synanton component and implementation. Each chapter should distinguish:
 
-### Part I — System boundaries and evidence
+- What problem the developer is solving.
+- The general engineering concept.
+- How Synanton addresses it.
+- What is implemented and test-backed.
+- What is a recorded experiment, a contract, or a proposed capability.
 
-1. [Synanton’s Vision and Evidence Ledger](chapters/01-vision-evidence-ledger.md)
-2. [Authority and Component Responsibilities](chapters/02-authority-component-responsibilities.md)
-3. [SCEP Document and Evidence Contracts](chapters/03-scep-document-evidence-contracts.md)
-4. [Ontony’s Two Semantic Tracks](chapters/04-ontony-semantic-tracks.md)
-5. [Chunking and Table Evidence in Ontony](chapters/05-chunking-table-evidence.md)
-6. [Semantic Extraction and Ontology Interpretation](chapters/06-semantic-extraction-interpretation.md)
-7. [Teacher Pipelines, Human Review, and Source Rights](chapters/07-teacher-hitl-source-rights.md)
+Volume I remains the standards-first introduction to RDF, RDFS, SKOS, OWL 2, SPARQL, SHACL, and PROV-O. Volume II should not repeat those foundations unnecessarily.
 
-### Part II — GraphLab and interoperability
+### Contents
 
-8. [GraphLab G0 Document Graphs](chapters/08-graphlab-g0-document-graphs.md)
-9. [G1 Ontology Projections and Registries](chapters/09-g1-projections-registries.md)
-10. [V1 Queries and the Q0/H0 Research Frontier](chapters/10-v1-q0-h0-research.md)
-11. [Ontony–GraphLab Adapter Laboratory](chapters/11-ontony-graphlab-adapter-lab.md)
-12. [Canonical Construction and End-to-End Integration Gaps](chapters/12-canonical-construction-integration-gaps.md)
+### Part I — Why AI needs trustworthy knowledge
 
-### Part III — Synanton platform architecture
+1. [Why AI Gets Company Information Wrong](chapters/01-vision-evidence-ledger.md)
+2. [From Document Search to Governed Knowledge](chapters/02-authority-component-responsibilities.md)
+3. [Documents, Sources, and Evidence](chapters/03-scep-document-evidence-contracts.md)
 
-13. [Materialized Projections and Derivation Signatures](chapters/13-materialized-projections-signatures.md)
-14. [Incremental Invalidation and Rebuild](chapters/14-incremental-invalidation-rebuild.md)
-15. [VersionSeries and Bi-Temporal Knowledge](chapters/15-versions-bitemporal-knowledge.md)
-16. [Security of Derived Knowledge](chapters/16-security-derived-knowledge.md)
-17. [Ontology-Driven Retrieval and Enterprise RAG](chapters/17-ontology-retrieval-enterprise-rag.md)
-18. [Storage, Deployment, and Production Readiness](chapters/18-storage-deployment-readiness.md)
+### Part II — Turning documents into meaning
 
-### Part IV — Evidence and capstone
+4. [Reading Documents and Preserving Their Structure](chapters/05-chunking-table-evidence.md)
+5. [Finding Facts, Entities, and Relationships](chapters/06-semantic-extraction-interpretation.md)
+6. [Understanding Domain Meaning](chapters/04-ontony-semantic-tracks.md)
+7. [Human Review, Source Rights, and Uncertainty](chapters/07-teacher-hitl-source-rights.md)
+
+### Part III — Connecting and governing knowledge
+
+8. [From Evidence to Knowledge Graphs](chapters/08-graphlab-g0-document-graphs.md)
+9. [Different Views of the Same Knowledge](chapters/09-g1-projections-registries.md)
+10. [Queries, Retrieval, and Evidence Paths](chapters/10-v1-q0-h0-research.md)
+11. [Replacing Components Without Losing Control](chapters/11-ontony-graphlab-adapter-lab.md)
+12. [From Individual Components to a Complete System](chapters/12-canonical-construction-integration-gaps.md)
+
+### Part IV — Keeping knowledge correct over time
+
+13. [Prepared Knowledge for Applications](chapters/13-materialized-projections-signatures.md)
+14. [What Changes When a Source Changes?](chapters/14-incremental-invalidation-rebuild.md)
+15. [Time, Versions, and Historical Truth](chapters/15-versions-bitemporal-knowledge.md)
+16. [Security and Access to Derived Knowledge](chapters/16-security-derived-knowledge.md)
+17. [Searching and Asking Questions with Evidence](chapters/17-ontology-retrieval-enterprise-rag.md)
+18. [Storage, Deployment, and Operational Readiness](chapters/18-storage-deployment-readiness.md)
+
+### Part V — Build it: the insurance knowledge application
 
 19. [What the Experiments Actually Demonstrate](chapters/19-experimental-evidence.md)
-20. [Capstone: Regulatory Change Impact Analysis](chapters/20-regulatory-change-capstone.md)
+20. [Capstone: From Insurance Policy to Evidence-Backed Answer](chapters/20-regulatory-change-capstone.md)
+21. [Parallel Models, Independent Evidence, and Semantic Fusion](chapters/21-parallel-ontology-specialized-slms.md)
+22. [Developer Guide: Build an Insurance Knowledge System](chapters/22-insurance-developer-guide.md)
 
-### Part V — Research directions
+### Part VI — Applying the method to other domains
 
-21. [Parallel Ontology-Specialized SLMs and Evidence-Gated Semantic Fusion](chapters/21-parallel-ontology-specialized-slms.md)
+Use the insurance example as the detailed walkthrough. Use Geography, Genealogy, and technical documentation as shorter portability cases, with explicit differences in vocabulary, relationships, source structure, validation, and evaluation.
 
 ## Evidence convention
 
-“Implemented/test-backed” means source and tests exist at the pinned revision; it does not imply independent reproduction for this book. “Recorded result” refers to a preserved run. “Design-only” identifies proposed behavior. See [Evidence and Verification Status](../shared/evidence-status.md).
+“Verified” means an example was executed against a pinned revision with recorded environment and test evidence. “Adapted” means it uses existing components but requires tutorial-specific integration. “Proposed” identifies target behavior that is not yet implemented. “Recorded result” refers to a preserved experiment. Do not equate a closed issue, design contract, or successful component test with an end-to-end production capability.
+
+The existing chapter files retain their original technical scope while this index reframes their teaching order and reader journey. Chapter titles and content should be reconciled in subsequent editorial passes; do not silently claim that all legacy chapter text has already been rewritten to match these new titles.
