@@ -93,15 +93,16 @@ VOLUMES = (
     Volume(
         volume_id="volume-2-synanton",
         number=2,
-        title="Synanton Knowledge Engineering",
-        subtitle="Ontony, GraphLab, SCEP, and Governed Projections",
+        title="From Documents to Trusted Knowledge",
+        subtitle="Building, Testing, and Improving Domain-Specific AI Knowledge Systems",
         description=(
-            "An evidence-disciplined guide to Synanton's implemented research "
-            "workflows, integration boundaries, governed projections, temporal "
-            "architecture, security, and evaluation."
+            "An accessible, technically deep guide to building domain-specific "
+            "knowledge systems from business documents, with insurance as the "
+            "continuous example and explicit evidence boundaries for Synanton "
+            "components, integrations, governance, and evaluation."
         ),
-        expected_chapters=21,
-        stem="volume-2-synanton-knowledge-engineering",
+        expected_chapters=22,
+        stem="volume-2-from-documents-to-trusted-knowledge",
     ),
 )
 
