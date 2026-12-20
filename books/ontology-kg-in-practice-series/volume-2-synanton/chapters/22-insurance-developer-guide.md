@@ -308,7 +308,7 @@ Measure document and table structure, entity/relation precision and recall, exac
 | Binding/compatibility | Deterministic ontology binding | Exact release and expected mappings |
 | Graph/projections | Relix / GraphLab capabilities, maturity stated | Relationships, projection requirements, tests |
 | Search | Synquest and supported APIs | Queries, filters, relevance judgments |
-| Change impact | Resolix / Equalix capabilities, where verified | Freshness and dependency expectations |
+| Change impact | Resolutor / Equalix capabilities, where verified | Freshness and dependency expectations |
 | Reproducible experiments | Experiment Factory | Pinned inputs, stages, independent gold data |
 
 Intended data flow:
