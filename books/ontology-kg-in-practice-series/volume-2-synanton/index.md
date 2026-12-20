@@ -39,9 +39,9 @@ Volume I remains the standards-first introduction to RDF, RDFS, SKOS, OWL 2, SPA
 
 ### Part II — Turning documents into meaning
 
-4. [Reading Documents and Preserving Their Structure](chapters/05-chunking-table-evidence.md)
-5. [Finding Facts, Entities, and Relationships](chapters/06-semantic-extraction-interpretation.md)
-6. [Understanding Domain Meaning](chapters/04-ontony-semantic-tracks.md)
+4. [Understanding Domain Meaning](chapters/04-ontony-semantic-tracks.md)
+5. [Reading Documents and Preserving Their Structure](chapters/05-chunking-table-evidence.md)
+6. [Finding Facts, Entities, and Relationships](chapters/06-semantic-extraction-interpretation.md)
 7. [Human Review, Source Rights, and Uncertainty](chapters/07-teacher-hitl-source-rights.md)
 
 ### Part III — Connecting and governing knowledge
