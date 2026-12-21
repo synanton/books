@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -35,6 +36,13 @@ REPOSITORY_STATUS = ROOT / "knowledge-base" / "repository-status" / "status.json
 PRODUCT_CATALOG = ROOT / "knowledge-base" / "products" / "product-catalog.json"
 PRODUCT_STATUS = ROOT / "knowledge-base" / "products" / "product-status.json"
 TODAY = date.today().isoformat()
+RELEASE_VERSION = (
+    os.environ.get("BOOK_RELEASE_VERSION")
+    or os.environ.get("RELEASE_VERSION")
+    or os.environ.get("RELEASE_TAG")
+    or ""
+).strip()
+DISPLAY_DATE = f"Release {RELEASE_VERSION} · {TODAY}" if RELEASE_VERSION else TODAY
 MIN_DIAGRAMS = {1: 10, 2: 15, 3: 25}
 
 REQUIRED_SECTIONS = (
@@ -402,13 +410,18 @@ def front_matter(volume: Volume, index_text: str) -> str:
     first_section = before_contents.find("\n### ")
     details = before_contents[first_section:].strip() if first_section >= 0 else ""
     details = re.sub(r"^###\s+", "## ", details, flags=re.MULTILINE)
+    release_line = (
+        f"**Release version:** {RELEASE_VERSION}  \n" if RELEASE_VERSION else ""
+    )
     return (
         f"# About This Volume {{#about}}\n\n"
         f"**Author:** Andrei Minin  \n"
         f"**Contact:** [aminin@synanton.org](mailto:aminin@synanton.org)  \n"
         f"**Series:** Ontology and Knowledge Graph Engineering in Practice  \n"
         f"**Volume:** {volume.number} of {len(VOLUMES)}  \n"
-        f"**Status:** Technical draft  \n**Build date:** {TODAY}\n\n"
+        f"**Status:** Technical draft  \n"
+        f"{release_line}"
+        f"**Build date:** {TODAY}\n\n"
         f"{volume.description}\n\n"
         "This edition is a technical draft. It is not a substitute for the cited "
         "standards, project documentation, or human review. Source and implementation "
@@ -466,7 +479,7 @@ def assemble(volume: Volume, chapters: list[Path]) -> tuple[str, list[str]]:
             f"description: {json.dumps(volume.description, ensure_ascii=False)}",
             'author: "Andrei Minin"',
             'email: "aminin@synanton.org"',
-            f"date: {json.dumps(TODAY)}",
+            f"date: {json.dumps(DISPLAY_DATE)}",
             'lang: "en"',
             f"identifier: {json.dumps('ontology-kg-in-practice-' + volume.stem)}",
             'rights: "Technical draft. Cited standards and source materials retain their respective rights."',
@@ -717,6 +730,8 @@ def main() -> int:
     report: dict = {
         "series": "Ontology and Knowledge Graph Engineering in Practice",
         "generated_at": TODAY,
+        "build_date": TODAY,
+        "release_version": RELEASE_VERSION or None,
         "publication_status": "technical-draft",
         "human_approval": "pending",
         "source_records": len(sources),
@@ -810,12 +825,18 @@ def main() -> int:
         "# Book Build Report",
         "",
         f"**Generated:** {TODAY}  ",
-        "**Status:** Technical draft; human approval pending  ",
-        "**Series:** Ontology and Knowledge Graph Engineering in Practice",
-        "",
-        "## Outputs",
-        "",
     ]
+    if RELEASE_VERSION:
+        lines.append(f"**Release version:** {RELEASE_VERSION}  ")
+    lines.extend(
+        [
+            "**Status:** Technical draft; human approval pending  ",
+            "**Series:** Ontology and Knowledge Graph Engineering in Practice",
+            "",
+            "## Outputs",
+            "",
+        ]
+    )
     for volume in VOLUMES:
         item = report["volumes"][volume.volume_id]
         lines.extend(
