@@ -144,6 +144,112 @@ Writing this routing table before configuring the product prevents a common fail
 
 Day 1: inspect one table's lineage, tags, and grants in Horizon. Day 2: build a semantic view with one fact, two dimensions, and one metric. Day 3: ask Cortex Analyst a metric question and compare the generated SQL with manual SQL. Day 4: add a restricted role and test the same question; inspect query history. Day 5: add a synthetic policy document to Cortex Search and test a cited answer. Optionally test a Business Ontology entry if available, and record its maturity status.
 
+## Data trace: semantic view question versus ontology question
+
+This synthetic trace illustrates Snowflake's analytical path; SQL syntax is a sketch and exact semantic-view/Cortex syntax must be verified in current documentation.
+
+### Input
+
+Semantic definition (illustrative):
+
+```sql
+-- Sketch only: verify current Snowflake semantic view syntax.
+CREATE OR REPLACE SEMANTIC VIEW northstar.finance.revenue_semantics
+  TABLES (invoices AS northstar.finance.invoices)
+  DIMENSIONS (
+    region AS invoices.region,
+    invoice_status AS invoices.status,
+    posted_date AS invoices.posted_date
+  )
+  METRICS (
+    recognized_revenue AS SUM(CASE WHEN invoice_status = 'POSTED' THEN amount ELSE 0 END)
+  );
+```
+
+Source rows (excerpt):
+
+```csv
+invoice_id,account_id,region,amount,tax,status,posted_date,due_date
+INV-1001,A-100,EMEA,10000.00,1900.00,POSTED,2026-09-10,2026-10-10
+INV-1002,A-100,EMEA,5000.00,950.00,POSTED,2026-11-01,2026-12-01
+INV-1003,A-200,EMEA,7000.00,1330.00,OPEN,2026-08-15,2026-09-15
+INV-1004,A-300,APAC,20000.00,3800.00,POSTED,2026-10-01,2026-10-31
+```
+
+Role context: `FinanceAnalyst` has EMEA row access; a Finance-only semantic view grant is denied to `SupportAgent`.
+
+### Intermediate
+
+For **"What is recognized revenue by region for 2026 Q4?"**, Cortex Analyst should resolve the question against the semantic view, generate SQL using the metric definition, and return structured evidence:
+
+```json
+{
+  "question": "recognized revenue by region for 2026 Q4",
+  "semantic_view": "northstar.finance.revenue_semantics",
+  "definition_used": {
+    "metric": "recognized_revenue",
+    "owner": "Finance",
+    "formula": "SUM(CASE WHEN status = 'POSTED' THEN amount ELSE 0 END)",
+    "excludes_tax": true
+  },
+  "compiled_query_semantics": "group by region; filter posted_date in 2026-10-01..2026-12-31",
+  "result_rows": [
+    {"region": "EMEA", "recognized_revenue": 5000.00},
+    {"region": "APAC", "recognized_revenue": 20000.00}
+  ],
+  "policy": {"caller": "FinanceAnalyst", "row_filter": "region = EMEA", "visible_rows": [{"region": "EMEA", "recognized_revenue": 5000.00}]},
+  "status": "verified_metric_answer"
+}
+```
+
+For a **relationship/ontology question** — *"Which enterprise accounts have overdue invoices and an open ticket?"* — the semantic view alone is insufficient unless the approved model includes that relationship. The trace must show whether the join came from the semantic view or another context service:
+
+```json
+{
+  "question_type": "relationship-and-ontology",
+  "metric_value": 7000.00,
+  "semantic_contribution": ["overdue_balance = 7000.00", "evidence INV-1003"],
+  "relationship_contribution": [
+    {"from": "INV-1003", "relation": "billed_to", "to": "A-200", "source": "approved semantic join or graph service"},
+    {"from": "T-1", "relation": "concerns", "to": "A-200", "source": "approved relationship context"}
+  ],
+  "definition_used": "open invoice amount excluding tax where due_date < as_of",
+  "unresolved": ["enterprise-account definition requires Sales/Finance scope"]
+}
+```
+
+A Cortex Search/agent question over a synthetic policy document returns a passage plus version:
+
+```json
+{
+  "source": "data/policy_credit.txt",
+  "version": "2026-11-01",
+  "chunk": "A goodwill credit up to USD 100 may be proposed by a support agent and requires Finance Manager approval.",
+  "permission": {"role": "SupportAgent", "allowed": true}
+}
+```
+
+### Output
+
+```text
+Metric answer (FinanceAnalyst, EMEA filter applied):
+Recognized revenue for EMEA in 2026 Q4 is USD 5,000.00 (INV-1002), using Finance
+recognized_revenue, which excludes tax and counts only POSTED invoices.
+
+Denied variant (no Finance semantic-view grant):
+The question cannot be answered from the governed semantic view; the caller has no grant.
+No row values or underlying table names are returned.
+
+Relationship answer:
+Overdue balance for A-200 is USD 7,000.00 (INV-1003). The invoice is billed to A-200,
+and open ticket T-1 concerns A-200. The "enterprise account" label is not asserted
+because Finance and Sales definitions differ; scope is required.
+
+Policy answer:
+A support agent may propose a goodwill credit up to USD 100; above that, Finance
+Manager approval is required (policy version 2026-11-01).
+```
+
 ## Advantages and disadvantages
 
 | Advantages | Disadvantages and trade-offs |

@@ -157,6 +157,94 @@ Also think about edge properties for temporal validity (`valid_from`, `valid_to`
 
 Day 1: install/start a local or Aura sandbox and load 10–20 synthetic nodes. Day 2: create uniqueness constraints and indexes; run a one-hop query. Day 3: run a two-hop path query and inspect returned nodes/edges/properties. Day 4: add approved vs proposed edges, filter proposed edges, and simulate review. Day 5: add a vector or full-text index if needed, test a permission filter, export a subgraph, and record query latencies.
 
+## Data trace: approved multi-hop path versus proposed edge
+
+This trace uses the Northstar graph fixture. The figure earlier in this chapter is vertical for narrow screens so the same flow reads top-to-bottom.
+
+### Input
+
+Graph load (illustrative Cypher; labels/properties match the companion JSON sketch):
+
+```cypher
+CREATE (a200:AccountRecord {id: 'A-200', canonical_entity: 'ENT-600', status: 'approved'})
+CREATE (ent600:Account {id: 'ENT-600', name: 'Blue Harbor Ltd', status: 'approved'})
+CREATE (inv:Invoice {id: 'INV-1003', status: 'OPEN', amount: 7000.00})
+CREATE (t:SupportTicket {id: 'T-1', status: 'OPEN', subject: 'Shipment delayed four days'})
+CREATE (inv)-[:BILLED_TO {status: 'approved', source: 'invoices.csv'}]->(a200)
+CREATE (a200)-[:CANONICAL_MEMBER {status: 'approved', source: 'identity.json'}]->(ent600)
+CREATE (t)-[:CONCERNS {status: 'approved', source: 'tickets.csv'}]->(a200)
+CREATE (t)-[:DISPUTED_INVOICE {status: 'proposed', confidence: 0.62, source: 'inferred-demo'}]->(inv)
+```
+
+Question: **"Which open invoices and accounts connect to ticket T-1?"** The caller is permitted to see approved links only.
+
+### Intermediate
+
+A trusted context query filters on `status = 'approved'` before returning paths; note the path is returned with edge provenance, and the proposed edge is excluded rather than silently hidden:
+
+```cypher
+MATCH (t:SupportTicket {id: 'T-1'})-[r:CONCERNS]->(a:AccountRecord)
+      <-[b:BILLED_TO]-(i:Invoice)
+WHERE r.status = 'approved' AND b.status = 'approved'
+RETURN t.id AS ticket, a.id AS account_record, a.canonical_entity AS canonical_entity,
+       i.id AS invoice, i.amount AS amount, i.status AS invoice_status,
+       r.source AS r_source, b.source AS b_source
+```
+
+Reduced result:
+
+```json
+{
+  "rows": [
+    {
+      "ticket": "T-1",
+      "account_record": "A-200",
+      "canonical_entity": "ENT-600",
+      "invoice": "INV-1003",
+      "amount": 7000.00,
+      "invoice_status": "OPEN",
+      "r_source": "tickets.csv",
+      "b_source": "invoices.csv"
+    }
+  ],
+  "paths": [
+    {"from": "T-1", "via": "CONCERNS", "to": "A-200", "status": "approved", "source": "tickets.csv"},
+    {"from": "INV-1003", "via": "BILLED_TO", "to": "A-200", "status": "approved", "source": "invoices.csv"},
+    {"from": "A-200", "via": "CANONICAL_MEMBER", "to": "ENT-600", "status": "approved", "source": "identity.json"}
+  ],
+  "excluded_proposed": [
+    {"from": "T-1", "via": "DISPUTED_INVOICE", "to": "INV-1003", "status": "proposed", "confidence": 0.62, "reason": "pending human review"}
+  ]
+}
+```
+
+If a vector or keyword index is also used, its intermediate match record should carry the same IDs and scores rather than becoming a second truth store:
+
+```json
+{
+  "index": "doc_northstar_384",
+  "matches": [
+    {"chunk_id": "chunk-policy-credit-03", "score": 0.87, "source": "data/policy_credit.txt", "text": "A support agent may propose a goodwill credit up to USD 100 ..."},
+    {"chunk_id": "chunk-policy-credit-04", "score": 0.74, "source": "data/policy_credit.txt", "text": "above USD 250 requires Finance Director approval"}
+  ]
+}
+```
+
+### Output
+
+```text
+Trusted graph answer (SupportAgent, approved edges only):
+Ticket T-1 ("Shipment delayed four days", OPEN) concerns account record A-200, which is
+the canonical record for ENT-600 (Blue Harbor Ltd). INV-1003 (USD 7,000.00, OPEN) is
+billed to A-200. Evidence: tickets.csv row T-1; invoices.csv row INV-1003; identity.json.
+
+Not included:
+T-1 -> INV-1003 via DISPUTED_INVOICE is proposed (confidence 0.62) and must be reviewed
+before retrieval can use it.
+```
+
+If the review queue approves `DISPUTED_INVOICE`, a new graph version adds it with reviewer and timestamp; future queries include it and audit history shows the change. If a caller lacks permission for the account, the path should be absent and the response should not reveal counts or edge existence. Test proposed-edge exclusion, approval transition and permission denial as separate acceptance cases.
+
 ## Advantages and disadvantages
 
 | Advantages | Disadvantages and trade-offs |

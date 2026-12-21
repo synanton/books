@@ -93,6 +93,129 @@ Ask five questions when reading any product chapter:
 
 Record the answers even when the product is unfamiliar. This keeps the comparison grounded in capabilities rather than names.
 
+## Data trace: the same fact through each context layer
+
+Consider the question: **"Is account A-200 an active customer?"** on `as_of = 2026-12-21`. The answer depends on which vocabulary layer owns "active".
+
+### Input
+
+Source facts for `A-200`:
+
+```csv
+# accounts.csv
+account_id,name,canonical_entity,region,segment,owner,credit_limit,contract_value
+A-200,Blue Harbor Ltd,ENT-600,EMEA,Midmarket,Ben Cohen,20000,90000
+# invoices.csv
+invoice_id,account_id,amount,tax,status,posted_date,due_date
+INV-1003,A-200,7000.00,1330.00,OPEN,2026-08-15,2026-09-15
+# orders.csv
+order_id,account_id,amount,status,order_date
+O-2,A-200,6000,OPEN,2026-10-05
+```
+
+### Intermediate
+
+Each layer contributes a different intermediate object; none alone defines "active" across the enterprise.
+
+**1. Metadata and catalog record** — asset identity, owner and lineage:
+
+```json
+{
+  "asset": "northstar.finance.invoices",
+  "owner": "Finance Data",
+  "lineage": ["raw.invoices", "stg_invoices"],
+  "tags": ["finance", "invoice"],
+  "classification": "internal"
+}
+```
+
+**2. Semantic metric definition** — one scoped rule and its owner:
+
+```json
+{
+  "definition": "active_customer_finance",
+  "owner": "Finance",
+  "rule": "exists posted invoice with posted_date in [2026-09-22, 2026-12-21]"
+}
+```
+
+**3. Ontology type and relationship assertions** — what kind of thing A-200 is:
+
+```turtle
+@prefix ns: <https://example.org/northstar/> .
+ns:A_200 a ns:Account ;
+    ns:canonicalEntity "ENT-600" ;
+    ns:region "EMEA" .
+ns:INV_1003 a ns:Invoice ;
+    ns:status "OPEN" ;
+    ns:billedTo ns:A_200 .
+```
+
+**4. Taxonomy term** — controlled grouping for reports:
+
+```json
+{
+  "term": "Midmarket",
+  "scheme": "northstar-segment",
+  "broader": "BusinessAccount",
+  "owner": "Sales Operations"
+}
+```
+
+**5. RAG chunk** — a policy passage with source coordinates:
+
+```json
+{
+  "chunk_id": "doc-policy-2026-11#s3",
+  "source": "data/policy_credit.txt",
+  "text": "A finance analyst may review overdue invoices for accounts in their permitted region.",
+  "effective_date": "2026-11-01"
+}
+```
+
+**6. Entity-resolution candidate** — identity decision with confidence:
+
+```json
+{
+  "source_system": "support",
+  "source_key": "S-77",
+  "possible_canonical_id": "ENT-600",
+  "status": "needs_review",
+  "score": 0.62
+}
+```
+
+**7. Context envelope for the agent** — the combination relevant to the question:
+
+```json
+{
+  "term": "active customer",
+  "scope_required": true,
+  "finance": {
+    "owner": "Finance",
+    "definition": "posted invoice in the last 90 days",
+    "accounts": ["A-100", "A-300", "A-400"]
+  },
+  "sales": {
+    "owner": "Sales",
+    "definition": "open opportunity or order in the last 180 days",
+    "accounts": ["A-100", "A-200"]
+  },
+  "conflict_policy": "statement of scope required; no unscoped default"
+}
+```
+
+### Output
+
+```text
+Question: Is A-200 an active customer?
+- Finance scope: no. A-200 has no posted invoice in the 90-day window (INV-1003 is OPEN).
+- Sales scope: yes. A-200 has open order O-2 dated 2026-10-05 within 180 days.
+- Required answer: state the scope. "A-200 is Sales-active but not Finance-active as of 2026-12-21."
+```
+
+This is why definitions such as catalog, semantic layer, ontology, graph and RAG are distinct. The catalog tells us an asset exists; the semantic layer owns one scoped rule; the ontology carries the typed entities and links; RAG supplies the policy wording; the context envelope decides what the agent may say.
+
 ## Practical verification and review
 
 Take a product landing page and a documentation page for any context product. For each claim, write:

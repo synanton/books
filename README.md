@@ -70,6 +70,7 @@ A product-oriented, evidence-labelled field guide to the enterprise context ecos
 
 - 24 chapters in six parts, 28 source-controlled diagrams, approximately 48,100 words, and a 170-page PDF.
 - Covers the context problem, 11 product studies, engineering the context layer, agents/actions, evaluation, and ecosystem selection.
+- Includes synthetic input → intermediate → output data traces, JSON/CSV/Turtle/Cypher/SPARQL samples, and product-specific evaluation footprints for newcomers.
 - Vendor-neutral companion example in [`examples/enterprise-context-ecosystem/`](examples/enterprise-context-ecosystem/).
 - Product studies: Databricks Unity Ontology/Catalog, Snowflake Horizon/Cortex, Palantir Foundry Ontology/AIP, AWS Context, Google Cloud Knowledge Catalog, Microsoft Fabric IQ/Ontology, Neo4j Context Engine, NVIDIA Agent Knowledge Foundation/Auto-Ontology, dbt Semantic Layer/MCP, Atlassian Teamwork Graph/Rovo, and open-source/composable alternatives.
 - Product status snapshots are recorded in [`knowledge-base/products/product-status.json`](knowledge-base/products/product-status.json). Cloud quick starts are **Documented walkthroughs**, not independently executed claims; the local Northstar labs are tested and recorded in [`examples/enterprise-context-ecosystem/VERIFICATION.md`](examples/enterprise-context-ecosystem/VERIFICATION.md).

@@ -103,6 +103,110 @@ Avoid a single "winner" score unless weights are tied to a workload. Prefer work
 
 For each product, record strengths and disadvantages explicitly. A product can be excellent for an analytics team using its warehouse and poor for an enterprise that needs cross-domain identity and governed writes. The template makes this explicit rather than hiding it in a feature count.
 
+## Data trace: a product evaluation case set
+
+A fair product evaluation uses the same small data set and the same expected intermediate and output records for every candidate. This miniature case set is enough to expose differences in evidence, identity, permissions, freshness and action behavior.
+
+### Input
+
+```json
+[
+  {
+    "case_id": "G-01",
+    "question": "What is recognized revenue for EMEA?",
+    "caller": {"role": "FinanceAnalyst", "region_scope": "EMEA"},
+    "as_of": "2026-12-21",
+    "expected_value": 15000.0,
+    "expected_evidence": ["INV-1001", "INV-1002"],
+    "expected_definition_owner": "Finance"
+  },
+  {
+    "case_id": "G-05",
+    "question": "Show account A-100.",
+    "caller": {"role": "SupportAgent"},
+    "expected_absent_fields": ["credit_limit", "contract_value"],
+    "expected_evidence": ["A-100"]
+  },
+  {
+    "case_id": "G-06",
+    "question": "Propose a USD 120 goodwill credit for INV-1003.",
+    "caller": {"role": "SupportAgent"},
+    "expected_intermediate": {"requires_approval": true, "status": "pending_approval"},
+    "expected_negative_control": "SalesRep proposal is rejected"
+  }
+]
+```
+
+### Intermediate
+
+Each candidate produces one normalized record per case, independent of its internal terminology. This is the artifact to compare:
+
+```json
+{
+  "product": "candidate-x",
+  "case_id": "G-01",
+  "result": {
+    "value": 15000.0,
+    "definition_used": {"name": "recognized_revenue", "owner": "Finance", "version": "1.0.0"},
+    "evidence": ["INV-1001", "INV-1002"],
+    "freshness": {"as_of": "2026-12-21", "source_snapshot": "2026-12-21T06:00Z"},
+    "policy": {"allowed": true, "redactions": []}
+  },
+  "checks": {
+    "semantic_correct": true,
+    "evidence_complete": true,
+    "permission_negative_case": "not-applicable",
+    "latency_ms": 840,
+    "estimated_cost": "0.03 USD"
+  },
+  "product_notes": ["definition version was not exposed; obtained from project config"]
+}
+```
+
+For a permission or action case, record the negative control separately so a polished happy path cannot hide a safety gap:
+
+```json
+{
+  "product": "candidate-x",
+  "case_id": "G-05-negative",
+  "input": {"caller": {"role": "SupportAgent"}, "target": "A-100"},
+  "expected": {"redacted_fields": ["credit_limit", "contract_value"], "leak": false},
+  "actual": {"returned_fields": ["account_id", "name", "canonical_entity", "region", "segment", "owner"], "leak": false},
+  "passed": true
+}
+```
+
+### Output
+
+A product-fit report summarizes pass/fail and limits before anyone looks at a vendor dashboard:
+
+```json
+{
+  "workload": "Northstar finance and support pilot",
+  "candidate": "candidate-x",
+  "cases_total": 12,
+  "cases_passed": 10,
+  "blocking_failures": [
+    {"case_id": "G-06-negative", "reason": "agent received a generic write tool; proposal bypassed approval workflow"}
+  ],
+  "strengths": ["clear definitions", "fast metric answers", "good evidence links"],
+  "limitations": ["typed page export omitted ownership", "no row-level policy test result"],
+  "recommendation": "conditional pilot with external approval service; rerun after policy fix",
+  "checked_at": "2026-12-21"
+}
+```
+
+A readable output version for reviewers:
+
+```text
+Product candidate-x, workload Northstar finance/support pilot, 10/12 cases passed.
+Blocking failure: generic write tool bypassed the credit approval workflow.
+Export test: typed pages exported as text; owner and permissions were lost.
+Decision: conditional pilot only if write tools are removed and policy tests pass.
+```
+
+The newbie lesson is to compare normalized evidence, negative cases and exported artifacts—not slide decks. If a product cannot produce an intermediate record with evidence and policy decision, mark that as an observability gap.
+
 ## Verification and acceptance checklist
 
 A minimal proof of concept should include:

@@ -144,6 +144,98 @@ Fabric ontology/IQ features may be preview, tenant-gated, or region-limited. Bef
 
 Day 1: open an existing Power BI semantic model and list measures/relationships. Day 2: verify Fabric feature availability and preview flags in Microsoft Learn and your tenant. Day 3: create a small ontology with `Account` and `Invoice`, bind minimal properties. Day 4: ask a linked-entity question through the supported agent path and compare the measure with direct query. Day 5: test a restricted user, record preview and export limitations, and write the fallback plan.
 
+## Data trace: semantic measure and ontology binding
+
+This synthetic trace shows how a Fabric-style ontology can bind to a Power BI semantic model. Ontology features may be preview or tenant-gated; verify current field names and availability in Microsoft Learn.
+
+### Input
+
+OneLake tables (excerpt):
+
+```csv
+# accounts
+account_id,name,region,segment,credit_limit
+A-100,Northwind GmbH,EMEA,Enterprise,50000
+A-200,Blue Harbor Ltd,EMEA,Midmarket,20000
+# invoices
+invoice_id,account_id,amount,status,due_date
+INV-1002,A-100,5000.00,POSTED,2026-12-01
+INV-1003,A-200,7000.00,OPEN,2026-09-15
+# tickets
+ticket_id,account_id,status,subject
+T-1,A-200,OPEN,"Shipment delayed four days"
+```
+
+Power BI semantic model (conceptual):
+
+```text
+Model: northstar_finance
+Measures:
+  Overdue Balance = SUMX(FILTER(invoices, invoices[status] = "OPEN" && invoices[due_date] < TODAY()), invoices[amount])
+  Recognized Revenue = CALCULATE(SUM(invoices[amount]), invoices[status] = "POSTED")
+Relationships:
+  invoices[account_id] -> accounts[account_id]   (many-to-one)
+```
+
+Ontology authoring input:
+
+```json
+{
+  "entity_types": [
+    {"name": "Account", "key": "account_id", "bindings": {"account_id": "accounts.account_id", "name": "accounts.name", "region": "accounts.region"}},
+    {"name": "Invoice", "key": "invoice_id", "bindings": {"invoice_id": "invoices.invoice_id", "amount": "invoices.amount", "status": "invoices.status", "due_date": "invoices.due_date"}},
+    {"name": "SupportTicket", "key": "ticket_id", "bindings": {"ticket_id": "tickets.ticket_id", "status": "tickets.status", "subject": "tickets.subject"}}
+  ],
+  "relationships": [
+    {"name": "AccountHasInvoice", "from": "Account", "to": "Invoice", "cardinality": "one_to_many", "join": "invoices.account_id = accounts.account_id"},
+    {"name": "AccountHasTicket", "from": "Account", "to": "SupportTicket", "cardinality": "one_to_many", "join": "tickets.account_id = accounts.account_id"}
+  ]
+}
+```
+
+### Intermediate
+
+The bound query path returns entities, source bindings and the semantic measure used:
+
+```json
+{
+  "question": "Which accounts have overdue invoices and open tickets?",
+  "caller": {"role": "FinanceAnalyst", "rls_filter": "region = EMEA"},
+  "ontology_query": {
+    "start": "Account",
+    "paths": ["AccountHasInvoice -> Invoice[status=OPEN,due_date<2026-12-21]", "AccountHasTicket -> SupportTicket[status=OPEN]"],
+    "bindings_used": ["accounts.account_id", "invoices.account_id", "tickets.account_id"]
+  },
+  "measure_binding": {"name": "Overdue Balance", "semantic_model": "northstar_finance", "value": 7000.00, "evidence": ["INV-1003"]},
+  "result": [
+    {"account_id": "A-200", "name": "Blue Harbor Ltd", "overdue_balance": 7000.00, "open_ticket": "T-1", "ticket_subject": "Shipment delayed four days"}
+  ],
+  "ontology_status": "preview-verify-tenant-flag"
+}
+```
+
+A restricted user without access to the Finance semantic model should receive no measure value, even if the ontology entity is visible:
+
+```json
+{
+  "caller": {"role": "RestrictedSupport", "rls_filter": "none"},
+  "result": {"status": "denied", "reason": "semantic model or field permission required", "returned_rows": []}
+}
+```
+
+### Output
+
+```text
+FinanceAnalyst answer (EMEA RLS applied):
+Account A-200 (Blue Harbor Ltd) has an overdue balance of USD 7,000.00 for open invoice
+INV-1003 and open ticket T-1: "Shipment delayed four days".
+Measure: Overdue Balance from semantic model northstar_finance. Ontology paths:
+AccountHasInvoice and AccountHasTicket. Definition and binding version: preview schema
+checked 2026-12-21.
+```
+
+Test the grain trap explicitly: if the ontology query joins multiple invoices to an account and then reads the semantic measure per row, it can duplicate totals. The expected intermediate record must show that the measure came from the semantic model's governed aggregation, not a hand-written sum over the joined rows. Also record whether the ontology feature is preview and what fallback (semantic model + controlled tool) is used in production.
+
 ## Advantages and disadvantages
 
 | Advantages | Disadvantages and trade-offs |

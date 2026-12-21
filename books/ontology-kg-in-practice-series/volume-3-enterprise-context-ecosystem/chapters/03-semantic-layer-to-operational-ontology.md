@@ -111,6 +111,119 @@ A mature operational ontology represents these concerns explicitly. A pattern to
 
 *Figure 3.2. The same product may span analytical and operational responsibilities; identify which one is authoritative for each question. Source: `shared/diagrams/v3-semantic-vs-ontology-vs-action.dot`.*
 
+## Data trace: order-to-cash from metric to governed action
+
+This trace follows Northstar account `A-200` (`ENT-600`) through a read-only metric, a relationship path, and a governed credit action. All values are synthetic fixtures from the companion example.
+
+### Input
+
+```csv
+# orders.csv
+order_id,account_id,amount,status,order_date
+O-2,A-200,6000,OPEN,2026-10-05
+# invoices.csv
+invoice_id,account_id,amount,tax,status,posted_date,due_date
+INV-1003,A-200,7000.00,1330.00,OPEN,2026-08-15,2026-09-15
+# tickets.csv
+ticket_id,account_id,status,subject,priority,opened_date
+T-1,A-200,OPEN,"Shipment delayed four days",HIGH,2026-11-28
+```
+
+Action request: `SupportAgent` proposes a goodwill credit of USD 120 on `INV-1003` with reason `"carrier delay four days"` and `idempotency_key = "lab-credit-1"`. `as_of = 2026-12-21`.
+
+### Intermediate
+
+**Analytical semantic result** — the overdue balance uses the governed metric and caller region:
+
+```json
+{
+  "metric": "overdue_balance",
+  "value": 7000.00,
+  "as_of": "2026-12-21",
+  "definition": "Sum of open invoice amounts excluding tax where due_date < as_of.",
+  "owner": "Finance",
+  "evidence": ["INV-1003"],
+  "excludes_tax": true
+}
+```
+
+**Ontology instance and link trace** — typed facts and a relationship path:
+
+```json
+{
+  "entities": [
+    {"id": "A-200", "type": "Account", "canonical_entity": "ENT-600", "region": "EMEA"},
+    {"id": "INV-1003", "type": "Invoice", "status": "OPEN", "amount": 7000.00, "due_date": "2026-09-15"},
+    {"id": "T-1", "type": "SupportTicket", "status": "OPEN", "subject": "Shipment delayed four days"}
+  ],
+  "links": [
+    {"from": "INV-1003", "type": "billed_to", "to": "A-200", "status": "approved", "source": "invoices.csv"},
+    {"from": "T-1", "type": "concerns", "to": "A-200", "status": "approved", "source": "tickets.csv"},
+    {"from": "T-1", "type": "disputed_invoice", "to": "INV-1003", "status": "proposed", "confidence": 0.62}
+  ]
+}
+```
+
+Trusted retrieval returns the approved path only: `T-1 → concerns → A-200 ← billed_to ← INV-1003`. The proposed `disputed_invoice` edge is excluded until a steward approves it; it may still appear in a review queue with its confidence and source.
+
+**Action proposal and policy evaluation** — the product must enforce this server-side:
+
+```json
+{
+  "action": "IssueGoodwillCredit",
+  "proposed_by": {"role": "SupportAgent", "principal": "support-user-17"},
+  "target": {"invoice_id": "INV-1003", "status_snapshot": "OPEN"},
+  "parameters": {"amount": 120.00, "reason": "carrier delay four days", "idempotency_key": "lab-credit-1"},
+  "preconditions": [
+    {"check": "invoice.status == OPEN", "result": "pass"},
+    {"check": "0 < amount <= remaining_balance", "result": "pass", "remaining": 7000.00},
+    {"check": "amount <= role limit (250)", "result": "pass"}
+  ],
+  "approval": {"required": true, "reason": "amount > 100", "approver_role": "FinanceManager"},
+  "status": "pending_approval"
+}
+```
+
+After `FinanceManager` approves, execution is bound to that request version and records an audit event:
+
+```json
+{
+  "status": "executed",
+  "proposal_id": "PROP-001",
+  "invoice_id": "INV-1003",
+  "amount": 120.00,
+  "credit_total_on_invoice": 120.00,
+  "idempotency_key": "lab-credit-1",
+  "approver": "FinanceManager"
+}
+```
+
+### Output
+
+```text
+Read-only answer:
+A-200 (ENT-600) has overdue invoice INV-1003 for USD 7,000.00 as of 2026-12-21
+(open, due 2026-09-15; Finance overdue_balance definition). Related approved ticket:
+T-1, "Shipment delayed four days" (open). The proposed ticket-to-invoice dispute link is
+excluded from trusted answers pending review.
+
+Governed action answer:
+PROP-001 (SupportAgent, USD 120.00 on INV-1003) is pending FinanceManager approval.
+After approval: executed; credit total on INV-1003 = USD 120.00. Retrying the same
+idempotency key returns the same result without creating a second credit.
+```
+
+Negative branches that the same trace must handle:
+
+| Variation | Intermediate result | Output |
+|---|---|---|
+| `SalesRep` attempts proposal | policy check fails `role_not_allowed_to_propose` | rejected, no side effect, audit event |
+| `SupportAgent` proposes USD 260 | role limit check fails | rejected `amount_exceeds_role_limit` |
+| `INV-1001` (POSTED) target | precondition fails | rejected `invoice_not_open` |
+| Reason `"no"` | validation fails | rejected `reason_too_short` |
+| Missing idempotency key | validation fails | rejected `missing_idempotency_key` |
+| Approval by SupportAgent | separation-of-duties check fails | rejected `approver_not_authorized` or `separation_of_duties` |
+
 ## Practical verification and review
 
 For a real business question, write two columns:

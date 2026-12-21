@@ -142,6 +142,130 @@ The total is often closer than license price suggests. That does not make compos
 
 Day 1: run the local Northstar labs and inspect the JSON/Turtle fixtures. Day 2: load `ontology/northstar.ttl` into Jena/RDF4J or a graph tool if available and run a SPARQL/Cypher query. Day 3: stand up one catalog component (or evaluate hosted demo) and ingest metadata for synthetic tables. Day 4: wrap one query as an API/MCP tool and test permission filtering in code. Day 5: write a build-versus-buy page comparing one managed platform against this stack for a defined Northstar workload.
 
+## Data trace: RDF instances, SPARQL result and portability diff
+
+This trace shows a standards-based slice of the Northstar fixture with input RDF, an intermediate query result and a portable output. The local JSON/Turtle example files are the tested artifacts; optional triplestore loading depends on installed tools.
+
+### Input
+
+Northstar Turtle extract (derived from the synthetic fixtures):
+
+```turtle
+@prefix ns: <https://example.org/northstar/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ns:A_200 a ns:Account ;
+    ns:accountId "A-200" ;
+    ns:canonicalEntity "ENT-600" ;
+    ns:region "EMEA" ;
+    ns:segment "Midmarket" .
+
+ns:INV_1003 a ns:Invoice ;
+    ns:invoiceId "INV-1003" ;
+    ns:amount "7000.00"^^xsd:decimal ;
+    ns:status "OPEN" ;
+    ns:dueDate "2026-09-15"^^xsd:date ;
+    ns:billedTo ns:A_200 .
+```
+
+Associated SHACL shape (excerpt from `ontology/shapes.ttl`):
+
+```turtle
+ns:InvoiceShape a sh:NodeShape ;
+    sh:targetClass ns:Invoice ;
+    sh:property [ sh:path ns:invoiceId ; sh:minCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path ns:amount ; sh:minCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ] ;
+    sh:property [ sh:path ns:billedTo ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ns:Account ] .
+```
+
+### Intermediate
+
+A SPARQL query retrieves open, overdue invoices with evidence-friendly fields:
+
+```sparql
+PREFIX ns: <https://example.org/northstar/>
+SELECT ?invoice ?invoiceId ?amount ?dueDate ?account ?canonical
+WHERE {
+  ?invoice a ns:Invoice ;
+           ns:invoiceId ?invoiceId ;
+           ns:amount ?amount ;
+           ns:status "OPEN" ;
+           ns:dueDate ?dueDate ;
+           ns:billedTo ?account .
+  ?account ns:canonicalEntity ?canonical .
+  FILTER (?dueDate < "2026-12-21"^^<http://www.w3.org/2001/XMLSchema#date>)
+}
+ORDER BY ?invoiceId
+```
+
+Reduced result (JSON binding style):
+
+```json
+{
+  "results": [
+    {
+      "invoice": "ns:INV_1003",
+      "invoiceId": "INV-1003",
+      "amount": "7000.00",
+      "dueDate": "2026-09-15",
+      "account": "ns:A_200",
+      "canonical": "ENT-600"
+    }
+  ],
+  "validation": {
+    "positive_invoice_shape": "pass",
+    "negative_fixture_negative_amount": "fail-as-expected",
+    "constraint": "amount >= 0 and exactly one billedTo account"
+  }
+}
+```
+
+A property-graph / Cypher equivalent for the same question (if the team chose Neo4j instead of an RDF store) is:
+
+```text
+MATCH (i:Invoice {status:'OPEN'})-[:BILLED_TO]->(a:Account)
+WHERE i.due_date < '2026-12-21'
+RETURN i.id AS invoice, i.amount AS amount, a.canonical_entity AS canonical
+ORDER BY invoice
+```
+
+### Output
+
+```text
+Ground-truth answer:
+Open overdue invoice INV-1003 has amount USD 7,000.00, due 2026-09-15, and is billed to
+account A-200 (canonical entity ENT-600). Retrieved by SPARQL with SHACL pass for the
+positive fixture; negative amount fixture rejected as expected.
+```
+
+Portability export/diff (what can move and what cannot):
+
+```json
+{
+  "export_format": "northstar-context-export-v1",
+  "portable": {
+    "ontology_version": "1.0.0",
+    "types": ["Account", "Invoice", "Order", "SupportTicket"],
+    "semantic_definitions": ["recognized_revenue", "overdue_balance", "active_customer_finance", "active_customer_sales"],
+    "graph_nodes": 9,
+    "graph_edges": 7
+  },
+  "lossy_or_external": [
+    "Role-based field redaction and region filtering are application policy, not encoded in the RDF extract.",
+    "Action approval thresholds, idempotency state and audit events require a separate workflow service.",
+    "Source snapshot timestamps and immutable byte digests need an evidence store beyond this graph export."
+  ],
+  "roundtrip_check": {
+    "entities_preserved": "9/9",
+    "edges_preserved": "7/7 including one proposed edge",
+    "constraints_reevaluated": "InvoiceShape and AccountShape",
+    "lost_or_mapped": "policy, action, evidence snapshots documented above"
+  }
+}
+```
+
+This trace is deliberately honest about portability: RDF/Turtle makes types, links and constraints portable, but it does not make permissions, approvals or evidence retention automatic. The companion example's portability lab asserts export counts and records the non-portable concerns.
+
 ## Advantages and disadvantages
 
 | Advantages | Disadvantages and trade-offs |

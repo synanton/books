@@ -138,6 +138,104 @@ The product brief distinguishes an **OSS branch** of the ontology component from
 
 Day 1: create a sandbox catalog with one synthetic table and read its lineage. Day 2: create a domain and an owner. Day 3: write a draft page for recognized revenue with source asset and formula. Day 4: convert to a typed page, add a snippet, and test review/publish. Day 5: connect one MCP client, ask one question, run the denied-role test, and export the page. Record each result in the Chapter 5 template.
 
+## Data trace: catalog asset, typed page and MCP evidence
+
+This synthetic trace follows a documented Databricks-style workflow; field names and UI/MCP shapes are illustrative and must be checked against the current workspace version.
+
+### Input
+
+`northstar.finance.invoices` (excerpt):
+
+```csv
+invoice_id,account_id,amount,tax,currency,status,posted_date,due_date
+INV-1001,A-100,10000.00,1900.00,USD,POSTED,2026-09-10,2026-10-10
+INV-1002,A-100,5000.00,950.00,USD,POSTED,2026-11-01,2026-12-01
+INV-1003,A-200,7000.00,1330.00,USD,OPEN,2026-08-15,2026-09-15
+```
+
+Steward-authored draft page (conceptual YAML representation):
+
+```yaml
+domain: Finance
+page: recognized_revenue
+type: MetricDefinition
+fields:
+  definition: "Sum of posted invoice amounts excluding tax."
+  formula: "sum(amount) where status = POSTED"
+  owner: "Finance"
+  effective_date: "2026-11-01"
+  source_asset: "northstar.finance.invoices"
+linked_snippet: fiscal_quarter
+review_state: draft
+```
+
+### Intermediate
+
+After review and publish, the typed page and its asset linkage are represented as a published record:
+
+```json
+{
+  "page_id": "finance.recognized_revenue",
+  "page_type": "MetricDefinition",
+  "domain": "Finance",
+  "version": 3,
+  "status": "published",
+  "fields": {
+    "definition": "Sum of posted invoice amounts excluding tax.",
+    "formula": "sum(amount) where status = POSTED",
+    "owner": "Finance",
+    "effective_date": "2026-11-01",
+    "source_asset": "northstar.finance.invoices",
+    "source_columns": ["amount", "status", "posted_date", "account_id"]
+  },
+  "linked_snippet": "fiscal_quarter",
+  "permissions": {"viewers": ["FinanceAnalyst", "FinanceManager"]},
+  "published_at": "2026-12-21T09:00:00Z"
+}
+```
+
+An MCP-style retrieval call from an authorized agent client returns the page, version and asset link rather than an untracked summary:
+
+```json
+{
+  "tool": "get_context_page",
+  "arguments": {"query": "recognized revenue definition", "domain": "Finance", "asset": "northstar.finance.invoices"},
+  "result": {
+    "page_id": "finance.recognized_revenue",
+    "version": 3,
+    "status": "published",
+    "definition": "Sum of posted invoice amounts excluding tax.",
+    "owner": "Finance",
+    "source_asset": "northstar.finance.invoices",
+    "linked_snippet": {"name": "fiscal_quarter", "definition": "Fiscal quarter is derived from the calendar quarter per Finance calendar."}
+  }
+}
+```
+
+### Output
+
+Authorized agent answer:
+
+```text
+Recognized revenue is defined by Finance as the sum of posted invoice amounts excluding tax.
+Definition version: 3 (effective 2026-11-01).
+Source asset: northstar.finance.invoices.
+Formula: sum(amount) where status = POSTED.
+For EMEA on 2026-12-21 the value is USD 15,000.00 from INV-1001 and INV-1002.
+```
+
+Denied or unapproved-version check:
+
+```json
+{
+  "caller": "test-user-without-Finance-domain-grant",
+  "request": "recognized revenue definition",
+  "result": {"status": "denied", "content": null, "reason": "no domain/page permission"}
+}
+```
+
+A new draft version (`version: 4`, `status: draft`) must not be returned to agents until published. If the page is exported to JSON, definition text and owner survive; domain ACLs, draft state, typed-page schema and UI linkage are platform-specific and must be listed as portability losses.
+
 ## Advantages and disadvantages
 
 | Advantages | Disadvantages and trade-offs |

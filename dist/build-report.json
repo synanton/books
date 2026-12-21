@@ -320,13 +320,13 @@
         },
         "epub": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub",
-          "bytes": 196625,
-          "sha256": "4a922f57c5fd4fcb639a7421cb47b7e09a1d030d76d335eb7f8553fe474508f9"
+          "bytes": 196624,
+          "sha256": "4391b651ff9f524f12a1dd2ec1c6db17aacc02143d82a7871c0396c3227a68ec"
         },
         "pdf": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf",
-          "bytes": 722099,
-          "sha256": "e9907cea4242a991a3e684b4d623d709eb285825f613ad86b614c6d645808f54"
+          "bytes": 722096,
+          "sha256": "bb3a8b385da6dd75bcbb4988a7878a92fb7562233f2f3918ae289faa0ea1f080"
         }
       },
       "validation": {
@@ -633,13 +633,13 @@
         },
         "epub": {
           "path": "dist/volume-2-from-documents-to-trusted-knowledge.epub",
-          "bytes": 253685,
-          "sha256": "84ebb94533989dd64d78bb532b07f9492ba4d97a4348db562e36024806604960"
+          "bytes": 253686,
+          "sha256": "b8f398cd2a50d74a7d8ed7336ab3397844a977f94ee8ce9303c86c9a6318d371"
         },
         "pdf": {
           "path": "dist/volume-2-from-documents-to-trusted-knowledge.pdf",
-          "bytes": 952301,
-          "sha256": "845d859c3864889a44a5bce9bf04e7c162c3ea76002032fdf2eaf129020dad4b"
+          "bytes": 952300,
+          "sha256": "244224fc25882479a108dd39966121db1f78fc54c27969f6fc4a3a879ae31c9e"
         }
       },
       "validation": {
@@ -658,7 +658,7 @@
       "chapters": [
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/01-why-enterprise-ai-needs-context.md",
-          "lines": 129,
+          "lines": 224,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "PROD-DBT-SEMANTIC",
@@ -669,7 +669,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/02-context-vocabulary.md",
-          "lines": 132,
+          "lines": 255,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "STD-MCP",
@@ -682,7 +682,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/03-semantic-layer-to-operational-ontology.md",
-          "lines": 151,
+          "lines": 264,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "PROD-DBT-SEMANTIC",
@@ -695,7 +695,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/04-enterprise-context-reference-architecture.md",
-          "lines": 156,
+          "lines": 269,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "STD-MCP",
@@ -706,7 +706,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/05-how-to-read-a-context-product.md",
-          "lines": 143,
+          "lines": 247,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "STD-MCP",
@@ -717,7 +717,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/06-databricks-unity-ontology.md",
-          "lines": 208,
+          "lines": 306,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "PROD-DATABRICKS-ONTOLOGY",
@@ -729,7 +729,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/07-snowflake-horizon-context.md",
-          "lines": 213,
+          "lines": 319,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "PROD-DBT-SEMANTIC",
@@ -741,7 +741,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/08-palantir-foundry-ontology.md",
-          "lines": 220,
+          "lines": 316,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "PROD-PALANTIR-AIP",
@@ -752,7 +752,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/09-aws-context.md",
-          "lines": 210,
+          "lines": 283,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "PROD-AWS-CONTEXT",
@@ -763,7 +763,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/10-google-cloud-knowledge-catalog.md",
-          "lines": 214,
+          "lines": 301,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "PROD-GCP-KNOWLEDGE-CATALOG",
@@ -774,7 +774,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/11-microsoft-fabric-iq.md",
-          "lines": 211,
+          "lines": 303,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "PROD-MS-FABRIC-IQ",
@@ -785,7 +785,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/12-neo4j-context-engine.md",
-          "lines": 225,
+          "lines": 313,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "PROD-NEO4J-CONTEXT",
@@ -796,7 +796,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/13-nvidia-agent-knowledge-foundation.md",
-          "lines": 222,
+          "lines": 314,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "PROD-NVIDIA-AKF",
@@ -808,7 +808,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/14-dbt-semantic-layer.md",
-          "lines": 222,
+          "lines": 344,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "PROD-DBT-MCP",
@@ -820,7 +820,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/15-atlassian-teamwork-graph.md",
-          "lines": 219,
+          "lines": 315,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "PROD-ATLASSIAN-ROVO",
@@ -832,7 +832,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/16-open-source-composable-alternatives.md",
-          "lines": 220,
+          "lines": 344,
           "citation_ids": [
             "EXAMPLE-NORTHSTAR",
             "OSS-APACHE-JENA",
@@ -950,15 +950,15 @@
         }
       ],
       "local_link_failures": [],
-      "word_count_markdown": 48081,
+      "word_count_markdown": 55081,
       "pdf_engine": "pandoc+xelatex",
       "pdf": {
         "Title": "Enterprise Context Ecosystem",
-        "Pages": "170",
+        "Pages": "193",
         "Page size": "595.28 x 841.89 pts (A4)",
         "raster_images": 0,
         "figure_captions": 29,
-        "extracted_characters": 479600
+        "extracted_characters": 542416
       },
       "commands": [
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.html /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md",
@@ -968,23 +968,23 @@
       "files": {
         "markdown": {
           "path": "dist/volume-3-enterprise-context-ecosystem.md",
-          "bytes": 348351,
-          "sha256": "e3d9151ec064cb4382b029b90ecde1c62f142ae9ff2cee5c9b13f3231115f1f2"
+          "bytes": 411296,
+          "sha256": "44721eddb02ee3d4cb3375a585ec3a01d7266e36252423c13fb2e596c0092b09"
         },
         "html": {
           "path": "dist/volume-3-enterprise-context-ecosystem.html",
-          "bytes": 853709,
-          "sha256": "5c73b1f2102ac610d665a421a663d000ddfde87cc9e3f9075dedf5ced2c497de"
+          "bytes": 1105105,
+          "sha256": "f7acd11c484b461998fb255f3c17e29647e6861335a91a5f2cb5902171aa5c36"
         },
         "epub": {
           "path": "dist/volume-3-enterprise-context-ecosystem.epub",
-          "bytes": 253117,
-          "sha256": "2f39ada8174b0bf7dbd374ba5c17826952e107c14921d16c94e21ee30f3ad8f1"
+          "bytes": 305149,
+          "sha256": "0dc7dc701a0a95d0db37f875aa5348dcd247f8636d8715a5acf2838484f65846"
         },
         "pdf": {
           "path": "dist/volume-3-enterprise-context-ecosystem.pdf",
-          "bytes": 912178,
-          "sha256": "a95d6c0fd8340c8d0b4eff7469f96335b9db3e4bed84c59463a7c42844cd804a"
+          "bytes": 1013137,
+          "sha256": "d289baeb6704751b982b3683c56fc1ba784b9bda360f69ef242e662b6c2a6fbe"
         }
       },
       "validation": {

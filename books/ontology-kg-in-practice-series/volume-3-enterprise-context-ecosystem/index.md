@@ -18,6 +18,7 @@ By the end of this book, readers can select, evaluate, and use enterprise contex
 - **Newcomers to the field:** read Part I first, then Chapters 5–16 for product overviews and choose two or three Tier 1 quick starts. Complete the vendor-neutral Northstar labs before opening a paid tenant.
 - **Architects and evaluators:** use the common product template in Chapters 6–16, the comparison matrix in the back matter, and the workload-based decision tree in Chapter 24.
 - **Engineers:** run the companion example, then compare the same Northstar questions against a real product in a sandbox.
+- **Data samples:** Chapters 1–5 and the product chapters include synthetic input → intermediate → output traces that can be reused as acceptance-test fixtures.
 - **Domain stewards:** focus on Chapter 2, Chapter 3, Chapter 20, and the governance and limitations sections of each product chapter.
 
 ### Evidence and maturity labels

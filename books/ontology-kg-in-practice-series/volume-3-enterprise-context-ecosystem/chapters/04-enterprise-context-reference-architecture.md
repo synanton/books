@@ -118,6 +118,119 @@ Design for partial failure:
 
 Each risk needs an operational control: freshness indicators, version rollback, re-linking with review, cache invalidation on policy change, outbox/idempotency patterns, and degraded-mode answers that disclose missing context.
 
+## Data trace: one request through the reference architecture
+
+This trace shows the input, intermediate payloads and final output for a read-only request executed by the reference architecture. The scenario uses synthetic Northstar data and the companion example's roles.
+
+### Input
+
+```json
+{
+  "request_id": "req-7f3a",
+  "caller": {"principal": "user-1042", "role": "FinanceAnalyst", "tenant": "northstar"},
+  "question": "What is recognized revenue for EMEA, and which accounts have overdue invoices?",
+  "as_of": "2026-12-21",
+  "purpose": "quarterly-finance-review"
+}
+```
+
+### Intermediate
+
+**Stage 1 — Evidence and catalog references** (ingestion/evidence layer):
+
+```json
+{
+  "sources": [
+    {"asset": "raw.invoices", "snapshot": "2026-12-21T06:00Z", "permission_tag": "finance"},
+    {"asset": "raw.accounts", "snapshot": "2026-12-21T06:00Z", "permission_tag": "master-data"}
+  ],
+  "freshness": {"oldest_source": "2026-12-21T06:00Z", "stale": false}
+}
+```
+
+**Stage 2 — Semantic and identity resolution** (semantic/ontology/identity layers):
+
+```json
+{
+  "semantic": {
+    "metric": "recognized_revenue",
+    "definition_version": "1.0.0",
+    "value": 15000.00,
+    "evidence": ["INV-1001", "INV-1002"]
+  },
+  "overdue": {
+    "metric": "overdue_balance",
+    "value": 7000.00,
+    "evidence": ["INV-1003"]
+  },
+  "identity": [
+    {"source": "crm", "source_key": "C-1042", "canonical_entity": "ENT-500", "match": "deterministic"},
+    {"source": "support", "source_key": "S-77", "canonical_entity": null, "match": "needs_review", "score": 0.62}
+  ]
+}
+```
+
+**Stage 3 — Policy decision and authorized graph context** (retrieval/security):
+
+```json
+{
+  "caller_scope": {"roles": ["FinanceAnalyst"], "regions": ["EMEA"]},
+  "policy_decision": {"allowed": true, "applied_filters": ["region = EMEA", "deny field tickets.subject"]},
+  "graph_paths": [
+    {"from": "T-1", "edge": "concerns", "to": "A-200", "status": "approved"},
+    {"from": "INV-1003", "edge": "billed_to", "to": "A-200", "status": "approved"}
+  ],
+  "excluded": [{"edge": "T-1 disputed_invoice INV-1003", "reason": "proposed, not approved"}]
+}
+```
+
+**Stage 4 — Context envelope** (agent interface contract):
+
+```json
+{
+  "request_id": "req-7f3a",
+  "facts": [
+    {"name": "recognized_revenue", "value": 15000.00, "owner": "Finance", "definition": "posted invoice amount excluding tax"},
+    {"name": "overdue_balance", "value": 7000.00, "owner": "Finance", "definition": "open invoice amount due before as-of"}
+  ],
+  "entities": [{"id": "ENT-600", "display": "Blue Harbor Ltd", "aliases": ["C-2001", "000777"]}],
+  "evidence": ["INV-1001", "INV-1002", "INV-1003"],
+  "freshness": {"as_of": "2026-12-21", "source_snapshot": "2026-12-21T06:00Z"},
+  "policy": {"allowed": true, "redactions": ["tickets.subject"]},
+  "excluded_proposed": ["E-7"]
+}
+```
+
+### Output
+
+```text
+As of 2026-12-21, Finance-defined recognized revenue for EMEA is USD 15,000.00
+(INV-1001 USD 10,000.00 and INV-1002 USD 5,000.00; tax excluded).
+
+EMEA overdue balance is USD 7,000.00 for account A-200 (INV-1003, due 2026-09-15).
+Approved path: T-1 concerns A-200; INV-1003 billed_to A-200.
+A proposed disputed-invoice link is excluded pending review.
+Caller: FinanceAnalyst (EMEA only). Source snapshot: 2026-12-21T06:00Z.
+```
+
+**Negative comparison — unauthorized caller.** If `SupportAgent` calls for account `A-100`, the same architecture proceeds through identity and graph resolution but the policy stage redacts restricted commercial fields before content reaches the model:
+
+```json
+{
+  "policy_decision": {"allowed": true, "redactions": ["account.credit_limit", "account.contract_value"]},
+  "account": {
+    "account_id": "A-100",
+    "name": "Northwind GmbH",
+    "canonical_entity": "ENT-500",
+    "region": "EMEA",
+    "segment": "Enterprise",
+    "owner": "Ana Silva"
+  }
+}
+```
+
+If a role requests an out-of-scope account such as `A-300` (APAC) for `FinanceAnalyst` (EMEA), retrieval returns a policy denial with no account fields rather than a partial record. The audit event records caller, request, decision and evidence IDs, not restricted content.
+
 ## Practical verification and review
 
 Draw your current or proposed architecture on the reference diagram. Mark every arrow with:

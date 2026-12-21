@@ -150,6 +150,102 @@ Treat this mapping as data with validation and provenance. Do not expect Rovo or
 
 Day 1: in a sandbox site, create a project with two linked issues and a linked decision page. Day 2: restrict the page to one test user and confirm source-permission behavior. Day 3: ask Rovo a two-hop question about the linked work and inspect citations. Day 4: add a synthetic external product/account ID field and test retrieval by it. Day 5: document where work context stops (customer master, financials, actions) and what cross-domain mapping or tool is needed.
 
+## Data trace: work object to enterprise entity
+
+This synthetic trace shows the shape of a collaboration-context query and a cross-domain mapping. Atlassian APIs and Rovo behavior vary by plan and admin settings; verify current interfaces.
+
+### Input
+
+Synthetic work objects and a governed external mapping:
+
+```json
+{
+  "work_objects": [
+    {
+      "id": "issue:NS-142",
+      "type": "JiraIssue",
+      "fields": {"project": "NS", "status": "Blocked", "summary": "Fix portal approval workflow", "labels": ["portal", "release-3"]},
+      "links": [
+        {"type": "relates_to", "target": "page:portal-approval-decision"},
+        {"type": "blocks", "target": "issue:NS-150"}
+      ]
+    },
+    {
+      "id": "page:portal-approval-decision",
+      "type": "ConfluencePage",
+      "fields": {"space": "PRODUCT", "title": "Portal approval decision", "restricted": true}
+    },
+    {
+      "id": "issue:NS-150",
+      "type": "JiraIssue",
+      "fields": {"project": "NS", "status": "In Progress", "summary": "Enterprise billing integration"}
+    }
+  ],
+  "external_mappings": [
+    {"work_object": "issue:NS-150", "field": "account_id", "value": "ENT-500", "owner": "Product Operations", "validated": true},
+    {"work_object": "issue:NS-142", "field": "product_id", "value": "PROD-PORTAL", "owner": "Product Operations", "validated": true}
+  ],
+  "permissions": {
+    "user:support-agent-17": {"jira": ["NS"], "confluence": ["PRODUCT"]},
+    "user:restricted-contractor": {"jira": ["NS"], "confluence": []}
+  }
+}
+```
+
+### Intermediate
+
+A Teamwork Graph-style retrieval for the authorized user returns linked work objects and the external mapping step; the restricted page is filtered before the model sees it:
+
+```json
+{
+  "caller": "user:support-agent-17",
+  "question": "What blocks the portal release for enterprise accounts?",
+  "work_paths": [
+    {"from": "issue:NS-142", "edge": "blocks", "to": "issue:NS-150", "permission": "allowed"},
+    {"from": "issue:NS-142", "edge": "relates_to", "to": "page:portal-approval-decision", "permission": "allowed"}
+  ],
+  "external_join": [
+    {"from": "issue:NS-150", "mapping": "account_id = ENT-500", "to": "EnterpriseAccount", "source": "Product Operations crosswalk", "validated": true},
+    {"from": "issue:NS-142", "mapping": "product_id = PROD-PORTAL", "to": "Product", "source": "Product Operations crosswalk", "validated": true}
+  ],
+  "evidence": [
+    {"object": "issue:NS-142", "url": "https://example.atlassian.net/browse/NS-142", "version": "rev-12"},
+    {"object": "page:portal-approval-decision", "url": "https://example.atlassian.net/wiki/spaces/PRODUCT/pages/12345", "version": "v7"}
+  ],
+  "redacted_or_filtered": ["page:hr-restricted-1"]
+}
+```
+
+For `user:restricted-contractor`, the intermediate result removes the restricted Confluence page and any derived citation:
+
+```json
+{
+  "caller": "user:restricted-contractor",
+  "work_paths": [
+    {"from": "issue:NS-142", "edge": "blocks", "to": "issue:NS-150", "permission": "allowed"}
+  ],
+  "filtered_objects": [{"object": "page:portal-approval-decision", "reason": "source permission denied"}],
+  "content_leak": false
+}
+```
+
+### Output
+
+```text
+Authorized answer (support-agent-17):
+Issue NS-142 ("Fix portal approval workflow", Blocked) blocks NS-150 ("Enterprise billing
+integration", In Progress). NS-142 also relates to "Portal approval decision" (v7).
+NS-150 is mapped to enterprise account ENT-500 via the Product Operations crosswalk.
+The account's contract and invoice facts come from the enterprise context service, not
+from Atlassian.
+
+Restricted-user answer:
+NS-142 blocks NS-150. The linked Confluence decision page is not available to this user.
+No page title, content or citation is returned for the restricted object.
+```
+
+Do not accept a mapping simply because it appears in a custom field: validate ownership, format and permission, and record whether the external entity lookup succeeded. If an issue references an account only in free text, keep that as unverified context rather than silently treating it as the canonical customer ID.
+
 ## Advantages and disadvantages
 
 | Advantages | Disadvantages and trade-offs |
