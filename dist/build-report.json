@@ -305,7 +305,6 @@
       "commands": [
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md",
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md",
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md",
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md"
       ],
       "files": {
@@ -322,17 +321,12 @@
         "epub": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub",
           "bytes": 196625,
-          "sha256": "a61c562fe526b11a4eb693f9fe43747d0c703493d5cc1b0b7c12e06d83348765"
-        },
-        "docx": {
-          "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx",
-          "bytes": 2123517,
-          "sha256": "a0ce133cd3f63d3e265bbcc7897ceb3fe081a1043a1a825c9eb18b538b8550e6"
+          "sha256": "4a922f57c5fd4fcb639a7421cb47b7e09a1d030d76d335eb7f8553fe474508f9"
         },
         "pdf": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf",
-          "bytes": 722093,
-          "sha256": "38777691bf3763fca37d7c7cafe9855d79b64dd5be0bb32fee1a0995fc734f25"
+          "bytes": 722099,
+          "sha256": "e9907cea4242a991a3e684b4d623d709eb285825f613ad86b614c6d645808f54"
         }
       },
       "validation": {
@@ -340,7 +334,6 @@
         "markdown": "passed",
         "html": "passed",
         "epub_structural": "passed",
-        "docx_structural": "passed",
         "pdf": "passed"
       }
     },
@@ -625,7 +618,6 @@
       "commands": [
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.html /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md",
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.epub /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md",
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.docx /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md",
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.pdf /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md"
       ],
       "files": {
@@ -641,18 +633,13 @@
         },
         "epub": {
           "path": "dist/volume-2-from-documents-to-trusted-knowledge.epub",
-          "bytes": 253686,
-          "sha256": "ec566530fededddfa2d16a6a26d26e8f48d9c59829b420f21faa25cdb5210fb7"
-        },
-        "docx": {
-          "path": "dist/volume-2-from-documents-to-trusted-knowledge.docx",
-          "bytes": 3807265,
-          "sha256": "f7c1bce16afc12d6d734a3b92f44820c94381d98d97f2b3b80005745c966af1c"
+          "bytes": 253685,
+          "sha256": "84ebb94533989dd64d78bb532b07f9492ba4d97a4348db562e36024806604960"
         },
         "pdf": {
           "path": "dist/volume-2-from-documents-to-trusted-knowledge.pdf",
-          "bytes": 952300,
-          "sha256": "690e5ba9751486872bf86688fbf47a0011b8f87f1d4ceb144ecc69e4ae12f490"
+          "bytes": 952301,
+          "sha256": "845d859c3864889a44a5bce9bf04e7c162c3ea76002032fdf2eaf129020dad4b"
         }
       },
       "validation": {
@@ -660,7 +647,6 @@
         "markdown": "passed",
         "html": "passed",
         "epub_structural": "passed",
-        "docx_structural": "passed",
         "pdf": "passed"
       }
     },
@@ -977,7 +963,6 @@
       "commands": [
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.html /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md",
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.epub /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md",
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.docx /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md",
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.pdf /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md"
       ],
       "files": {
@@ -993,18 +978,13 @@
         },
         "epub": {
           "path": "dist/volume-3-enterprise-context-ecosystem.epub",
-          "bytes": 253118,
-          "sha256": "1d150eb290bc614837361ac53513f4651ff09ca624f0a8a1677ea84f0bad8c7d"
-        },
-        "docx": {
-          "path": "dist/volume-3-enterprise-context-ecosystem.docx",
-          "bytes": 4376594,
-          "sha256": "7d3c46f8c15ac5c3747f82969f8328aa015de334085ad87f0950ca0cf134f050"
+          "bytes": 253117,
+          "sha256": "2f39ada8174b0bf7dbd374ba5c17826952e107c14921d16c94e21ee30f3ad8f1"
         },
         "pdf": {
           "path": "dist/volume-3-enterprise-context-ecosystem.pdf",
-          "bytes": 912179,
-          "sha256": "0670a650794fef1776b80c18ed27cdedc1f337bd6a51ce1c1face1be52db2f84"
+          "bytes": 912178,
+          "sha256": "a95d6c0fd8340c8d0b4eff7469f96335b9db3e4bed84c59463a7c42844cd804a"
         }
       },
       "validation": {
@@ -1012,7 +992,6 @@
         "markdown": "passed",
         "html": "passed",
         "epub_structural": "passed",
-        "docx_structural": "passed",
         "pdf": "passed"
       }
     }

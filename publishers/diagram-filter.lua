@@ -9,8 +9,6 @@ local function map_source(src)
   local extension = "svg"
   if FORMAT == "latex" then
     extension = "pdf"
-  elseif FORMAT == "docx" then
-    extension = "png"
   end
   return src:gsub("%.svg$", "." .. extension)
 end
