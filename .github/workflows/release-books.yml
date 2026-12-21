@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 45
     env:
       RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_version || github.ref_name }}
+      BOOK_RELEASE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.release_version || github.ref_name }}
 
     steps:
       - name: Validate release version
@@ -101,9 +102,12 @@ jobs:
 
           python3 - <<'PY'
           import json
+          import os
           from pathlib import Path
 
+          release_version = os.environ["RELEASE_TAG"]
           report = json.loads(Path("dist/build-report.json").read_text(encoding="utf-8"))
+          assert report.get("release_version") == release_version, report.get("release_version")
           expected_volumes = {
               "volume-1-generic-demo": "volume-1-from-documents-to-trustworthy-knowledge-graphs",
               "volume-2-synanton": "volume-2-from-documents-to-trusted-knowledge",
@@ -119,7 +123,10 @@ jobs:
                   assert path.name == f"{stem}.{extension}", path
                   asset = Path("release-assets") / path.name
                   assert asset.is_file() and asset.stat().st_size > 0, asset
-          print("Verified 12 publication assets across 3 volumes")
+              markdown = (Path("release-assets") / f"{stem}.md").read_text(encoding="utf-8")
+              assert f"Release {release_version}" in markdown, volume_id
+              assert f"**Release version:** {release_version}" in markdown, volume_id
+          print("Verified 12 publication assets across 3 volumes with release version " + release_version)
           PY
 
       - name: Remove optional assets from an existing release

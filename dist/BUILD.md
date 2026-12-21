@@ -18,8 +18,8 @@
 |---|---|---:|---|
 | MARKDOWN | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md` | 307,640 B | `aeef110b2a6c7552aa68f146e8c00634a0cd8c860b446fd5f84ad5e776b05f3e` |
 | HTML | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html` | 615,103 B | `d5d1957703420ef71d2438ae3c9808aa5760e4c18e940fce19c977e686cd83b3` |
-| EPUB | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub` | 196,624 B | `4391b651ff9f524f12a1dd2ec1c6db17aacc02143d82a7871c0396c3227a68ec` |
-| PDF | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf` | 722,096 B | `bb3a8b385da6dd75bcbb4988a7878a92fb7562233f2f3918ae289faa0ea1f080` |
+| EPUB | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub` | 196,624 B | `42c5fb1a92a2b94adb1d21af4e0f598dbec114709da86d03a1d3fe0ad2de5310` |
+| PDF | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf` | 722,091 B | `d20bd8b259ab29af42aa25e0d761a7709dcc0b0f53dba8f8c3318923ab606df6` |
 
 Commands:
 
@@ -45,8 +45,8 @@ pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc
 |---|---|---:|---|
 | MARKDOWN | `dist/volume-2-from-documents-to-trusted-knowledge.md` | 394,657 B | `0c9878502541f65ec4f741d4a369baa64ce681fd6046f64ce18cb942b01f6b5e` |
 | HTML | `dist/volume-2-from-documents-to-trusted-knowledge.html` | 802,216 B | `b7c4fa592983b6d73dd496d6f6e77c649d8a2aa86c2924d0e731dbbad442c2a6` |
-| EPUB | `dist/volume-2-from-documents-to-trusted-knowledge.epub` | 253,686 B | `b8f398cd2a50d74a7d8ed7336ab3397844a977f94ee8ce9303c86c9a6318d371` |
-| PDF | `dist/volume-2-from-documents-to-trusted-knowledge.pdf` | 952,300 B | `244224fc25882479a108dd39966121db1f78fc54c27969f6fc4a3a879ae31c9e` |
+| EPUB | `dist/volume-2-from-documents-to-trusted-knowledge.epub` | 253,686 B | `f3c8c4fdb550eb17648608a9ff21821bfd2d6112284b11e6abbcebfaf2eabfa0` |
+| PDF | `dist/volume-2-from-documents-to-trusted-knowledge.pdf` | 952,308 B | `9c270616dbebdc65c591011d8a49b65e85fcac929a6ceee786aeaa660df01c8c` |
 
 Commands:
 
@@ -72,8 +72,8 @@ pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc
 |---|---|---:|---|
 | MARKDOWN | `dist/volume-3-enterprise-context-ecosystem.md` | 411,296 B | `44721eddb02ee3d4cb3375a585ec3a01d7266e36252423c13fb2e596c0092b09` |
 | HTML | `dist/volume-3-enterprise-context-ecosystem.html` | 1,105,105 B | `f7acd11c484b461998fb255f3c17e29647e6861335a91a5f2cb5902171aa5c36` |
-| EPUB | `dist/volume-3-enterprise-context-ecosystem.epub` | 305,149 B | `0dc7dc701a0a95d0db37f875aa5348dcd247f8636d8715a5acf2838484f65846` |
-| PDF | `dist/volume-3-enterprise-context-ecosystem.pdf` | 1,013,137 B | `d289baeb6704751b982b3683c56fc1ba784b9bda360f69ef242e662b6c2a6fbe` |
+| EPUB | `dist/volume-3-enterprise-context-ecosystem.epub` | 305,149 B | `f4579f0ad45ac70d0c2e1586611016855122d1568624a9ed4c3adde181fb4449` |
+| PDF | `dist/volume-3-enterprise-context-ecosystem.pdf` | 1,013,135 B | `c31b6039e2d22eb4a31a56d82fa45497f3d050b381b493ee9f7c7dc681a31e39` |
 
 Commands:
 

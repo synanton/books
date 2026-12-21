@@ -1,6 +1,8 @@
 {
   "series": "Ontology and Knowledge Graph Engineering in Practice",
   "generated_at": "2026-12-21",
+  "build_date": "2026-12-21",
+  "release_version": null,
   "publication_status": "technical-draft",
   "human_approval": "pending",
   "source_records": 63,
@@ -321,12 +323,12 @@
         "epub": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub",
           "bytes": 196624,
-          "sha256": "4391b651ff9f524f12a1dd2ec1c6db17aacc02143d82a7871c0396c3227a68ec"
+          "sha256": "42c5fb1a92a2b94adb1d21af4e0f598dbec114709da86d03a1d3fe0ad2de5310"
         },
         "pdf": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf",
-          "bytes": 722096,
-          "sha256": "bb3a8b385da6dd75bcbb4988a7878a92fb7562233f2f3918ae289faa0ea1f080"
+          "bytes": 722091,
+          "sha256": "d20bd8b259ab29af42aa25e0d761a7709dcc0b0f53dba8f8c3318923ab606df6"
         }
       },
       "validation": {
@@ -634,12 +636,12 @@
         "epub": {
           "path": "dist/volume-2-from-documents-to-trusted-knowledge.epub",
           "bytes": 253686,
-          "sha256": "b8f398cd2a50d74a7d8ed7336ab3397844a977f94ee8ce9303c86c9a6318d371"
+          "sha256": "f3c8c4fdb550eb17648608a9ff21821bfd2d6112284b11e6abbcebfaf2eabfa0"
         },
         "pdf": {
           "path": "dist/volume-2-from-documents-to-trusted-knowledge.pdf",
-          "bytes": 952300,
-          "sha256": "244224fc25882479a108dd39966121db1f78fc54c27969f6fc4a3a879ae31c9e"
+          "bytes": 952308,
+          "sha256": "9c270616dbebdc65c591011d8a49b65e85fcac929a6ceee786aeaa660df01c8c"
         }
       },
       "validation": {
@@ -979,12 +981,12 @@
         "epub": {
           "path": "dist/volume-3-enterprise-context-ecosystem.epub",
           "bytes": 305149,
-          "sha256": "0dc7dc701a0a95d0db37f875aa5348dcd247f8636d8715a5acf2838484f65846"
+          "sha256": "f4579f0ad45ac70d0c2e1586611016855122d1568624a9ed4c3adde181fb4449"
         },
         "pdf": {
           "path": "dist/volume-3-enterprise-context-ecosystem.pdf",
-          "bytes": 1013137,
-          "sha256": "d289baeb6704751b982b3683c56fc1ba784b9bda360f69ef242e662b6c2a6fbe"
+          "bytes": 1013135,
+          "sha256": "c31b6039e2d22eb4a31a56d82fa45497f3d050b381b493ee9f7c7dc681a31e39"
         }
       },
       "validation": {
