@@ -1,0 +1,171 @@
+name: Release books
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: Short version to rebuild and clean, e.g. v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: book-release-${{ github.event_name == 'workflow_dispatch' && inputs.release_version || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish book editions
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_version || github.ref_name }}
+
+    steps:
+      - name: Validate release version
+        shell: bash
+        run: |
+          if [[ ! "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid book release version: ${RELEASE_TAG}"
+            echo "Enter vMAJOR.MINOR.PATCH (optionally with a prerelease suffix), e.g. v0.1.0."
+            exit 1
+          fi
+
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install publishing toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            fonts-dejavu-core \
+            graphviz \
+            lmodern \
+            pandoc \
+            poppler-utils \
+            texlive-fonts-recommended \
+            texlive-latex-extra \
+            texlive-xetex
+
+      - name: Run Northstar companion labs
+        working-directory: examples/enterprise-context-ecosystem
+        run: |
+          python3 run_lab.py
+          python3 -m unittest discover -s tests -v
+
+      - name: Build and validate all three volumes
+        run: python publishers/build_books.py
+
+      - name: Assemble publication assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+
+          expected_volumes=(
+            "volume-1-from-documents-to-trustworthy-knowledge-graphs"
+            "volume-2-from-documents-to-trusted-knowledge"
+            "volume-3-enterprise-context-ecosystem"
+          )
+          formats=(pdf epub html docx md)
+
+          for volume in "${expected_volumes[@]}"; do
+            for format in "${formats[@]}"; do
+              source="dist/${volume}.${format}"
+              if [[ ! -s "${source}" ]]; then
+                echo "Missing or empty publication: ${source}"
+                exit 1
+              fi
+              cp "${source}" release-assets/
+            done
+          done
+
+          count=$(find release-assets -maxdepth 1 -type f | wc -l)
+          if [[ "${count}" -ne 15 ]]; then
+            echo "Expected exactly 15 publication files (three volumes x five formats); found ${count}."
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("dist/build-report.json").read_text(encoding="utf-8"))
+          expected_volumes = {
+              "volume-1-generic-demo": "volume-1-from-documents-to-trustworthy-knowledge-graphs",
+              "volume-2-synanton": "volume-2-from-documents-to-trusted-knowledge",
+              "volume-3-enterprise-context-ecosystem": "volume-3-enterprise-context-ecosystem",
+          }
+          formats = {"pdf": "pdf", "epub": "epub", "html": "html", "docx": "docx", "md": "markdown"}
+          assert set(report["volumes"]) == set(expected_volumes), sorted(report["volumes"])
+          assert len(expected_volumes) * len(formats) == 15
+          for volume_id, stem in expected_volumes.items():
+              item = report["volumes"][volume_id]
+              for extension, report_key in formats.items():
+                  path = Path(item["files"][report_key]["path"])
+                  assert path.name == f"{stem}.{extension}", path
+                  asset = Path("release-assets") / path.name
+                  assert asset.is_file() and asset.stat().st_size > 0, asset
+          print("Verified 15 publication assets across 3 volumes")
+          PY
+
+      - name: Remove optional assets from an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            while IFS= read -r asset; do
+              case "${asset}" in
+                volume-*.pdf|volume-*.epub|volume-*.html|volume-*.docx|volume-*.md)
+                  ;;
+                *)
+                  echo "Removing optional release asset: ${asset}"
+                  gh release delete-asset "${RELEASE_TAG}" "${asset}" --yes
+                  ;;
+              esac
+            done < <(gh release view "${RELEASE_TAG}" --json assets --jq '.assets[].name')
+          fi
+
+      - name: Determine release channel
+        id: release_channel
+        shell: bash
+        run: |
+          if [[ "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+- ]]; then
+            echo "prerelease=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "prerelease=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "${{ env.RELEASE_TAG }}"
+          body: |
+            Automated book editions built from the tagged source commit.
+
+            - Source tag: ${{ env.RELEASE_TAG }}
+            - Build validation: passed
+            - Published formats: PDF, EPUB, HTML, DOCX, Markdown (3 volumes x 5 formats = 15 files)
+
+            These volumes remain technical drafts pending the independent human review described in the repository publication policy.
+          files: release-assets/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ steps.release_channel.outputs.prerelease }}

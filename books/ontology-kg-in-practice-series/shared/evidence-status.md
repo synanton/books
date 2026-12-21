@@ -37,10 +37,11 @@ A passing schema, JSONL parser, SHACL validation, or graph constraint check does
 
 ## Repository baselines
 
-- GraphLab: `eb298dc14454e67392193dc59b0a81c5170beeb4`, branch `feature/tokenization-v1`.
-- Ontony: `76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3`, branch `research/task21-v04-semantic-audit`.
-- Ontony v0.4 teacher-run material: sibling commit `324b330`; do not assume its runner exists at the current baseline.
-- Content Extractor: `c58a097c3a6bb0744b3ea929a5a8a5512375d72e`, branch `main`.
+- GraphLab: `8f309bde0b99b5e2851b3c6225adba4651a18ed2`, branch `main` (captured 2026-12-16).
+- Ontony: `2817384dc53044c72380c0be0094b3f5ff5fa4d3`, branch `main` (captured 2026-12-16).
+- Content Service: `084ad4c5a10db4f2c9ab2a8ef0754174c5681c82`, branch `main` (captured 2026-12-16).
+
+These commits are documentation baselines only. No upstream test suites were run as part of this snapshot. The build report records generated outputs and chapter validation; it does not certify that every project behavior was independently reproduced.
 
 Repository documentation is task- and date-scoped. Later task reports can supersede older README status statements, but recorded results are not automatically current reproductions.
 

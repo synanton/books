@@ -1,0 +1,14 @@
+digraph GraphletStream {
+  graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.55", fontname="DejaVu Sans", labelloc="t", label="Graphlet stream and ontology-guided composition", fontsize=18];
+  node [shape=box, style="rounded,filled", fillcolor="#eef4fb", color="#486581", fontname="DejaVu Sans", fontsize=10, margin="0.16,0.10"];
+  edge [color="#52606d", penwidth=1.2, arrowsize=0.75, fontname="DejaVu Sans", fontsize=9];
+  source [label="Source fragments\n(sentences, rows, captions)"];
+  extract [label="Local extractors\n(SLM / parser)"];
+  stream [label="Evidence-bearing\ngraphlet stream"];
+  store [label="Immutable observation\nstore"];
+  integrate [label="Ontology-guided\nintegration engine", fillcolor="#e5f5ec", color="#2f855a"];
+  identity [label="Identity decisions\n& relation mapping"];
+  validate [label="Deterministic validation\n& conflict checks"];
+  domain_graph [label="Versioned canonical\ndomain graph", fillcolor="#e5f5ec", color="#2f855a"];
+  source -> extract -> stream -> store -> integrate -> identity -> validate -> domain_graph;
+}

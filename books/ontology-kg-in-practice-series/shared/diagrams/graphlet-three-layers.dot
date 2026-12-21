@@ -1,0 +1,11 @@
+digraph ThreeLayers {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.45", fontname="DejaVu Sans", labelloc="t", label="Three connected graph layers", fontsize=18];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, margin="0.18,0.12", color="#486581"];
+  edge [color="#52606d", penwidth=1.2, arrowsize=0.75, fontname="DejaVu Sans", fontsize=9];
+  obs [label="1. Observation graph\nLocal mentions + source-grounded claims\nWhat did each fragment say?", fillcolor="#eef4fb"];
+  ident [label="2. Identity graph\nCandidate / confirmed / rejected links\nWhich mentions refer to the same entity?", fillcolor="#fff7e6", color="#b7791f"];
+  canon [label="3. Canonical domain graph\nOntology-aligned accepted assertions\nWhat is accepted under policy?", fillcolor="#e5f5ec", color="#2f855a"];
+  obs -> ident [label="evidence-backed candidates"];
+  ident -> canon [label="validated identity + mappings"];
+  canon -> obs [style=dashed, label="provenance back-links", constraint=false];
+}

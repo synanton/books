@@ -2,7 +2,7 @@
 """Assemble, validate, and publish the three-book series.
 
 The script uses only the Python standard library for discovery and validation,
-then invokes locally installed Pandoc and, when necessary, LibreOffice.
+then invokes locally installed Pandoc and XeLaTeX.
 """
 
 from __future__ import annotations
@@ -103,21 +103,22 @@ VOLUMES = (
             "evidence-bearing insurance knowledge graph with RDF, SKOS, OWL, "
             "SPARQL, SHACL, and PROV-O."
         ),
-        expected_chapters=16,
+        expected_chapters=18,
         stem="volume-1-from-documents-to-trustworthy-knowledge-graphs",
     ),
     Volume(
         volume_id="volume-2-synanton",
         number=2,
-        title="Synanton Knowledge Engineering",
-        subtitle="Ontony, GraphLab, SCEP, and Governed Projections",
+        title="From Documents to Trusted Knowledge",
+        subtitle="Building, Testing, and Improving Domain-Specific AI Knowledge Systems",
         description=(
-            "An evidence-disciplined guide to Synanton's implemented research "
-            "workflows, integration boundaries, governed projections, temporal "
-            "architecture, security, and evaluation."
+            "An accessible, technically deep guide to building domain-specific "
+            "knowledge systems from business documents, with insurance as the "
+            "continuous example and explicit evidence boundaries for Synanton "
+            "components, integrations, governance, and evaluation."
         ),
-        expected_chapters=20,
-        stem="volume-2-synanton-knowledge-engineering",
+        expected_chapters=22,
+        stem="volume-2-from-documents-to-trusted-knowledge",
     ),
     Volume(
         volume_id="volume-3-enterprise-context-ecosystem",
@@ -274,6 +275,16 @@ def local_links(text: str) -> list[tuple[str, str]]:
     return links
 
 
+CHAPTER_FILENAME_RE = re.compile(r"^(\d{2})-.+\.md$")
+
+
+def chapter_number(path: Path) -> int:
+    match = CHAPTER_FILENAME_RE.match(path.name)
+    if not match:
+        raise BuildError(f"chapter filename must start with a two-digit chapter number: {path}")
+    return int(match.group(1))
+
+
 def discover_chapters(volume: Volume) -> list[Path]:
     if not volume.index.is_file():
         raise BuildError(f"missing volume index: {volume.index}")
@@ -302,6 +313,13 @@ def discover_chapters(volume: Volume) -> list[Path]:
         missing = sorted(path.name for path in set(actual) - set(paths))
         extra = sorted(path.name for path in set(paths) - set(actual))
         raise BuildError(f"{volume.volume_id}: index/files mismatch; unlisted={missing}, missing={extra}")
+    numbers = [chapter_number(path) for path in paths]
+    expected = list(range(1, volume.expected_chapters + 1))
+    if numbers != expected:
+        raise BuildError(
+            f"{volume.volume_id}: chapter links are out of order or numbering is not continuous; "
+            f"index order={numbers}, expected={expected}"
+        )
     return paths
 
 
@@ -390,7 +408,7 @@ def front_matter(volume: Volume, index_text: str) -> str:
         f"**Contact:** [aminin@synanton.org](mailto:aminin@synanton.org)  \n"
         f"**Series:** Ontology and Knowledge Graph Engineering in Practice  \n"
         f"**Volume:** {volume.number} of {len(VOLUMES)}  \n"
-        f"**Status:** Technical draft — {TODAY}\n\n"
+        f"**Status:** Technical draft  \n**Build date:** {TODAY}\n\n"
         f"{volume.description}\n\n"
         "This edition is a technical draft. It is not a substitute for the cited "
         "standards, project documentation, or human review. Source and implementation "
@@ -439,7 +457,7 @@ def package_diagram_images(text: str) -> str:
 
 def assemble(volume: Volume, chapters: list[Path]) -> tuple[str, list[str]]:
     index_text = volume.index.read_text(encoding="utf-8")
-    chapter_map = {path.name: number for number, path in enumerate(chapters, 1)}
+    chapter_map = {path.name: chapter_number(path) for path in chapters}
     metadata_block = "\n".join(
         [
             "---",
@@ -460,7 +478,8 @@ def assemble(volume: Volume, chapters: list[Path]) -> tuple[str, list[str]]:
         publication_safe_links(front_matter(volume, index_text), chapter_map),
     ]
     errors: list[str] = []
-    for number, path in enumerate(chapters, 1):
+    for path in chapters:
+        number = chapter_number(path)
         text = path.read_text(encoding="utf-8")
         heading = H1_RE.search(text)
         if not heading:
@@ -519,49 +538,30 @@ def build_formats(volume: Volume, markdown_path: Path) -> dict:
     run(docx_cmd, cwd=DIST)
     commands.append(" ".join(docx_cmd))
 
-    pdf_engine = None
+    pdf_cmd = [
+        *pandoc_base(),
+        "--top-level-division=chapter",
+        "--pdf-engine=xelatex",
+        "-Vdocumentclass=report",
+        "-Vclassoption=oneside",
+        "-Vgeometry:a4paper",
+        "-Vgeometry:margin=20mm",
+        "-Vmainfont=DejaVu Serif",
+        "-Vmonofont=DejaVu Sans Mono",
+        "-Vfontsize=10pt",
+        "-Vcolorlinks=true",
+        "-Vlinkcolor=blue",
+        "-Vurlcolor=blue",
+        f"--include-in-header={PDF_FIGURE_HEADER}",
+        f"--output={pdf_path}",
+        str(markdown_path),
+    ]
     try:
-        pdf_cmd = [
-            *pandoc_base(),
-            "--top-level-division=chapter",
-            "--pdf-engine=xelatex",
-            "-Vdocumentclass=report",
-            "-Vclassoption=oneside",
-            "-Vgeometry:a4paper",
-            "-Vgeometry:margin=20mm",
-            "-Vmainfont=DejaVu Serif",
-            "-Vmonofont=DejaVu Sans Mono",
-            "-Vfontsize=10pt",
-            "-Vcolorlinks=true",
-            "-Vlinkcolor=blue",
-            "-Vurlcolor=blue",
-            f"--include-in-header={PDF_FIGURE_HEADER}",
-            f"--output={pdf_path}",
-            str(markdown_path),
-        ]
         run(pdf_cmd, cwd=DIST, timeout=600)
-        pdf_engine = "pandoc+xelatex"
-        commands.append(" ".join(pdf_cmd))
-    except BuildError as first_error:
-        profile = DIST / ".libreoffice-profile"
-        profile.mkdir(exist_ok=True)
-        lo_cmd = [
-            "libreoffice",
-            f"-env:UserInstallation=file://{profile}",
-            "--headless",
-            "--convert-to",
-            "pdf",
-            "--outdir",
-            str(DIST),
-            str(docx_path),
-        ]
-        run(lo_cmd, timeout=600)
-        generated = DIST / f"{docx_path.stem}.pdf"
-        if generated != pdf_path:
-            generated.replace(pdf_path)
-        pdf_engine = "libreoffice+docx-fallback"
-        commands.append(" ".join(lo_cmd))
-        commands.append(f"# xelatex attempt failed: {first_error}")
+    except BuildError as exc:
+        raise BuildError(f"PDF generation requires XeLaTeX; no alternate PDF converter is configured. {exc}") from exc
+    pdf_engine = "pandoc+xelatex"
+    commands.append(" ".join(pdf_cmd))
 
     return {
         "formats": {
@@ -712,6 +712,12 @@ def validate_pdf(path: Path, volume: Volume) -> tuple[list[str], dict]:
 
 def main() -> int:
     DIST.mkdir(exist_ok=True)
+    # A successful build must publish only the editions produced by the current
+    # VOLUMES configuration. Remove stale volume outputs left by renamed or
+    # retired editions so release assembly cannot accidentally package them.
+    for pattern in ("volume-*.pdf", "volume-*.epub", "volume-*.html", "volume-*.docx", "volume-*.md"):
+        for stale_output in DIST.glob(pattern):
+            stale_output.unlink()
     if not CSS.is_file():
         raise BuildError(f"missing stylesheet: {CSS}")
     if not DIAGRAM_FILTER.is_file():

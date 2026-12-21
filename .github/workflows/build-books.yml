@@ -1,0 +1,118 @@
+name: Book build
+
+on:
+  pull_request:
+    paths:
+      - "books/**"
+      - "knowledge-base/**"
+      - "publishers/**"
+      - "examples/**"
+      - ".github/workflows/build-books.yml"
+      - "README.md"
+  push:
+    branches:
+      - main
+    paths:
+      - "books/**"
+      - "knowledge-base/**"
+      - "publishers/**"
+      - "examples/**"
+      - ".github/workflows/build-books.yml"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: book-build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build books
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install publishing toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            fonts-dejavu-core \
+            graphviz \
+            lmodern \
+            pandoc \
+            poppler-utils \
+            texlive-fonts-recommended \
+            texlive-latex-extra \
+            texlive-xetex
+
+      - name: Run Northstar companion labs
+        working-directory: examples/enterprise-context-ecosystem
+        run: |
+          python3 run_lab.py
+          python3 -m unittest discover -s tests -v
+
+      - name: Build and validate all three volumes
+        run: python publishers/build_books.py
+
+      - name: Verify three-volume publication contract
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("dist/build-report.json").read_text(encoding="utf-8"))
+          expected_volumes = {
+              "volume-1-generic-demo": {
+                  "stem": "volume-1-from-documents-to-trustworthy-knowledge-graphs",
+                  "chapters": 18,
+              },
+              "volume-2-synanton": {
+                  "stem": "volume-2-from-documents-to-trusted-knowledge",
+                  "chapters": 22,
+              },
+              "volume-3-enterprise-context-ecosystem": {
+                  "stem": "volume-3-enterprise-context-ecosystem",
+                  "chapters": 24,
+              },
+          }
+          formats = {"pdf": "pdf", "epub": "epub", "html": "html", "docx": "docx", "md": "markdown"}
+          assert set(report["volumes"]) == set(expected_volumes), sorted(report["volumes"])
+          assert len(expected_volumes) * len(formats) == 15
+          for volume_id, expected in expected_volumes.items():
+              item = report["volumes"][volume_id]
+              assert item["chapter_count"] == expected["chapters"], volume_id
+              for extension, report_key in formats.items():
+                  path = Path(item["files"][report_key]["path"])
+                  assert path.name == f"{expected['stem']}.{extension}", path
+                  assert path.is_file() and path.stat().st_size > 0, path
+          assert report["volumes"]["volume-3-enterprise-context-ecosystem"]["diagram_count"] >= 25
+          assert report["product_records"] >= 10
+          print("Verified 15 publication outputs across 3 volumes")
+          PY
+
+      - name: Upload generated editions and build report
+        uses: actions/upload-artifact@v4
+        with:
+          name: book-editions-${{ github.run_number }}
+          path: |
+            dist/*.md
+            dist/*.html
+            dist/*.epub
+            dist/*.docx
+            dist/*.pdf
+            dist/BUILD.md
+            dist/build-report.json
+            dist/diagrams/
+          if-no-files-found: error
+          retention-days: 30

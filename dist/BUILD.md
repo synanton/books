@@ -8,19 +8,19 @@
 
 ### Volume 1: From Documents to Trustworthy Knowledge Graphs
 
-- Chapters: 16
-- Diagrams: 11
-- Markdown words: 30,000
+- Chapters: 18
+- Diagrams: 13
+- Markdown words: 40,151
 - PDF engine: pandoc+xelatex
-- PDF pages: 98
+- PDF pages: 126
 
 | Format | File | Size | SHA-256 |
 |---|---|---:|---|
-| MARKDOWN | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md` | 231,594 B | `1a355c2a753268fbc774194cd00bf4a16ee40353a8656a1908e4ebb8d30aa09b` |
-| HTML | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html` | 490,593 B | `2a7eed79ced569400da51e969ec46723ee8edec2c7a28c7443eb80008b92c654` |
-| EPUB | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub` | 157,924 B | `f87010afba179fff476e8045798304069a000aba9b1931142e2b7d293d9a12f8` |
-| DOCX | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx` | 1,877,981 B | `d355548835aba69824affbc9fa0faa78016dcf70b1571ee74d89bffee7c37f9d` |
-| PDF | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf` | 606,946 B | `275deb64e8a26bc3ce4e4cdb4f797a82adccd3d74b86297f499e9b0ce3aa7ab4` |
+| MARKDOWN | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md` | 307,640 B | `aeef110b2a6c7552aa68f146e8c00634a0cd8c860b446fd5f84ad5e776b05f3e` |
+| HTML | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html` | 615,103 B | `d5d1957703420ef71d2438ae3c9808aa5760e4c18e940fce19c977e686cd83b3` |
+| EPUB | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub` | 196,625 B | `a61c562fe526b11a4eb693f9fe43747d0c703493d5cc1b0b7c12e06d83348765` |
+| DOCX | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx` | 2,123,517 B | `a0ce133cd3f63d3e265bbcc7897ceb3fe081a1043a1a825c9eb18b538b8550e6` |
+| PDF | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf` | 722,093 B | `38777691bf3763fca37d7c7cafe9855d79b64dd5be0bb32fee1a0995fc734f25` |
 
 Commands:
 
@@ -37,52 +37,52 @@ pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc
 pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md
 ```
 
-### Volume 2: Synanton Knowledge Engineering
+### Volume 2: From Documents to Trusted Knowledge
 
-- Chapters: 20
+- Chapters: 22
 - Diagrams: 17
-- Markdown words: 39,300
+- Markdown words: 49,062
 - PDF engine: pandoc+xelatex
-- PDF pages: 128
+- PDF pages: 157
 
 | Format | File | Size | SHA-256 |
 |---|---|---:|---|
-| MARKDOWN | `dist/volume-2-synanton-knowledge-engineering.md` | 320,915 B | `84ace3a75ed2e5e1717453776d95aff040d455608863d9dd5359d6e27e42b038` |
-| HTML | `dist/volume-2-synanton-knowledge-engineering.html` | 690,300 B | `d463affc754759f6677e252252048885e270a028797d83ad9f0250b0ae980930` |
-| EPUB | `dist/volume-2-synanton-knowledge-engineering.epub` | 218,293 B | `7db0f311f525d3843109c7ea48c7f05e5331be46980bc2c19482c5013c0b0aa5` |
-| DOCX | `dist/volume-2-synanton-knowledge-engineering.docx` | 3,773,120 B | `15a280f278710e2a8ef94619ef2b140016e3998b862d69f8979e821d371b9c3d` |
-| PDF | `dist/volume-2-synanton-knowledge-engineering.pdf` | 862,893 B | `b0de7fc7741c935d49056f4bdd6726fa2c0396725b7ac24fa7ae1aa5ab943314` |
+| MARKDOWN | `dist/volume-2-from-documents-to-trusted-knowledge.md` | 394,657 B | `0c9878502541f65ec4f741d4a369baa64ce681fd6046f64ce18cb942b01f6b5e` |
+| HTML | `dist/volume-2-from-documents-to-trusted-knowledge.html` | 802,216 B | `b7c4fa592983b6d73dd496d6f6e77c649d8a2aa86c2924d0e731dbbad442c2a6` |
+| EPUB | `dist/volume-2-from-documents-to-trusted-knowledge.epub` | 253,686 B | `ec566530fededddfa2d16a6a26d26e8f48d9c59829b420f21faa25cdb5210fb7` |
+| DOCX | `dist/volume-2-from-documents-to-trusted-knowledge.docx` | 3,807,265 B | `f7c1bce16afc12d6d734a3b92f44820c94381d98d97f2b3b80005745c966af1c` |
+| PDF | `dist/volume-2-from-documents-to-trusted-knowledge.pdf` | 952,300 B | `690e5ba9751486872bf86688fbf47a0011b8f87f1d4ceb144ecc69e4ae12f490` |
 
 Commands:
 
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.html /home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.html /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md
 ```
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.epub /home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.epub /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md
 ```
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --output=/home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.docx /home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.docx /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md
 ```
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.pdf /home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.pdf /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md
 ```
 
 ### Volume 3: Enterprise Context Ecosystem
 
 - Chapters: 24
 - Diagrams: 29
-- Markdown words: 48,080
+- Markdown words: 48,081
 - PDF engine: pandoc+xelatex
 - PDF pages: 170
 
 | Format | File | Size | SHA-256 |
 |---|---|---:|---|
-| MARKDOWN | `dist/volume-3-enterprise-context-ecosystem.md` | 348,337 B | `8135922d9e0cf26a7514f195ed53e4e7bbc209be9501df77926d631741da5d66` |
-| HTML | `dist/volume-3-enterprise-context-ecosystem.html` | 853,678 B | `0db5b6bbc2f46ce550f77fc4933a37672586766302459defc3bbc810f4fb9cf8` |
-| EPUB | `dist/volume-3-enterprise-context-ecosystem.epub` | 253,113 B | `d8f9f02c7ea4d4c68290bd097f9062538bd02c2b41392b5b0160bda76a8dcc03` |
-| DOCX | `dist/volume-3-enterprise-context-ecosystem.docx` | 4,376,579 B | `c0305af18f71fb525e208282a7f97090c3c69f86b6043261a5d50e97d461279f` |
-| PDF | `dist/volume-3-enterprise-context-ecosystem.pdf` | 911,936 B | `07a018d4a758503b7914631024a410f8485fe54d80fcd95a4b93333e28a4b2f2` |
+| MARKDOWN | `dist/volume-3-enterprise-context-ecosystem.md` | 348,351 B | `e3d9151ec064cb4382b029b90ecde1c62f142ae9ff2cee5c9b13f3231115f1f2` |
+| HTML | `dist/volume-3-enterprise-context-ecosystem.html` | 853,709 B | `5c73b1f2102ac610d665a421a663d000ddfde87cc9e3f9075dedf5ced2c497de` |
+| EPUB | `dist/volume-3-enterprise-context-ecosystem.epub` | 253,118 B | `1d150eb290bc614837361ac53513f4651ff09ca624f0a8a1677ea84f0bad8c7d` |
+| DOCX | `dist/volume-3-enterprise-context-ecosystem.docx` | 4,376,594 B | `7d3c46f8c15ac5c3747f82969f8328aa015de334085ad87f0950ca0cf134f050` |
+| PDF | `dist/volume-3-enterprise-context-ecosystem.pdf` | 912,179 B | `0670a650794fef1776b80c18ed27cdedc1f337bd6a51ce1c1face1be52db2f84` |
 
 Commands:
 

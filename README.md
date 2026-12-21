@@ -24,16 +24,16 @@ The current publication is a standalone three-volume series. It is separate from
 
 **A Standards-Based Engineering Demo**
 
-A progressive, standards-first tutorial that builds a small synthetic insurance knowledge product. It covers taxonomies and ontologies, semantic standards, canonical evidence, document chunking and table extraction, semantic proposals, ontology interpretation, validation, provenance, SPARQL retrieval, evaluation, and evolution.
+A progressive, standards-first tutorial organized into five parts: foundations and knowledge modeling; source evidence and semantic interpretation; identity, normalization, and validation; provenance, retrieval, and evaluation; and adaptation, evolution, and compositional graphs. It builds a small synthetic insurance knowledge product across 18 chapters.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-1-generic-demo/index.md)
-- [PDF](dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf) · [EPUB](dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub) · [HTML](dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html) · [DOCX](dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx) · [Markdown](dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md)
+- [Download PDF](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.html) · [DOCX](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.md)
 
 <details>
 <summary>Volume I at a glance</summary>
 
-- 16 chapters, 11 diagrams, approximately 30,000 words.
-- 98-page PDF.
+- 18 chapters organized into five architectural parts, with 13 diagrams. Generated word count and page count are refreshed by the build workflow.
+- Chapter 18 adds context-aware semantic table interpretation and routes tables to registered structure handlers before graphlet extraction.
 - Companion capstone: [`examples/generic-insurance/`](examples/generic-insurance/).
 - The capstone uses synthetic data and runs locally without model calls, GPUs, external documents, or Synanton repositories. Initial dependency installation may require a package index or local package cache.
 
@@ -46,13 +46,12 @@ A progressive, standards-first tutorial that builds a small synthetic insurance 
 An evidence-disciplined engineering case study of the Synanton knowledge lifecycle. It examines component responsibilities, SCEP contracts, Ontony extraction and interpretation, GraphLab document graphs and projections, adapters, temporal behavior, security, retrieval, evaluation, and integration gaps.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-2-synanton/index.md)
-- [PDF](dist/volume-2-synanton-knowledge-engineering.pdf) · [EPUB](dist/volume-2-synanton-knowledge-engineering.epub) · [HTML](dist/volume-2-synanton-knowledge-engineering.html) · [DOCX](dist/volume-2-synanton-knowledge-engineering.docx) · [Markdown](dist/volume-2-synanton-knowledge-engineering.md)
+- [Download PDF](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.html) · [DOCX](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.docx) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.md)
 
 <details>
 <summary>Volume II at a glance</summary>
 
-- 20 chapters, 17 diagrams, approximately 37,700 words.
-- 124-page PDF.
+- 21 chapters and 17 diagrams. Generated word count and page count are refreshed by the build workflow.
 - Repository baselines and implementation maturity are recorded in [`dist/build-report.json`](dist/build-report.json) and [`knowledge-base/repository-status/status.json`](knowledge-base/repository-status/status.json).
 
 </details>
@@ -64,7 +63,7 @@ An evidence-disciplined engineering case study of the Synanton knowledge lifecyc
 A product-oriented, evidence-labelled field guide to the enterprise context ecosystem. It compares semantic layers, catalogs, ontologies, graphs, context engines, agent runtimes, and operational action models; gives each product an overview, pros/cons, limitations, quick-start path, and newcomer guidance; and connects everything to the synthetic Northstar labs.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/index.md)
-- [PDF](dist/volume-3-enterprise-context-ecosystem.pdf) · [EPUB](dist/volume-3-enterprise-context-ecosystem.epub) · [HTML](dist/volume-3-enterprise-context-ecosystem.html) · [DOCX](dist/volume-3-enterprise-context-ecosystem.docx) · [Markdown](dist/volume-3-enterprise-context-ecosystem.md)
+- Download links will resolve after the next published release: `volume-3-enterprise-context-ecosystem.pdf`, `.epub`, `.html`, `.docx`, and `.md`.
 
 <details>
 <summary>Volume III at a glance</summary>
@@ -77,13 +76,19 @@ A product-oriented, evidence-labelled field guide to the enterprise context ecos
 
 </details>
 
-**Recommended reading order:** Volume I → Volume II → Volume III. Readers new to enterprise context products can start with Volume III Part I and the Northstar labs before choosing a product. Readers familiar with semantic standards can start with Volume II and its evidence/maturity model.
+**Recommended reading order:** Volume I → Volume II → Volume III. Readers new to enterprise context products can start with Volume III Part I and the Northstar labs. Readers already familiar with semantic standards can start with Volume II and its evidence/maturity model.
 
 ## Quick start
 
 ### Read the books
 
 Open the PDF or EPUB links above. The generated Markdown editions are also available for review, search, and further editing.
+
+### Automated builds
+
+GitHub Actions validates relevant pull requests and rebuilds all three volumes after changes reach `main` using [`.github/workflows/build-books.yml`](.github/workflows/build-books.yml). The build workflow runs the Northstar companion labs, builds and validates all volumes, checks product registries and publication outputs, and retains the generated editions as 30-day workflow artifacts.
+
+To publish downloadable editions, create and push a version tag such as `v0.1.0`. The existing [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) workflow rebuilds all three volumes from that exact tagged commit, validates the exact expected volume/format pairs (15 files), and attaches PDF, EPUB, HTML, DOCX, and Markdown editions to a GitHub Release whose title matches the tag. It can also be manually dispatched with an explicit short `release_version` input to rebuild an existing release, and removes obsolete optional assets while preserving the publication files. Generated binaries are not committed to the source branch. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
 
 ### Rebuild the publications
 
@@ -93,9 +98,9 @@ From the repository root:
 python3 publishers/build_books.py
 ```
 
-The build script assembles all three volumes, renders diagrams, validates chapter counts and product-template sections, checks citation resolution, product registries, local links and publication assets, and writes the generated editions and build reports under `dist/`.
+The build script assembles both volumes, renders diagrams, validates chapter and citation structure, checks local links and publication assets, and writes the generated editions and build reports under `dist/`.
 
-**Build prerequisites:** Python 3, Pandoc, Graphviz, XeLaTeX, and Poppler utilities (`pdfinfo` and `pdftotext`). LibreOffice may be used by the build for document conversion when required. The build script uses the Python standard library for its own discovery and validation logic.
+**Build prerequisites:** Python 3, Pandoc, Graphviz, XeLaTeX, and Poppler utilities (`pdfinfo` and `pdftotext`). XeLaTeX is the sole PDF engine; LibreOffice is not used. The build date is injected into the publication metadata and the visible front matter on every build.
 
 For the exact generated file inventory, hashes, commands, validation coverage, and known limitations, see [`dist/BUILD.md`](dist/BUILD.md) and [`dist/build-report.json`](dist/build-report.json).
 
@@ -159,12 +164,12 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 ## Current limitations
 
 - All three volumes are technical drafts pending independent human editorial and technical approval.
+- Volume III product quick starts other than the local Northstar labs are documented walkthroughs, not independently executed tenant runs. Product names, GA/preview status, regions, pricing, and APIs change and must be revalidated before release.
+- Volume III product coverage is a planning-date landscape, not a complete market census or a vendor ranking.
 - EPUB validation is structural; EPUBCheck was not available when the recorded build was produced.
 - PDF checks cover page count and extractable text, not a guarantee of visual perfection on every renderer.
 - The generic capstone is intentionally small and synthetic; it demonstrates engineering controls, not a production insurance ontology.
-- Volume III product quick starts other than the local Northstar labs are documented walkthroughs, not independently executed tenant runs. Product names, GA/preview status, regions, pricing, and APIs change and must be revalidated before release.
-- Volume III product coverage is a planning-date landscape, not a complete market census or a vendor ranking.
-- Synanton project status is tied to the commits recorded in the build report. Recheck upstream repositories before relying on those status statements as current.
+- The committed `dist/` reports and editions are generated snapshots, not live status. Treat them as stale after source or upstream changes; use the latest successful **Build books** workflow artifact for the current build, and refresh repository baselines before publication.
 - The Ebook Agent Builder is a proposed direction in `ebook_plan.md`; autonomous source discovery, research orchestration, and book generation are not yet delivered as an agent runtime.
 
 ## Next engineering priorities
@@ -176,4 +181,4 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 
 ---
 
-**Build record:** [`dist/BUILD.md`](dist/BUILD.md) · **Machine-readable report:** [`dist/build-report.json`](dist/build-report.json) · **CI/release workflow:** [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml) · **Original product plan:** [`ebook_plan.md`](ebook_plan.md)
+**Build record:** [`dist/BUILD.md`](dist/BUILD.md) · **Machine-readable report:** [`dist/build-report.json`](dist/build-report.json) · **Build workflow:** [`.github/workflows/build-books.yml`](.github/workflows/build-books.yml) · **Release workflow:** [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) · **Original product plan:** [`ebook_plan.md`](ebook_plan.md)

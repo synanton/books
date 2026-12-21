@@ -3,68 +3,60 @@
   "generated_at": "2026-12-21",
   "publication_status": "technical-draft",
   "human_approval": "pending",
-  "source_records": 46,
-  "diagram_sources": 56,
+  "source_records": 63,
+  "diagram_sources": 58,
   "product_records": 10,
   "product_status_checked_at": "2026-12-21",
   "repository_baselines": {
     "graphlab": {
-      "commit": "eb298dc14454e67392193dc59b0a81c5170beeb4",
-      "branch": "feature/tokenization-v1",
+      "commit": "8f309bde0b99b5e2851b3c6225adba4651a18ed2",
+      "branch": "main",
       "implemented_test_backed": [
         "G0 document graphs and lifecycle",
-        "G1 explicit ontology projections and registries",
+        "G1 ontology projections and lifecycle",
         "V1 controlled graph queries and evidence paths",
-        "DP2 model/fixture orchestration",
-        "offline Ontony sidecar consumer",
-        "bounded source-local token candidate generation"
+        "DP2.1 OpenCode client, DP2.2 prompt compiler, DP2.3 normalization, and DP2.4 orchestration",
+        "VS2 real-document extraction, query, maintenance, identity-sensitive composition, invalidation, and re-extraction experiments",
+        "read-only research workbench and opt-in extraction debug traces"
       ],
       "recorded_results": [
-        "E1 controlled representation comparison",
-        "DP3 development run with adjudication pending",
-        "VS2 real-document maintenance artifacts",
-        "H0 reference benchmark"
+        "E1 Stage 1 representation comparison",
+        "VS2 real-document research artifacts",
+        "DP3 development experiment; agent review complete, human adjudication pending, quality superiority inconclusive",
+        "H0 graph-token identity contract and reference benchmark"
       ],
       "contract_or_design_only": [
-        "Q0 retrieval engine",
-        "token store and postings index",
-        "canonical construction engine",
-        "configuration binding execution",
-        "SCEP connector",
-        "production platform deployment"
-      ]
+        "Q0 query semantics contract; no separate query engine",
+        "post-Q0 retrieval architecture proposal",
+        "token generation/indexing/retrieval beyond bounded candidate work",
+        "production Platform deployment"
+      ],
+      "note": "Status copied from the current README at the pinned main commit; no test suite was executed for this snapshot."
     },
     "ontony": {
-      "commit": "76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3",
-      "branch": "research/task21-v04-semantic-audit",
+      "commit": "2817384dc53044c72380c0be0094b3f5ff5fa4d3",
+      "branch": "main",
       "implemented_test_backed": [
-        "strict InsRel and extraction contracts",
-        "synthetic data and validation",
-        "family-disjoint splits",
-        "deterministic chunking",
-        "table evidence extraction",
-        "HITL workflows",
-        "backend-neutral inference harness",
-        "evaluation",
-        "offline GraphLab adapters"
+        "insurance candidate-matching QLoRA training and frozen-checkpoint inference harness",
+        "strict extraction contracts and synthetic validation",
+        "independent sealed synthetic evaluation harness",
+        "family-disjoint splits and evaluation tooling"
       ],
       "recorded_results": [
-        "v0.4 semantic audit",
-        "historical QLoRA pilot with no extraction-quality improvement",
-        "32-document chunking report",
-        "table-header reconstruction report"
+        "insurance synthetic evaluation: 180/180 correctly classified and adapter-valid; gold-span containment 180/180; exact span equality 0/180",
+        "genealogy benchmark and evaluator work continued through 2026-12-16; see current research reports for task-scoped scores and incomplete conditions"
       ],
       "contract_or_design_only": [
-        "InsRel-4K benchmark",
+        "real-document generalization and cross-domain transfer",
         "live SCEP integration",
         "live GraphLab persistence integration",
         "production extraction service",
-        "validated fine-tuning improvement"
+        "validated quality improvement from fine-tuning beyond the controlled insurance PoC"
       ],
-      "publication_warning": "The current v3 QLoRA runner has an unverified NameError path and must not be published as a working tutorial."
+      "note": "The 180-record insurance result is synthetic and shares task-construction assumptions with training; it is not evidence of real-world generalization. Genealogy experiment results are task- and evaluator-version-specific."
     },
-    "content_extractor": {
-      "commit": "c58a097c3a6bb0744b3ea929a5a8a5512375d72e",
+    "content_service": {
+      "commit": "084ad4c5a10db4f2c9ab2a8ef0754174c5681c82",
       "branch": "main",
       "implemented_test_backed": [
         "SCEP protobuf payload and service contracts",
@@ -73,16 +65,17 @@
       "qualifications": [
         "Schema support is not universal adapter support",
         "PDF canonical ranges and new evidence fields require separate verification",
-        "No Ontony or GraphLab-specific runtime handoff API was found"
-      ]
+        "No Ontony- or GraphLab-specific runtime handoff API was found in the reviewed baseline"
+      ],
+      "note": "This replaces the previous content_extractor label with the actual repository name, synanton/content-service."
     }
   },
   "volumes": {
     "volume-1-generic-demo": {
       "title": "From Documents to Trustworthy Knowledge Graphs",
       "subtitle": "A Standards-Based Engineering Demo",
-      "chapter_count": 16,
-      "diagram_count": 11,
+      "chapter_count": 18,
+      "diagram_count": 13,
       "chapters": [
         {
           "file": "books/ontology-kg-in-practice-series/volume-1-generic-demo/chapters/01-taxonomies-ontologies-graphs.md",
@@ -193,7 +186,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-1-generic-demo/chapters/10-reference-resolution-identity.md",
-          "lines": 144,
+          "lines": 166,
           "citation_ids": [
             "STD-OWL2",
             "STD-RDF",
@@ -267,18 +260,47 @@
             "SYN-KG-GUIDE"
           ],
           "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-1-generic-demo/chapters/17-canonical-semantic-normalization.md",
+          "lines": 371,
+          "citation_ids": [
+            "RES-BAI-2024",
+            "RES-EDC-2024",
+            "RES-STI-SURVEY-2023",
+            "RES-STI-SURVEY-2024",
+            "RES-TABULAR-LLM-2025"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-1-generic-demo/chapters/18-local-graphlets-compositional-knowledge-graphs.md",
+          "lines": 604,
+          "citation_ids": [
+            "RES-AMR-2013",
+            "RES-CALAMR-2024",
+            "RES-DOCAMR-2022",
+            "RES-DOTABLER-2026",
+            "RES-GAIN-2020",
+            "RES-LINKINGPARK-2022",
+            "RES-STI-SURVEY-2023",
+            "RES-TABLEMINER-2017",
+            "RES-TURL-2021",
+            "RES-UMR-PIPELINE-2024"
+          ],
+          "errors": []
         }
       ],
       "local_link_failures": [],
-      "word_count_markdown": 30000,
+      "word_count_markdown": 40151,
       "pdf_engine": "pandoc+xelatex",
       "pdf": {
         "Title": "From Documents to Trustworthy Knowledge Graphs",
-        "Pages": "98",
+        "Pages": "126",
         "Page size": "595.28 x 841.89 pts (A4)",
         "raster_images": 0,
         "figure_captions": 11,
-        "extracted_characters": 290696
+        "extracted_characters": 377205
       },
       "commands": [
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md",
@@ -289,28 +311,28 @@
       "files": {
         "markdown": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md",
-          "bytes": 231594,
-          "sha256": "1a355c2a753268fbc774194cd00bf4a16ee40353a8656a1908e4ebb8d30aa09b"
+          "bytes": 307640,
+          "sha256": "aeef110b2a6c7552aa68f146e8c00634a0cd8c860b446fd5f84ad5e776b05f3e"
         },
         "html": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html",
-          "bytes": 490593,
-          "sha256": "2a7eed79ced569400da51e969ec46723ee8edec2c7a28c7443eb80008b92c654"
+          "bytes": 615103,
+          "sha256": "d5d1957703420ef71d2438ae3c9808aa5760e4c18e940fce19c977e686cd83b3"
         },
         "epub": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub",
-          "bytes": 157924,
-          "sha256": "f87010afba179fff476e8045798304069a000aba9b1931142e2b7d293d9a12f8"
+          "bytes": 196625,
+          "sha256": "a61c562fe526b11a4eb693f9fe43747d0c703493d5cc1b0b7c12e06d83348765"
         },
         "docx": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx",
-          "bytes": 1877981,
-          "sha256": "d355548835aba69824affbc9fa0faa78016dcf70b1571ee74d89bffee7c37f9d"
+          "bytes": 2123517,
+          "sha256": "a0ce133cd3f63d3e265bbcc7897ceb3fe081a1043a1a825c9eb18b538b8550e6"
         },
         "pdf": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf",
-          "bytes": 606946,
-          "sha256": "275deb64e8a26bc3ce4e4cdb4f797a82adccd3d74b86297f499e9b0ce3aa7ab4"
+          "bytes": 722093,
+          "sha256": "38777691bf3763fca37d7c7cafe9855d79b64dd5be0bb32fee1a0995fc734f25"
         }
       },
       "validation": {
@@ -323,9 +345,9 @@
       }
     },
     "volume-2-synanton": {
-      "title": "Synanton Knowledge Engineering",
-      "subtitle": "Ontony, GraphLab, SCEP, and Governed Projections",
-      "chapter_count": 20,
+      "title": "From Documents to Trusted Knowledge",
+      "subtitle": "Building, Testing, and Improving Domain-Specific AI Knowledge Systems",
+      "chapter_count": 22,
       "diagram_count": 17,
       "chapters": [
         {
@@ -367,7 +389,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-2-synanton/chapters/04-ontony-semantic-tracks.md",
-          "lines": 138,
+          "lines": 152,
           "citation_ids": [
             "GL-REPO",
             "ON-REPO"
@@ -542,7 +564,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-2-synanton/chapters/19-experimental-evidence.md",
-          "lines": 339,
+          "lines": 379,
           "citation_ids": [
             "GL-REPO",
             "ON-REPO",
@@ -562,50 +584,75 @@
             "SYN-TEMPORAL"
           ],
           "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-2-synanton/chapters/21-parallel-ontology-specialized-slms.md",
+          "lines": 418,
+          "citation_ids": [
+            "ON-REPO",
+            "RES-EVIDENCE-FIRST-2026",
+            "RES-MOIE-KG-2026",
+            "RES-OAKG-2026",
+            "RES-SEER-2026"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-2-synanton/chapters/22-insurance-developer-guide.md",
+          "lines": 412,
+          "citation_ids": [
+            "GL-INSURANCE",
+            "INSURANCE-ISSUES",
+            "ON-REPO",
+            "PLATFORM-BINDING",
+            "PLATFORM-INGESTION",
+            "SYN-EVIDENCE"
+          ],
+          "errors": []
         }
       ],
       "local_link_failures": [],
-      "word_count_markdown": 39300,
+      "word_count_markdown": 49062,
       "pdf_engine": "pandoc+xelatex",
       "pdf": {
-        "Title": "Synanton Knowledge Engineering",
-        "Pages": "128",
+        "Title": "From Documents to Trusted Knowledge",
+        "Pages": "157",
         "Page size": "595.28 x 841.89 pts (A4)",
         "raster_images": 0,
         "figure_captions": 17,
-        "extracted_characters": 414499
+        "extracted_characters": 502596
       },
       "commands": [
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.html /home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.md",
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.epub /home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.md",
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --output=/home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.docx /home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.md",
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.pdf /home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.md"
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.html /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md",
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.epub /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md",
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.docx /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md",
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.pdf /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md"
       ],
       "files": {
         "markdown": {
-          "path": "dist/volume-2-synanton-knowledge-engineering.md",
-          "bytes": 320915,
-          "sha256": "84ace3a75ed2e5e1717453776d95aff040d455608863d9dd5359d6e27e42b038"
+          "path": "dist/volume-2-from-documents-to-trusted-knowledge.md",
+          "bytes": 394657,
+          "sha256": "0c9878502541f65ec4f741d4a369baa64ce681fd6046f64ce18cb942b01f6b5e"
         },
         "html": {
-          "path": "dist/volume-2-synanton-knowledge-engineering.html",
-          "bytes": 690300,
-          "sha256": "d463affc754759f6677e252252048885e270a028797d83ad9f0250b0ae980930"
+          "path": "dist/volume-2-from-documents-to-trusted-knowledge.html",
+          "bytes": 802216,
+          "sha256": "b7c4fa592983b6d73dd496d6f6e77c649d8a2aa86c2924d0e731dbbad442c2a6"
         },
         "epub": {
-          "path": "dist/volume-2-synanton-knowledge-engineering.epub",
-          "bytes": 218293,
-          "sha256": "7db0f311f525d3843109c7ea48c7f05e5331be46980bc2c19482c5013c0b0aa5"
+          "path": "dist/volume-2-from-documents-to-trusted-knowledge.epub",
+          "bytes": 253686,
+          "sha256": "ec566530fededddfa2d16a6a26d26e8f48d9c59829b420f21faa25cdb5210fb7"
         },
         "docx": {
-          "path": "dist/volume-2-synanton-knowledge-engineering.docx",
-          "bytes": 3773120,
-          "sha256": "15a280f278710e2a8ef94619ef2b140016e3998b862d69f8979e821d371b9c3d"
+          "path": "dist/volume-2-from-documents-to-trusted-knowledge.docx",
+          "bytes": 3807265,
+          "sha256": "f7c1bce16afc12d6d734a3b92f44820c94381d98d97f2b3b80005745c966af1c"
         },
         "pdf": {
-          "path": "dist/volume-2-synanton-knowledge-engineering.pdf",
-          "bytes": 862893,
-          "sha256": "b0de7fc7741c935d49056f4bdd6726fa2c0396725b7ac24fa7ae1aa5ab943314"
+          "path": "dist/volume-2-from-documents-to-trusted-knowledge.pdf",
+          "bytes": 952300,
+          "sha256": "690e5ba9751486872bf86688fbf47a0011b8f87f1d4ceb144ecc69e4ae12f490"
         }
       },
       "validation": {
@@ -917,7 +964,7 @@
         }
       ],
       "local_link_failures": [],
-      "word_count_markdown": 48080,
+      "word_count_markdown": 48081,
       "pdf_engine": "pandoc+xelatex",
       "pdf": {
         "Title": "Enterprise Context Ecosystem",
@@ -925,7 +972,7 @@
         "Page size": "595.28 x 841.89 pts (A4)",
         "raster_images": 0,
         "figure_captions": 29,
-        "extracted_characters": 479591
+        "extracted_characters": 479600
       },
       "commands": [
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.html /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md",
@@ -936,28 +983,28 @@
       "files": {
         "markdown": {
           "path": "dist/volume-3-enterprise-context-ecosystem.md",
-          "bytes": 348337,
-          "sha256": "8135922d9e0cf26a7514f195ed53e4e7bbc209be9501df77926d631741da5d66"
+          "bytes": 348351,
+          "sha256": "e3d9151ec064cb4382b029b90ecde1c62f142ae9ff2cee5c9b13f3231115f1f2"
         },
         "html": {
           "path": "dist/volume-3-enterprise-context-ecosystem.html",
-          "bytes": 853678,
-          "sha256": "0db5b6bbc2f46ce550f77fc4933a37672586766302459defc3bbc810f4fb9cf8"
+          "bytes": 853709,
+          "sha256": "5c73b1f2102ac610d665a421a663d000ddfde87cc9e3f9075dedf5ced2c497de"
         },
         "epub": {
           "path": "dist/volume-3-enterprise-context-ecosystem.epub",
-          "bytes": 253113,
-          "sha256": "d8f9f02c7ea4d4c68290bd097f9062538bd02c2b41392b5b0160bda76a8dcc03"
+          "bytes": 253118,
+          "sha256": "1d150eb290bc614837361ac53513f4651ff09ca624f0a8a1677ea84f0bad8c7d"
         },
         "docx": {
           "path": "dist/volume-3-enterprise-context-ecosystem.docx",
-          "bytes": 4376579,
-          "sha256": "c0305af18f71fb525e208282a7f97090c3c69f86b6043261a5d50e97d461279f"
+          "bytes": 4376594,
+          "sha256": "7d3c46f8c15ac5c3747f82969f8328aa015de334085ad87f0950ca0cf134f050"
         },
         "pdf": {
           "path": "dist/volume-3-enterprise-context-ecosystem.pdf",
-          "bytes": 911936,
-          "sha256": "07a018d4a758503b7914631024a410f8485fe54d80fcd95a4b93333e28a4b2f2"
+          "bytes": 912179,
+          "sha256": "0670a650794fef1776b80c18ed27cdedc1f337bd6a51ce1c1face1be52db2f84"
         }
       },
       "validation": {
