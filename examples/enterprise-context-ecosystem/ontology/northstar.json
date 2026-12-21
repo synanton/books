@@ -1,0 +1,89 @@
+{
+  "schema": "northstar-ontology-v1",
+  "version": "1.0.0",
+  "owner": "Northstar Enterprise Data Office (synthetic)",
+  "types": {
+    "Account": {
+      "description": "A customer organization billed by Northstar.",
+      "identifier": "account_id",
+      "canonical_identifier": "canonical_entity",
+      "required_properties": ["name", "region", "segment"],
+      "properties": {
+        "account_id": {"type": "string"},
+        "name": {"type": "string"},
+        "canonical_entity": {"type": "string"},
+        "region": {"type": "enum", "values": ["EMEA", "APAC", "AMER"]},
+        "segment": {"type": "enum", "values": ["Enterprise", "Midmarket"]},
+        "owner": {"type": "string"},
+        "credit_limit": {"type": "decimal", "sensitivity": "restricted"},
+        "contract_value": {"type": "decimal", "sensitivity": "restricted"}
+      }
+    },
+    "Invoice": {
+      "description": "A billing document issued to an account.",
+      "identifier": "invoice_id",
+      "required_properties": ["account_id", "amount", "status", "due_date"],
+      "properties": {
+        "invoice_id": {"type": "string"},
+        "account_id": {"type": "string"},
+        "amount": {"type": "decimal", "constraint": "amount >= 0"},
+        "tax": {"type": "decimal"},
+        "status": {"type": "enum", "values": ["OPEN", "POSTED", "PAID", "CREDITED"]},
+        "posted_date": {"type": "date"},
+        "due_date": {"type": "date"}
+      }
+    },
+    "Order": {
+      "description": "A commercial order placed by an account.",
+      "identifier": "order_id",
+      "required_properties": ["account_id", "amount", "status"],
+      "properties": {
+        "order_id": {"type": "string"},
+        "account_id": {"type": "string"},
+        "amount": {"type": "decimal", "constraint": "amount >= 0"},
+        "status": {"type": "enum", "values": ["OPEN", "CLOSED", "CANCELLED"]},
+        "order_date": {"type": "date"}
+      }
+    },
+    "SupportTicket": {
+      "description": "A support request opened for an account.",
+      "identifier": "ticket_id",
+      "required_properties": ["account_id", "status", "subject"],
+      "properties": {
+        "ticket_id": {"type": "string"},
+        "account_id": {"type": "string"},
+        "status": {"type": "enum", "values": ["OPEN", "CLOSED"]},
+        "subject": {"type": "string", "sensitivity": "internal"},
+        "priority": {"type": "enum", "values": ["LOW", "MEDIUM", "HIGH"]},
+        "opened_date": {"type": "date"}
+      }
+    }
+  },
+  "relationships": [
+    {"name": "billed_to", "from": "Invoice", "to": "Account", "cardinality": "many-to-one", "required": true, "join": "Invoice.account_id = Account.account_id"},
+    {"name": "placed_by", "from": "Order", "to": "Account", "cardinality": "many-to-one", "required": true, "join": "Order.account_id = Account.account_id"},
+    {"name": "concerns", "from": "SupportTicket", "to": "Account", "cardinality": "many-to-one", "required": true, "join": "SupportTicket.account_id = Account.account_id"}
+  ],
+  "constraints": [
+    {"id": "C-001", "target": "Invoice.amount", "rule": "non-negative"},
+    {"id": "C-002", "target": "Invoice.account_id", "rule": "must reference an existing Account"},
+    {"id": "C-003", "target": "Account.canonical_entity", "rule": "must resolve through identity crosswalk"},
+    {"id": "C-004", "target": "SupportTicket.account_id", "rule": "must reference an existing Account"}
+  ],
+  "actions": [
+    {
+      "name": "IssueGoodwillCredit",
+      "target": "Invoice",
+      "description": "Propose and, after required approval, apply a goodwill credit to an open invoice.",
+      "parameters": {
+        "invoice_id": {"type": "string", "required": true},
+        "amount": {"type": "decimal", "required": true, "constraint": "0 < amount <= remaining_balance"},
+        "reason": {"type": "string", "required": true, "min_length": 5},
+        "idempotency_key": {"type": "string", "required": true}
+      },
+      "preconditions": ["invoice.status == OPEN", "invoice not already credited beyond balance", "amount within role limit"],
+      "approval": {"required_above": 100, "approvers": ["FinanceManager"]},
+      "audit": ["proposer", "approver", "invoice_id", "amount", "reason", "idempotency_key", "evidence", "status"]
+    }
+  ]
+}

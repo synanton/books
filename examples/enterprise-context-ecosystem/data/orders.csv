@@ -1,0 +1,4 @@
+order_id,account_id,amount,status,order_date
+O-1,A-100,12000,OPEN,2026-11-20
+O-2,A-200,6000,OPEN,2026-10-05
+O-3,A-400,8000,CLOSED,2026-03-01

@@ -1,0 +1,22 @@
+{
+  "nodes": [
+    {"id": "ENT-500", "type": "Account", "label": "Northwind GmbH", "region": "EMEA", "canonical_entity": "ENT-500"},
+    {"id": "ENT-600", "type": "Account", "label": "Blue Harbor Ltd", "region": "EMEA", "canonical_entity": "ENT-600"},
+    {"id": "ENT-700", "type": "Account", "label": "Pacific Supply Co", "region": "APAC", "canonical_entity": "ENT-700"},
+    {"id": "A-100", "type": "AccountRecord", "label": "A-100", "canonical_entity": "ENT-500"},
+    {"id": "A-200", "type": "AccountRecord", "label": "A-200", "canonical_entity": "ENT-600"},
+    {"id": "INV-1001", "type": "Invoice", "label": "INV-1001", "amount": 10000.0, "status": "POSTED"},
+    {"id": "INV-1002", "type": "Invoice", "label": "INV-1002", "amount": 5000.0, "status": "POSTED"},
+    {"id": "INV-1003", "type": "Invoice", "label": "INV-1003", "amount": 7000.0, "status": "OPEN", "due_date": "2026-09-15"},
+    {"id": "T-1", "type": "SupportTicket", "label": "T-1", "status": "OPEN", "subject": "Shipment delayed four days"}
+  ],
+  "edges": [
+    {"id": "E-1", "from": "A-100", "to": "ENT-500", "type": "canonical_member", "status": "approved", "source": "identity.json"},
+    {"id": "E-2", "from": "A-200", "to": "ENT-600", "type": "canonical_member", "status": "approved", "source": "identity.json"},
+    {"id": "E-3", "from": "INV-1001", "to": "A-100", "type": "billed_to", "status": "approved", "source": "invoices.csv"},
+    {"id": "E-4", "from": "INV-1002", "to": "A-100", "type": "billed_to", "status": "approved", "source": "invoices.csv"},
+    {"id": "E-5", "from": "INV-1003", "to": "A-200", "type": "billed_to", "status": "approved", "source": "invoices.csv"},
+    {"id": "E-6", "from": "T-1", "to": "A-200", "type": "concerns", "status": "approved", "source": "tickets.csv"},
+    {"id": "E-7", "from": "T-1", "to": "INV-1003", "type": "disputed_invoice", "status": "proposed", "confidence": 0.62, "source": "inferred-demo"}
+  ]
+}

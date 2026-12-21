@@ -1,0 +1,17 @@
+digraph atlassian_teamwork_graph {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.24", ranksep="0.30", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  sources [label="Atlassian work sources\nJira issues · Confluence pages\npeople · teams · goals", fillcolor="#F0F4F8", color="#486581"];
+  perms [label="Source permissions\nJira / Confluence access criteria", fillcolor="#E8EDF5", color="#174A7E"];
+  twg [label="Teamwork Graph\nwork objects + relationships", fillcolor="#EEF0F3", color="#334E68"];
+  rovo [label="Rovo\nsearch · chat · agents", fillcolor="#F3F0FA", color="#6B4FA0"];
+  map [label="External entity mapping\nproduct_id ↔ Account / Product", fillcolor="#E8F3F1", color="#0F766E"];
+  enterprise [label="Enterprise ontology / graph\ncustomer · contract · invoice", fillcolor="#EAF5EA", color="#2F6B3A"];
+
+  sources -> perms -> twg -> rovo;
+  rovo -> map [label="resolve business IDs"];
+  map -> enterprise [label="cross-domain join"];
+  enterprise -> rovo [label="authorized facts", style=dashed];
+}

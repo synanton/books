@@ -1,0 +1,19 @@
+digraph change_approval {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.22", ranksep="0.28", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.11,0.05", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A44"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  propose [label="Propose change\nmetric · type · link · policy", fillcolor="#FFF4E6", color="#B45309"];
+  tests [label="Automated checks\nschema · constraints · impact", fillcolor="#EAF2FB", color="#1D4ED8"];
+  review [label="Steward + owner review\nconflicts · evidence · security", fillcolor="#E8EDF5", color="#174A7E"];
+  approve [label="Approve + publish\nversion · effective date", fillcolor="#EAF5EA", color="#2F6B3A"];
+  consume [label="Consumers use version\nBI · graph · agents", fillcolor="#E6F6FA", color="#0E7490"];
+  monitor [label="Monitor\ndrift · incidents · feedback", fillcolor="#EEF0F3", color="#334E68"];
+  rollback [label="Rollback / deprecate\nnotify · reproject", fillcolor="#FDECEC", color="#B42318"];
+
+  propose -> tests -> review -> approve -> consume -> monitor;
+  review -> propose [label="request changes", style=dashed];
+  tests -> propose [label="failed", color="#B42318", fontcolor="#B42318", style=dashed];
+  monitor -> rollback [label="bad release / stale", color="#B42318", fontcolor="#B42318"];
+  rollback -> approve [label="restore prior", style=dotted];
+}

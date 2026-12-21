@@ -1,0 +1,39 @@
+{
+  "schema": "northstar-semantics-v1",
+  "definitions": {
+    "recognized_revenue": {
+      "owner": "Finance",
+      "description": "Sum of posted invoice amounts excluding tax.",
+      "source": "invoices.csv",
+      "formula": "sum(amount) where status == POSTED",
+      "grain": "invoice",
+      "excludes_tax": true
+    },
+    "overdue_balance": {
+      "owner": "Finance",
+      "description": "Sum of open invoice amounts excluding tax where due_date is before the as-of date.",
+      "source": "invoices.csv",
+      "formula": "sum(amount) where status == OPEN and due_date < as_of",
+      "grain": "invoice",
+      "excludes_tax": true
+    },
+    "active_customer_finance": {
+      "owner": "Finance",
+      "description": "Account with at least one posted invoice in the last 90 days before as-of date.",
+      "source": "invoices.csv",
+      "status": "scoped-definition"
+    },
+    "active_customer_sales": {
+      "owner": "Sales",
+      "description": "Account with an open order or open opportunity in the last 180 days before as-of date.",
+      "source": "orders.csv",
+      "status": "scoped-definition"
+    }
+  },
+  "conflict": {
+    "term": "active customer",
+    "finance_definition": "active_customer_finance",
+    "sales_definition": "active_customer_sales",
+    "resolution": "Keep both definitions scoped. An agent answer must state which scope it used; no unscoped default is allowed in this synthetic example."
+  }
+}

@@ -2,9 +2,9 @@
 
 A research-backed technical book series and reproducible publishing workspace for learning how to design, build, validate, and govern ontologies, taxonomies, and knowledge graphs.
 
-This repository brings together standards and research references, source-grounded technical explanations, worked examples, Synanton project case studies, and deterministic publication tooling. Its immediate deliverable is a two-volume technical draft; it is also a foundation for the broader **Ebook Agent Builder** described in [`ebook_plan.md`](ebook_plan.md).
+This repository brings together standards and research references, source-grounded technical explanations, worked examples, Synanton project case studies, and deterministic publication tooling. Its immediate deliverable is a three-volume technical draft; it is also a foundation for the broader **Ebook Agent Builder** described in [`ebook_plan.md`](ebook_plan.md).
 
-> **Status:** Two technical-draft volumes are assembled. Independent human editorial and technical approval is still pending. This repository is a book-production workspace, not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
+> **Status:** Three technical-draft volumes are assembled. Independent human editorial and technical approval is still pending. Volume III product status and quick starts are date-scoped research snapshots that must be revalidated before release. This repository is a book-production workspace, not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
 
 ## What this project is for
 
@@ -18,7 +18,7 @@ The books are written for software developers, solution architects, ontology and
 
 ## The book series
 
-The current publication is a standalone two-volume series. It is separate from the earlier three-volume proposal in [`ebook_plan.md`](ebook_plan.md).
+The current publication is a standalone three-volume series. It is separate from the earlier three-volume proposal in [`ebook_plan.md`](ebook_plan.md).
 
 ### Volume I — From Documents to Trustworthy Knowledge Graphs
 
@@ -51,12 +51,32 @@ An evidence-disciplined engineering case study of the Synanton knowledge lifecyc
 <details>
 <summary>Volume II at a glance</summary>
 
-- 21 chapters and 17 diagrams. Generated word count and page count are refreshed by the build workflow.
+- 22 chapters and 17 diagrams. Generated word count and page count are refreshed by the build workflow.
 - Repository baselines and implementation maturity are recorded in [`dist/build-report.json`](dist/build-report.json) and [`knowledge-base/repository-status/status.json`](knowledge-base/repository-status/status.json).
 
 </details>
 
-**Recommended reading order:** Volume I → Volume II. Readers already familiar with semantic standards can start with Volume II and its evidence/maturity model.
+### Volume III — Enterprise Context Ecosystem
+
+**Products, Architecture, and Practical Engineering for AI-Ready Knowledge**
+
+A product-oriented, evidence-labelled field guide to the enterprise context ecosystem. It compares semantic layers, catalogs, ontologies, graphs, context engines, agent runtimes, and operational action models; gives each product an overview, pros/cons, limitations, quick-start path, and newcomer guidance; and connects everything to the synthetic Northstar labs.
+
+- [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/index.md)
+- Download links will resolve after the next published release: `volume-3-enterprise-context-ecosystem.pdf`, `.epub`, `.html`, `.docx`, and `.md`.
+
+<details>
+<summary>Volume III at a glance</summary>
+
+- 24 chapters in six parts, 28 source-controlled diagrams, approximately 48,100 words, and a 170-page PDF.
+- Covers the context problem, 11 product studies, engineering the context layer, agents/actions, evaluation, and ecosystem selection.
+- Vendor-neutral companion example in [`examples/enterprise-context-ecosystem/`](examples/enterprise-context-ecosystem/).
+- Product studies: Databricks Unity Ontology/Catalog, Snowflake Horizon/Cortex, Palantir Foundry Ontology/AIP, AWS Context, Google Cloud Knowledge Catalog, Microsoft Fabric IQ/Ontology, Neo4j Context Engine, NVIDIA Agent Knowledge Foundation/Auto-Ontology, dbt Semantic Layer/MCP, Atlassian Teamwork Graph/Rovo, and open-source/composable alternatives.
+- Product status snapshots are recorded in [`knowledge-base/products/product-status.json`](knowledge-base/products/product-status.json). Cloud quick starts are **Documented walkthroughs**, not independently executed claims; the local Northstar labs are tested and recorded in [`examples/enterprise-context-ecosystem/VERIFICATION.md`](examples/enterprise-context-ecosystem/VERIFICATION.md).
+
+</details>
+
+**Recommended reading order:** Volume I → Volume II → Volume III. Readers new to enterprise context products can start with Volume III Part I and the Northstar labs. Readers already familiar with semantic standards can start with Volume II and its evidence/maturity model.
 
 ## Quick start
 
@@ -66,7 +86,9 @@ Open the PDF or EPUB links above. The generated Markdown editions are also avail
 
 ### Automated builds
 
-GitHub Actions validates relevant pull requests and rebuilds both volumes after changes reach `main`. CI builds are retained as 30-day workflow artifacts. To publish downloadable editions, create and push a version tag such as `v0.1.0`; the release workflow rebuilds both volumes from that exact tagged commit, validates the outputs, and attaches the five publication formats (PDF, EPUB, HTML, DOCX, and Markdown) to a GitHub Release whose title matches the tag. The README download links above always resolve to the latest published release. Generated binaries are not committed to the source branch. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
+GitHub Actions validates relevant pull requests and rebuilds all three volumes after changes reach `main` using [`.github/workflows/build-books.yml`](.github/workflows/build-books.yml). The build workflow runs the Northstar companion labs, builds and validates all volumes, checks product registries and publication outputs, and retains the generated editions as 30-day workflow artifacts.
+
+To publish downloadable editions, create and push a version tag such as `v0.1.0`. The existing [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) workflow rebuilds all three volumes from that exact tagged commit, validates the exact expected volume/format pairs (15 files), and attaches PDF, EPUB, HTML, DOCX, and Markdown editions to a GitHub Release whose title matches the tag. It can also be manually dispatched with an explicit short `release_version` input to rebuild an existing release, and removes obsolete optional assets while preserving the publication files. Generated binaries are not committed to the source branch. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
 
 ### Rebuild the publications
 
@@ -81,6 +103,18 @@ The build script assembles both volumes, renders diagrams, validates chapter and
 **Build prerequisites:** Python 3, Pandoc, Graphviz, XeLaTeX, and Poppler utilities (`pdfinfo` and `pdftotext`). XeLaTeX is the sole PDF engine; LibreOffice is not used. The build date is injected into the publication metadata and the visible front matter on every build.
 
 For the exact generated file inventory, hashes, commands, validation coverage, and known limitations, see [`dist/BUILD.md`](dist/BUILD.md) and [`dist/build-report.json`](dist/build-report.json).
+
+### Run the Northstar enterprise context labs
+
+The Volume III companion example runs offline with the Python standard library and synthetic data:
+
+```bash
+cd examples/enterprise-context-ecosystem
+python3 run_lab.py
+python3 -m unittest discover -s tests -v
+```
+
+It demonstrates metric conflict scoping, identity resolution with review, graph trust boundaries, permission redaction, governed action approval/idempotency, evaluation, and portability export. See its [README](examples/enterprise-context-ecosystem/README.md) and [verification record](examples/enterprise-context-ecosystem/VERIFICATION.md).
 
 ### Run the generic insurance capstone
 
@@ -102,10 +136,12 @@ The recorded execution details and limitations are in [`VERIFICATION.md`](exampl
 | --- | --- |
 | `books/ontology-kg-in-practice-series/` | Volume source chapters, indexes, shared editorial contract, evidence rules, and diagram sources. |
 | `examples/generic-insurance/` | Synthetic, offline document-to-RDF capstone, tests, and verification record. |
+| `examples/enterprise-context-ecosystem/` | Synthetic Northstar context labs, ontology/graph fixtures, governed-action demo, tests, and verification record. |
 | `examples/project-sidebars/` | Verification records for optional project-specific examples. |
 | `knowledge-base/sources/` | Source catalog and stable source identifiers used by chapter references. |
 | `knowledge-base/claims/` | Claim register supporting traceability and review. |
 | `knowledge-base/repository-status/` | Pinned repository baselines and implementation-maturity notes. |
+| `knowledge-base/products/` | Volume III product catalog and date-scoped release-status snapshots. |
 | `publishers/` | Book assembly, diagram rendering, styling, and validation tools. |
 | `dist/` | Generated Markdown, HTML, EPUB, DOCX, PDF editions, diagrams, and build reports. |
 | `synanton/` | Earlier research guides and source materials retained in the workspace. |
@@ -127,7 +163,9 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 
 ## Current limitations
 
-- Both volumes are technical drafts pending independent human editorial and technical approval.
+- All three volumes are technical drafts pending independent human editorial and technical approval.
+- Volume III product quick starts other than the local Northstar labs are documented walkthroughs, not independently executed tenant runs. Product names, GA/preview status, regions, pricing, and APIs change and must be revalidated before release.
+- Volume III product coverage is a planning-date landscape, not a complete market census or a vendor ranking.
 - EPUB validation is structural; EPUBCheck was not available when the recorded build was produced.
 - PDF checks cover page count and extractable text, not a guarantee of visual perfection on every renderer.
 - The generic capstone is intentionally small and synthetic; it demonstrates engineering controls, not a production insurance ontology.
@@ -136,11 +174,11 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 
 ## Next engineering priorities
 
-1. Complete independent technical and editorial review of both volumes.
-2. Revalidate pinned project claims against current upstream commits before each publication.
+1. Complete independent technical and editorial review of all three volumes.
+2. Revalidate pinned project claims and Volume III product status/links before each publication.
 3. Close publication-quality gaps, including EPUBCheck and visual PDF/EPUB inspection.
 4. Turn the repeatable research, claim-tracking, chapter, and build conventions into explicit workflows for the planned Ebook Agent Builder.
 
 ---
 
-**Build record:** [`dist/BUILD.md`](dist/BUILD.md) · **Machine-readable report:** [`dist/build-report.json`](dist/build-report.json) · **Original product plan:** [`ebook_plan.md`](ebook_plan.md)
+**Build record:** [`dist/BUILD.md`](dist/BUILD.md) · **Machine-readable report:** [`dist/build-report.json`](dist/build-report.json) · **Build workflow:** [`.github/workflows/build-books.yml`](.github/workflows/build-books.yml) · **Release workflow:** [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) · **Original product plan:** [`ebook_plan.md`](ebook_plan.md)

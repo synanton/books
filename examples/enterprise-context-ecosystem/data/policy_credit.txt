@@ -1,0 +1,9 @@
+Northstar Collections Policy (synthetic), version 2026-11-01.
+
+A finance analyst may review overdue invoices for accounts in their permitted region.
+Contract values and credit limits are restricted to Finance and Sales roles with explicit field access.
+A support agent may view account name, tickets, and invoice status, but must not receive credit limits or contract values.
+A goodwill credit up to USD 100 may be proposed by a support agent and requires Finance Manager approval.
+Goodwill credits above USD 250 must be approved by the Finance Director.
+A credit requires a reason, a valid open invoice, an idempotency key, and audit records.
+The policy effective 2026-12-01 supersedes the earlier collections memo for all new proposals.

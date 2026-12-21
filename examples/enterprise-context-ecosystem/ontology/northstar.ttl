@@ -1,0 +1,50 @@
+@prefix ns: <https://example.org/northstar/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/northstar/ontology> a owl:Ontology ;
+    owl:versionInfo "1.0.0" ;
+    rdfs:comment "Synthetic Northstar enterprise context ontology for Volume III." .
+
+ns:Account a owl:Class ;
+    rdfs:label "Account"@en ;
+    rdfs:comment "A customer organization billed by Northstar." .
+
+ns:Invoice a owl:Class ;
+    rdfs:label "Invoice"@en ;
+    rdfs:comment "A billing document issued to an account." .
+
+ns:Order a owl:Class ;
+    rdfs:label "Order"@en ;
+    rdfs:comment "A commercial order placed by an account." .
+
+ns:SupportTicket a owl:Class ;
+    rdfs:label "Support Ticket"@en ;
+    rdfs:comment "A support request opened for an account." .
+
+ns:accountId a owl:DatatypeProperty ; rdfs:domain ns:Account ; rdfs:range xsd:string .
+ns:canonicalEntity a owl:DatatypeProperty ; rdfs:domain ns:Account ; rdfs:range xsd:string .
+ns:region a owl:DatatypeProperty ; rdfs:domain ns:Account ; rdfs:range xsd:string .
+ns:creditLimit a owl:DatatypeProperty ; rdfs:domain ns:Account ; rdfs:range xsd:decimal .
+ns:invoiceId a owl:DatatypeProperty ; rdfs:domain ns:Invoice ; rdfs:range xsd:string .
+ns:amount a owl:DatatypeProperty ; rdfs:domain ns:Invoice ; rdfs:range xsd:decimal .
+ns:status a owl:DatatypeProperty ; rdfs:range xsd:string .
+
+ns:billedTo a owl:ObjectProperty ;
+    rdfs:domain ns:Invoice ;
+    rdfs:range ns:Account ;
+    rdfs:comment "Each invoice is billed to exactly one account." .
+
+ns:placedBy a owl:ObjectProperty ;
+    rdfs:domain ns:Order ;
+    rdfs:range ns:Account .
+
+ns:concerns a owl:ObjectProperty ;
+    rdfs:domain ns:SupportTicket ;
+    rdfs:range ns:Account .
+
+ns:IssueGoodwillCredit a owl:Class ;
+    rdfs:label "Issue Goodwill Credit"@en ;
+    rdfs:comment "Governed action on an open invoice requiring reason, idempotency, and approval above threshold." .

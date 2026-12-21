@@ -1,0 +1,33 @@
+digraph selection_decision_tree {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.25", ranksep="0.32", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.11,0.05", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A44"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  start [label="Start: business question + action class", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#B45309"];
+  q1 [label="Metric / analytical Q&A?", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#B45309"];
+  q2 [label="Operational actions or object state?", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#B45309"];
+  q3 [label="Relationship / path reasoning?", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#B45309"];
+  q4 [label="Strict portability or self-host?", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#B45309"];
+
+  m [label="Semantic layer / semantic views\ndbt · Horizon · Cortex · Fabric · BigQuery catalog", fillcolor="#EAF2FB", color="#1D4ED8"];
+  o [label="Operational ontology / action platform\neligibility: policy · approval · audit · exit", fillcolor="#EAF5EA", color="#2F6B3A"];
+  g [label="Graph context / ontology store\npaths · provenance · identity resolution", fillcolor="#EEF0F3", color="#334E68"];
+  c [label="Composable / open-source stack\nJena · RDF4J · Neo4j · dbt + MCP", fillcolor="#E8F3F1", color="#0F766E"];
+  managed [label="Managed cloud context / collaboration source\nverify maturity · regions · permissions", fillcolor="#F3F0FA", color="#6B4FA0"];
+  poc [label="Pilot proof of concept\ngolden set · negative tests · export", shape=note, fillcolor="#E8EDF5", color="#174A7E"];
+
+  start -> q1;
+  q1 -> m [label="yes"];
+  q1 -> q2 [label="no"];
+  q2 -> o [label="yes"];
+  q2 -> q3 [label="no"];
+  q3 -> g [label="yes"];
+  q3 -> managed [label="work/collab/document context"];
+  q4 -> c [label="yes"];
+  q4 -> managed [label="no"];
+  m -> q4 [style=dotted];
+  g -> q4 [style=dotted];
+  c -> poc;
+  managed -> poc;
+  o -> poc;
+}

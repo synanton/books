@@ -1,0 +1,33 @@
+{
+  "schema": "northstar-roles-v1",
+  "roles": {
+    "FinanceAnalyst": {
+      "allowed_regions": ["EMEA"],
+      "allowed_entities": ["account", "invoice", "order"],
+      "denied_fields": ["tickets.subject"],
+      "max_action_amount": 0,
+      "can_approve_credit": false
+    },
+    "SalesRep": {
+      "allowed_regions": ["EMEA"],
+      "allowed_entities": ["account", "invoice", "order", "ticket"],
+      "denied_fields": ["account.credit_limit"],
+      "max_action_amount": 0,
+      "can_approve_credit": false
+    },
+    "SupportAgent": {
+      "allowed_regions": ["EMEA", "APAC", "AMER"],
+      "allowed_entities": ["account", "invoice", "ticket"],
+      "denied_fields": ["account.credit_limit", "account.contract_value"],
+      "max_action_amount": 250,
+      "can_approve_credit": false
+    },
+    "FinanceManager": {
+      "allowed_regions": ["EMEA", "APAC", "AMER"],
+      "allowed_entities": ["account", "invoice", "order", "ticket"],
+      "denied_fields": [],
+      "max_action_amount": 5000,
+      "can_approve_credit": true
+    }
+  }
+}

@@ -1,0 +1,22 @@
+digraph neo4j_graph_context {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.25", ranksep="0.30", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  sources [label="Relational · docs · SaaS\nsource extraction", fillcolor="#F0F4F8", color="#486581"];
+  resolve [label="Identity resolution\ncanonical node keys", fillcolor="#E8EDF5", color="#174A7E"];
+  neo4j_graph [label="Neo4j graph\nAccount · Invoice · Ticket", fillcolor="#EEF0F3", color="#334E68"];
+  approved [label="Approved edges\nsource + observed_at", fillcolor="#EAF5EA", color="#2F6B3A"];
+  inferred [label="Proposed / inferred edges\nconfidence · needs review", fillcolor="#FDECEC", color="#B42318"];
+  retrieval [label="Context Engine retrieval\nbounded traversal + vector", fillcolor="#E6F6FA", color="#0E7490"];
+  agent [label="Agent answer\npath + evidence", fillcolor="#F3F0FA", color="#6B4FA0"];
+  policy [label="Permission filters", fillcolor="#E8EDF5", color="#174A7E"];
+
+  sources -> resolve -> neo4j_graph;
+  neo4j_graph -> approved;
+  neo4j_graph -> inferred;
+  approved -> retrieval -> agent;
+  inferred -> retrieval [label="excluded from trusted", color="#B42318", fontcolor="#B42318", style=dashed];
+  inferred -> approved [label="human review", style=dotted];
+  policy -> retrieval [style=dotted];
+}

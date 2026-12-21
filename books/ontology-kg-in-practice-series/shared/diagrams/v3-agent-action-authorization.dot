@@ -1,0 +1,26 @@
+digraph agent_action_authorization {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.22", ranksep="0.28", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.11,0.05", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A44"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  propose [label="Agent proposes action\nintent + parameters + evidence", fillcolor="#F3F0FA", color="#6B4FA0"];
+  schema [label="Schema + precondition check\namount · type · state version", fillcolor="#EAF2FB", color="#1D4ED8"];
+  authz [label="Authorization\ncaller role · object policy · separation", fillcolor="#FDECEC", color="#B42318"];
+  approval [label="Approval gate\nrisk tier · threshold · binding", fillcolor="#FFF4E6", color="#B45309"];
+  execute [label="Execute idempotently\nkey · retry · optimistic lock", fillcolor="#EAF5EA", color="#2F6B3A"];
+  external [label="External business system\nside effect", fillcolor="#E8F3F1", color="#0F766E"];
+  audit [label="Immutable audit\naction · actor · approval · result", fillcolor="#E8EDF5", color="#174A7E"];
+  reconcile [label="Failure handling\nreconcile · compensate · quarantine", fillcolor="#FDECEC", color="#B42318"];
+  reject [label="Rejected / no side effect", fillcolor="#FDECEC", color="#B42318"];
+
+  propose -> schema -> authz;
+  authz -> reject [label="denied", color="#B42318", fontcolor="#B42318", style=dashed];
+  authz -> approval [label="requires approval"];
+  approval -> execute [label="approved + bound"];
+  approval -> reject [label="expired / rejected", color="#B42318", fontcolor="#B42318", style=dashed];
+  execute -> external;
+  external -> reconcile [label="partial failure", color="#B42318", fontcolor="#B42318", style=dashed];
+  execute -> audit;
+  reconcile -> audit [style=dotted];
+  schema -> reject [label="invalid", color="#B42318", fontcolor="#B42318", style=dashed];
+}

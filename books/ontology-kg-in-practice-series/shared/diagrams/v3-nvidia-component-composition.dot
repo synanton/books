@@ -1,0 +1,26 @@
+digraph nvidia_composition {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.25", ranksep="0.30", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  corpus [label="Synthetic docs + schema", fillcolor="#F0F4F8", color="#486581"];
+  chunk [label="Chunking / preprocessing\noffsets preserved", fillcolor="#E8F3F1", color="#0F766E"];
+  auto [label="Auto-Ontology candidate\ntypes · relationships · terms", fillcolor="#FFF4E6", color="#B45309"];
+  embed [label="Embedding + retrieval\nvector / lexical", fillcolor="#E6F6FA", color="#0E7490"];
+  rerank [label="Reranker\ncandidate ordering", fillcolor="#F3F0FA", color="#6B4FA0"];
+  graphproc [label="Graph / data processing\ntransform + link", fillcolor="#EEF0F3", color="#334E68"];
+  predict [label="Structured prediction\ntyped output + evidence", fillcolor="#EAF5EA", color="#2F6B3A"];
+  team [label="Team-owned system\ngovernance · identity · approval · ops", fillcolor="#E8EDF5", color="#174A7E"];
+  review [label="Human review\naccept / reject", fillcolor="#FDECEC", color="#B42318"];
+
+  corpus -> chunk;
+  chunk -> auto;
+  chunk -> embed -> rerank;
+  auto -> team;
+  rerank -> predict;
+  predict -> team;
+  graphproc -> team;
+  team -> review [label="candidate knowledge"];
+  review -> team [label="approved version", style=dashed];
+  team -> chunk [label="retrieval records", style=dotted];
+}

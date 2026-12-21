@@ -1,6 +1,6 @@
 # Ontology and Knowledge Graph Engineering in Practice
 
-A standalone two-book series produced from the research collection in `synanton/` and the pinned Synanton project checkouts.
+A standalone three-book series produced from the research collection in `synanton/`, the pinned Synanton project checkouts, and a product-oriented field guide to the enterprise context ecosystem.
 
 This series is separate from the three-volume publication proposed in `ebook_plan.md`; that earlier plan is unchanged.
 
@@ -22,10 +22,16 @@ Insurance is the deep case study. Geography, Genealogy, and technical documentat
 
 The Experiment Factory is taught as a practical method: define a complete experiment, pin its inputs and stage implementations, preserve artifacts, compare replaceable components, and evaluate against independent expected results. The book does not claim an already deployed end-to-end SCEP → Ontony → Syntology → GraphLab → Platform insurance pipeline.
 
+## Volume III
+
+**Enterprise Context Ecosystem: Products, Architecture, and Practical Engineering for AI-Ready Knowledge**
+
+A product-oriented field guide for newcomers, architects, and engineers. It distinguishes semantic layers, catalogs, ontologies, knowledge graphs, context engines, RAG, and operational action models; reviews Databricks, Snowflake, Palantir, AWS, Google Cloud, Microsoft Fabric, Neo4j, NVIDIA, dbt, Atlassian, and open-source/composable alternatives with a common template (overview, architecture, quick start, pros/cons, limitations, interoperability, fit, exercises); and provides the offline synthetic Northstar labs in `examples/enterprise-context-ecosystem/`. Product status is date-scoped and must be revalidated before release.
+
 ## Reading order
 
-Volume I introduces semantic standards and the basic knowledge-graph concepts. Volume II assumes familiarity with software development but explains domain and knowledge-engineering concepts as they arise. Readers already comfortable with semantic standards may read Volume II independently.
+Volume I introduces semantic standards and the basic knowledge-graph concepts. Volume II assumes familiarity with software development but explains domain and knowledge-engineering concepts as they arise. Volume III assumes basic API, data, and LLM familiarity and links back to Volume I standards rather than repeating them. Readers new to enterprise context products can start with Volume III Part I and the Northstar labs; readers already comfortable with semantic standards may read Volume II independently.
 
 ## Publication status
 
-Both volumes are **technical drafts** until their source, example, consistency, and publication gates pass. Example execution claims are centralized in `examples/generic-insurance/verification.json` and the relevant project-side verification records. The Volume II insurance developer walkthrough requires its own pinned, executable end-to-end evidence before any step is labelled Verified.
+All three volumes are **technical drafts** until their source, example, consistency, and publication gates pass. Example execution claims are centralized in `examples/generic-insurance/verification.json`, `examples/enterprise-context-ecosystem/VERIFICATION.md`, the product status registry `knowledge-base/products/product-status.json`, and the relevant project-sidebar verification records. The Volume II insurance developer walkthrough requires its own pinned, executable end-to-end evidence before any step is labelled Verified. Cloud product quick starts in Volume III are documented walkthroughs unless explicitly marked tested.

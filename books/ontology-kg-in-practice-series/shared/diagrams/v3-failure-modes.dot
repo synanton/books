@@ -1,0 +1,30 @@
+digraph failure_modes {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.25", ranksep="0.32", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  model [label="Foundation model\n(fluent language)", fillcolor="#E8EDF5", color="#174A7E"];
+  context [label="Enterprise context\ndefinitions · identity\nrelationships · state · policy", fillcolor="#EAF2FB", color="#1D4ED8"];
+  answer [label="Grounded answer\nor governed action", fillcolor="#EAF5EA", color="#2F6B3A"];
+
+  subgraph cluster_fail {
+    label="Missing or ungoverned context"; color="#B42318"; fontcolor="#B42318"; style="rounded,dashed";
+    f1 [label="Ambiguous metric", fillcolor="#FDECEC", color="#B42318"];
+    f2 [label="Identity collision", fillcolor="#FDECEC", color="#B42318"];
+    f3 [label="Stale policy", fillcolor="#FDECEC", color="#B42318"];
+    f4 [label="Invalid join", fillcolor="#FDECEC", color="#B42318"];
+    f5 [label="Permission leak", fillcolor="#FDECEC", color="#B42318"];
+    f6 [label="Unsafe action", fillcolor="#FDECEC", color="#B42318"];
+    { rank=same; f1; f2; }
+    { rank=same; f3; f4; }
+    { rank=same; f5; f6; }
+    f1 -> f3 -> f5 [style=invis];
+    f2 -> f4 -> f6 [style=invis];
+  }
+
+  { rank=same; model; context; }
+  model -> answer [label="language only"];
+  context -> answer [label="grounded context"];
+  model -> f1 [style=dashed, color="#B42318", label="without context"];
+  context -> f1 [style=dotted, color="#2F6B3A", label="control point"];
+}

@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: stg_accounts
+    description: Synthetic Northstar account master.
+    columns:
+      - name: account_id
+        tests: [not_null, unique]
+  - name: stg_invoices
+    description: Synthetic Northstar invoices at invoice grain.
+    columns:
+      - name: invoice_id
+        tests: [not_null, unique]
+      - name: account_id
+        tests: [not_null, relationships]
+  - name: stg_orders
+    description: Synthetic Northstar orders.
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+
+semantic_models:
+  - name: northstar_finance
+    description: Governed analytical semantics for Northstar finance.
+    model: ref('stg_invoices')
+    entities:
+      - name: invoice
+        type: primary
+        expr: invoice_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: invoice_status
+        type: categorical
+        expr: status
+      - name: due_date
+        type: time
+        type_params:
+          time_granularity: day
+        expr: due_date
+      - name: posted_date
+        type: time
+        type_params:
+          time_granularity: day
+        expr: posted_date
+    measures:
+      - name: invoice_amount
+        agg: sum
+        expr: amount
+      - name: invoice_tax
+        agg: sum
+        expr: tax
+
+metrics:
+  - name: recognized_revenue
+    description: Sum of posted invoice amounts excluding tax.
+    label: Recognized Revenue
+    type: simple
+    type_params:
+      measure: invoice_amount
+    filter: |
+      {{ Dimension('invoice__invoice_status') }} = 'POSTED'
+  - name: overdue_balance
+    description: Sum of open invoice amounts excluding tax due before as-of date.
+    label: Overdue Balance
+    type: simple
+    type_params:
+      measure: invoice_amount
+    filter: |
+      {{ Dimension('invoice__invoice_status') }} = 'OPEN'

@@ -1,0 +1,24 @@
+{
+  "checked_at": "2026-12-21",
+  "status": "snapshot-for-technical-draft",
+  "policy": "Product status statements in Volume III are scoped to the checked date and must be revalidated against official documentation before release. Missing status is not evidence of general availability.",
+  "products": [
+    {"product_id": "databricks-unity-ontology", "vendor": "Databricks", "official_name": "Unity Catalog and Unity Ontology", "category": "data-platform-context", "release_status": "mixed-established-catalog-and-verify-ontology", "regions_or_skus": "verify-by-workspace-region", "last_checked": "2026-12-21", "review_owner": "volume-iii-editorial"},
+    {"product_id": "snowflake-horizon-cortex", "vendor": "Snowflake", "official_name": "Horizon Catalog, semantic views, Business Ontology, Cortex", "category": "data-platform-context", "release_status": "mixed-established-horizon-and-verify-cortex-ontology", "regions_or_skus": "verify-by-edition-and-region", "last_checked": "2026-12-21", "review_owner": "volume-iii-editorial"},
+    {"product_id": "palantir-foundry-ontology-aip", "vendor": "Palantir", "official_name": "Foundry Ontology and AIP", "category": "operational-ontology", "release_status": "established-ontology-verify-aip-features", "regions_or_skus": "contract-dependent", "last_checked": "2026-12-21", "review_owner": "volume-iii-editorial"},
+    {"product_id": "aws-context", "vendor": "Amazon Web Services", "official_name": "AWS Context", "category": "cloud-managed-context", "release_status": "verify-official-name-and-ga", "regions_or_skus": "verify-by-region", "last_checked": "2026-12-21", "review_owner": "volume-iii-editorial"},
+    {"product_id": "google-cloud-knowledge-catalog", "vendor": "Google Cloud", "official_name": "Knowledge Catalog", "category": "cloud-catalog", "release_status": "verify-naming-and-feature-status", "regions_or_skus": "verify-by-project-region", "last_checked": "2026-12-21", "review_owner": "volume-iii-editorial"},
+    {"product_id": "microsoft-fabric-iq", "vendor": "Microsoft", "official_name": "Fabric IQ and Fabric Ontology", "category": "analytics-platform-context", "release_status": "likely-preview-verify-before-use", "regions_or_skus": "verify-by-capacity-and-tenant", "last_checked": "2026-12-21", "review_owner": "volume-iii-editorial"},
+    {"product_id": "neo4j-context-engine", "vendor": "Neo4j", "official_name": "Neo4j Context Engine", "category": "graph-context", "release_status": "established-database-verify-context-engine", "regions_or_skus": "aura-region-or-self-managed", "last_checked": "2026-12-21", "review_owner": "volume-iii-editorial"},
+    {"product_id": "nvidia-agent-knowledge-foundation", "vendor": "NVIDIA", "official_name": "Agent Knowledge Foundation / Auto-Ontology", "category": "composable-toolkit", "release_status": "verify-repository-release-and-license", "regions_or_skus": "self-managed", "last_checked": "2026-12-21", "review_owner": "volume-iii-editorial"},
+    {"product_id": "dbt-semantic-layer-mcp", "vendor": "dbt Labs", "official_name": "dbt Semantic Layer, MetricFlow, dbt MCP", "category": "semantic-layer", "release_status": "established-semantic-layer-verify-mcp-inventory", "regions_or_skus": "dbt-platform-entitlement", "last_checked": "2026-12-21", "review_owner": "volume-iii-editorial"},
+    {"product_id": "atlassian-teamwork-graph-rovo", "vendor": "Atlassian", "official_name": "Teamwork Graph and Rovo", "category": "collaboration-context", "release_status": "verify-plan-and-admin-enablement", "regions_or_skus": "verify-by-cloud-region-and-plan", "last_checked": "2026-12-21", "review_owner": "volume-iii-editorial"}
+  ],
+  "local_quick_start": {
+    "name": "Northstar enterprise context ecosystem",
+    "path": "examples/enterprise-context-ecosystem/",
+    "tested_status": "tested-in-repository",
+    "tested_at": "2026-12-21",
+    "execution_command": "python3 run_lab.py && python3 -m unittest discover -s tests -v"
+  }
+}
