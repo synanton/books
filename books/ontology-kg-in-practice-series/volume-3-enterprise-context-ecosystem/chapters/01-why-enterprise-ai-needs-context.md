@@ -89,6 +89,101 @@ A reliable enterprise context system has at least five separable responsibilitie
 
 Products often combine several responsibilities and leave others to the customer. Confusing a product's boundary with the enterprise's architecture is the most common strategic mistake in this field.
 
+## Data trace: from source rows to a grounded answer
+
+This trace uses the same synthetic Northstar fixtures as the companion example, with `as_of = 2026-12-21`. Every number below is reproduced by `examples/enterprise-context-ecosystem/run_lab.py`.
+
+### Input
+
+`data/accounts.csv` (excerpt):
+
+```csv
+account_id,name,canonical_entity,region,segment,owner,credit_limit,contract_value
+A-100,Northwind GmbH,ENT-500,EMEA,Enterprise,Ana Silva,50000,240000
+A-200,Blue Harbor Ltd,ENT-600,EMEA,Midmarket,Ben Cohen,20000,90000
+```
+
+`data/invoices.csv` (excerpt):
+
+```csv
+invoice_id,account_id,amount,tax,currency,status,posted_date,due_date
+INV-1001,A-100,10000.00,1900.00,USD,POSTED,2026-09-10,2026-10-10
+INV-1002,A-100,5000.00,950.00,USD,POSTED,2026-11-01,2026-12-01
+INV-1003,A-200,7000.00,1330.00,USD,OPEN,2026-08-15,2026-09-15
+```
+
+`data/roles.json` (excerpt):
+
+```json
+{
+  "FinanceAnalyst": {
+    "allowed_regions": ["EMEA"],
+    "allowed_entities": ["account", "invoice", "order"],
+    "denied_fields": ["tickets.subject"]
+  }
+}
+```
+
+Question: **"What is recognized revenue for EMEA, and which invoice rows support the answer?"** Caller: `FinanceAnalyst`.
+
+### Intermediate
+
+The semantic layer resolves the definition and filter before any row is returned:
+
+```json
+{
+  "metric": "recognized_revenue",
+  "definition": "Sum of posted invoice amounts excluding tax.",
+  "owner": "Finance",
+  "as_of": "2026-12-21",
+  "role": "FinanceAnalyst",
+  "filter": "region = EMEA and status = POSTED",
+  "excludes_tax": true
+}
+```
+
+The authorization and metric layers next select and score evidence. Notice that `INV-1003` is excluded because its status is `OPEN`, even though its account is in EMEA:
+
+```text
+candidate  account  region  status  amount   included?  reason
+INV-1001   A-100    EMEA    POSTED  10000.00 yes        posted, permitted, EMEA
+INV-1002   A-100    EMEA    POSTED   5000.00 yes        posted, permitted, EMEA
+INV-1003   A-200    EMEA    OPEN     7000.00 no         not posted
+```
+
+The context envelope delivered to the agent contains facts, definitions, version and evidence rather than a bare number:
+
+```json
+{
+  "question": "What is recognized revenue for EMEA?",
+  "caller": {"role": "FinanceAnalyst", "region_scope": "EMEA"},
+  "facts": [{"metric": "recognized_revenue", "value": 15000.00, "currency": "USD"}],
+  "definition": {
+    "name": "recognized_revenue",
+    "owner": "Finance",
+    "description": "Sum of posted invoice amounts excluding tax.",
+    "excludes_tax": true,
+    "version": "1.0.0"
+  },
+  "evidence": ["INV-1001", "INV-1002"],
+  "as_of": "2026-12-21",
+  "policy_decision": {"allowed": true, "region_filter": "EMEA"}
+}
+```
+
+A context-free SQL-style query over all EMEA invoices would instead sum `INV-1001`, `INV-1002` and `INV-1003` to `22000.00`, mixing an unpaid invoice into a revenue metric. That difference is context, not model fluency.
+
+### Output
+
+```text
+Recognized revenue for EMEA as of 2026-12-21 is USD 15,000.00.
+Definition: Finance recognized_revenue (sum of posted invoice amounts, excluding tax; ontology version 1.0.0).
+Evidence: INV-1001 (USD 10,000.00), INV-1002 (USD 5,000.00).
+Scope: FinanceAnalyst, EMEA only.
+```
+
+If the caller is a `SupportAgent` asking for account `A-100`, the output changes because of permissions: the account view omits `credit_limit` and `contract_value`, and reports the redacted fields rather than leaking them. Chapter 4 shows the full permission trace.
+
 ## Practical verification and review
 
 A useful review question for any AI initiative is: *"Which failure from Figure 1.1 is this feature designed to prevent, and what evidence proves it works?"* If the answer is only "the answer sounds better," the initiative may be improving fluency while leaving definition, identity, permission, and action risks untouched.

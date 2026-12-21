@@ -153,6 +153,98 @@ Track these metrics per component version so an upgrade does not silently degrad
 
 Day 1: read the official docs and repository README/license; identify one component you can run without a GPU. Day 2: run the smallest official example on synthetic data and save the exact command/version/output. Day 3: run retrieval or ontology generation on three Northstar policy snippets. Day 4: validate one structured output with a schema and measure evidence coverage. Day 5: write a one-page build assessment listing which components saved time and what governance/operations remain.
 
+## Data trace: candidate ontology from a small corpus
+
+This trace illustrates component outputs for evaluation; it was not executed against a specific NVIDIA repository for this draft. Component names, APIs, model versions and licenses must be checked at evaluation time.
+
+### Input
+
+Three small synthetic source snippets with stable IDs:
+
+```json
+[
+  {
+    "source_id": "doc-policy-credit#p3",
+    "text": "A support agent may propose a goodwill credit up to USD 100; above that Finance Manager approval is required."
+  },
+  {
+    "source_id": "doc-collections#p1",
+    "text": "An open invoice whose due date precedes the as-of date contributes to overdue balance."
+  },
+  {
+    "source_id": "doc-accounts#p2",
+    "text": "Blue Harbor Ltd (account A-200) is billed in EMEA and has canonical entity ENT-600."
+  }
+]
+```
+
+### Intermediate
+
+A candidate ontology step produces proposed concepts and relationships with evidence. Nothing in this output is yet approved knowledge:
+
+```jsonl
+{"candidate_id":"C-01","kind":"class","name":"GoodwillCredit","definition":"Goodwill credit proposal on an open invoice","evidence":"doc-policy-credit#p3"}
+{"candidate_id":"C-02","kind":"class","name":"Invoice","definition":"Billing document issued to an account","evidence":"doc-collections#p1"}
+{"candidate_id":"C-03","kind":"relationship","from":"GoodwillCredit","predicate":"requires_approval_above","to":"ApprovalThreshold","evidence":"doc-policy-credit#p3"}
+{"candidate_id":"C-04","kind":"relationship","from":"Account","predicate":"billed_in","to":"Region","evidence":"doc-accounts#p2"}
+```
+
+A retrieval/reranking step returns candidate evidence with scores and offsets; offsets must be usable for review:
+
+```json
+{
+  "query": "Who must approve a goodwill credit above USD 100?",
+  "candidates": [
+    {"source_id": "doc-policy-credit#p3", "chunk_id": "chunk-3", "start": 0, "end": 128, "score": 0.91, "text": "A support agent may propose a goodwill credit up to USD 100; above that Finance Manager approval is required."},
+    {"source_id": "doc-collections#p1", "chunk_id": "chunk-1", "start": 0, "end": 94, "score": 0.34, "text": "An open invoice whose due date precedes the as-of date contributes to overdue balance."}
+  ]
+}
+```
+
+A structured prediction step should return typed fields with evidence and a validator result:
+
+```json
+{
+  "prediction_id": "P-01",
+  "type": "ApprovalPolicy",
+  "fields": {
+    "action": "IssueGoodwillCredit",
+    "proposer_role": "SupportAgent",
+    "approval_threshold": {"amount": 100, "currency": "USD"},
+    "approver_role": "FinanceManager"
+  },
+  "evidence": ["doc-policy-credit#p3"],
+  "validation": {"schema": "pass", "evidence_span_check": "pass", "confidence": 0.89}
+}
+```
+
+### Output
+
+After human review, the proposed ontology is either accepted, edited or rejected. The intermediate review record is the important artifact:
+
+```json
+{
+  "reviewed_at": "2026-12-21",
+  "reviewer": "finance-steward",
+  "accepted": ["C-01", "C-02", "C-03"],
+  "edited": [{"candidate": "C-03", "accepted_as": "requiresApprovalAbove", "domain": "Action", "range": "Threshold"}],
+  "rejected": ["C-04"],
+  "rejection_reason": "Account-to-Region is an attribute, not a separate relationship class in the target ontology",
+  "output_ontology_version": "northstar-ontology-1.0.0"
+}
+```
+
+Readable output for the user:
+
+```text
+Question: Who must approve a goodwill credit above USD 100?
+Grounded answer: A Finance Manager must approve a goodwill credit above USD 100.
+Evidence: doc-policy-credit#p3 (score 0.91). The proposed ontology relation
+requiresApprovalAbove was reviewed and accepted on 2026-12-21.
+```
+
+Measure component quality with a small golden ontology and golden questions: candidate precision/recall, unsupported relationships, evidence-span accuracy, duplicate concepts and reviewer edits per accepted concept. Report model, hardware and repository commit alongside the scores so a later run is comparable.
+
 ## Advantages and disadvantages
 
 | Advantages | Disadvantages and trade-offs |

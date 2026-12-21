@@ -153,6 +153,128 @@ MCP support is evolving; verify the current tool inventory in the official repos
 
 Day 1: identify one metric and read its current SQL in dashboards/notebooks. Day 2: create a small dbt model at the correct grain and add uniqueness/referential tests. Day 3: declare one entity, two dimensions, and two metrics in a semantic model YAML. Day 4: compare metric results with manual SQL and test an edge case (tax, duplicates, cancelled rows). Day 5: inspect the MCP server tools and repository docs, run a read-only query from an agent client, and record which questions dbt cannot answer.
 
+## Data trace: semantic model to agent metric call
+
+This trace uses the Northstar semantic model sketch and the companion synthetic data. The final MCP tool names are illustrative; verify the current server's actual tools and schemas.
+
+### Input
+
+`models/semantic/northstar.yml` (excerpt):
+
+```yaml
+semantic_models:
+  - name: northstar_finance
+    model: ref('stg_invoices')
+    entities:
+      - name: invoice
+        type: primary
+        expr: invoice_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: invoice_status
+        type: categorical
+        expr: status
+      - name: posted_date
+        type: time
+        type_params:
+          time_granularity: day
+        expr: posted_date
+    measures:
+      - name: invoice_amount
+        agg: sum
+        expr: amount
+
+metrics:
+  - name: recognized_revenue
+    description: Sum of posted invoice amounts excluding tax.
+    type: simple
+    type_params:
+      measure: invoice_amount
+    filter: "{{ Dimension('invoice__invoice_status') }} = 'POSTED'"
+```
+
+Input rows (excerpt after dbt model):
+
+```csv
+invoice_id,account_id,amount,tax,status,posted_date
+INV-1001,A-100,10000.00,1900.00,POSTED,2026-09-10
+INV-1002,A-100,5000.00,950.00,POSTED,2026-11-01
+INV-1003,A-200,7000.00,1330.00,OPEN,2026-08-15
+```
+
+### Intermediate
+
+A semantic query request asks for the metric and dimensions; MetricFlow-style compilation resolves the measure, filter and grain:
+
+```json
+{
+  "metric": "recognized_revenue",
+  "group_by": ["account.region", "posted_date__quarter"],
+  "where": ["posted_date__quarter = '2026-Q4'"],
+  "grain": "invoice",
+  "as_of": "2026-12-21"
+}
+```
+
+Reduced compiled-result envelope:
+
+```json
+{
+  "metric": "recognized_revenue",
+  "definition": "Sum of posted invoice amounts excluding tax.",
+  "definition_source": "models/semantic/northstar.yml",
+  "group_by": ["region", "quarter"],
+  "result": [
+    {"region": "EMEA", "quarter": "2026-Q4", "recognized_revenue": 5000.00}
+  ],
+  "evidence": ["INV-1002"],
+  "tests": ["unique invoice_id: pass", "not_null invoice_id: pass", "relationships account_id: pass"]
+}
+```
+
+An MCP-style tool call from an agent returns the governed metric result and definition; it should not execute arbitrary SQL supplied by the model:
+
+```json
+{
+  "request": {
+    "method": "tools/call",
+    "params": {
+      "name": "semantic_query",
+      "arguments": {
+        "metric": "recognized_revenue",
+        "group_by": ["region", "quarter"],
+        "filters": [{"dimension": "quarter", "value": "2026-Q4"}]
+      }
+    }
+  },
+  "response": {
+    "metric": "recognized_revenue",
+    "definition": "Sum of posted invoice amounts excluding tax.",
+    "rows": [{"region": "EMEA", "quarter": "2026-Q4", "recognized_revenue": 5000.00}],
+    "definition_version": "git:7f3a1c2/northstar.yml",
+    "caller": "analyst-role"
+  }
+}
+```
+
+### Output
+
+```text
+Agent answer:
+EMEA recognized revenue for 2026 Q4 is USD 5,000.00 (INV-1002), using the governed
+dbt metric recognized_revenue. The definition excludes tax and filters status = POSTED.
+Source: models/semantic/northstar.yml; test status pass.
+
+Agent boundary test:
+The agent attempted to call a generic SQL tool with "SELECT SUM(amount) FROM invoices".
+The tool was not exposed; the governed semantic_query tool was used instead. No arbitrary
+SQL returned data.
+```
+
+Use this trace to test two governance properties: (1) changing the metric filter in a sandbox changes both the direct Semantic Layer result and the MCP result; and (2) the MCP tool list contains only the read-only metadata/semantic tools assigned to that agent. A generic SQL or admin tool in the list is a finding, not a convenience.
+
 ## Advantages and disadvantages
 
 | Advantages | Disadvantages and trade-offs |

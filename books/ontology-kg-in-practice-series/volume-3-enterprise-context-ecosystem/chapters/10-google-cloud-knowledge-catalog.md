@@ -147,6 +147,93 @@ If the product treats context sets as advisory bundles that an agent may ignore,
 
 Day 1: create a BigQuery dataset with synthetic accounts/invoices and see what metadata is discovered. Day 2: add owners, descriptions, and sensitivity tags. Day 3: define one metric term and one entity term. Day 4: author a validated revenue query pattern and package a context set for a Finance role. Day 5: query through the supported agent/API path, test a restricted IAM principal, change a column name to see validation warnings, and record the gaps.
 
+## Data trace: BigQuery asset, glossary and context set
+
+This synthetic trace follows a Google Cloud Knowledge Catalog-style flow. Product naming and feature availability have changed across releases; confirm current names and APIs in official documentation.
+
+### Input
+
+BigQuery synthetic tables (excerpt):
+
+```sql
+-- northstar.finance.invoices
+invoice_id   account_id  amount    tax     status  posted_date  due_date
+INV-1001     A-100       10000.00  1900.00 POSTED  2026-09-10   2026-10-10
+INV-1002     A-100        5000.00   950.00 POSTED  2026-11-01   2026-12-01
+INV-1004     A-300       20000.00  3800.00 POSTED  2026-10-01   2026-10-31
+```
+
+Curated metadata and definitions:
+
+```json
+{
+  "assets": [
+    {"id": "bigquery:northstar.finance.invoices", "owner": "Finance Data", "tags": ["finance", "invoice", "confidential"]},
+    {"id": "bigquery:northstar.finance.accounts", "owner": "Master Data", "tags": ["account", "master"]}
+  ],
+  "business_definitions": [
+    {"term": "recognized_revenue", "owner": "Finance", "definition": "Sum of posted invoice amounts excluding tax.", "source_asset": "bigquery:northstar.finance.invoices"},
+    {"term": "active_customer", "owner": "Scoped", "note": "Finance 90-day invoice rule and Sales 180-day order rule both exist; query must request scope."}
+  ],
+  "validated_query_pattern": {
+    "name": "revenue_by_region_quarter",
+    "sql": "SELECT region, SUM(amount) AS recognized_revenue FROM northstar.finance.invoices WHERE status = 'POSTED' AND posted_date BETWEEN @quarter_start AND @quarter_end GROUP BY region",
+    "required_parameters": ["quarter_start", "quarter_end"],
+    "validated_on": "2026-12-21"
+  }
+}
+```
+
+### Intermediate
+
+The catalog packages these assets and definitions into a context set for a specific workload. The intermediate artifact shows exactly what an agent is allowed to retrieve:
+
+```json
+{
+  "context_set": "northstar.finance.emea_revenue",
+  "version": "2026-12-21.1",
+  "intended_callers": ["FinanceAnalyst"],
+  "assets": [
+    {"id": "bigquery:northstar.finance.invoices", "columns_exposed": ["invoice_id", "account_id", "region", "amount", "status", "posted_date", "due_date"]}
+  ],
+  "definitions": [
+    {"term": "recognized_revenue", "version": "1.0.0", "owner": "Finance", "definition": "Sum of posted invoice amounts excluding tax."}
+  ],
+  "query_patterns": ["revenue_by_region_quarter"],
+  "freshness": {"asset_snapshot": "2026-12-21T06:00Z", "validated_on": "2026-12-21"},
+  "policy": {"iam_group": "northstar-finance-emea", "denied_for": ["RestrictedSupport"]}
+}
+```
+
+The query pattern validation result for `2026 Q4` against synthetic rows, under the caller's EMEA identity:
+
+```json
+{
+  "caller": "finance-analyst-emea",
+  "context_set": "northstar.finance.emea_revenue",
+  "pattern": "revenue_by_region_quarter",
+  "parameters": {"quarter_start": "2026-10-01", "quarter_end": "2026-12-31"},
+  "result": [{"region": "EMEA", "recognized_revenue": 5000.00}],
+  "evidence": ["INV-1002"],
+  "definition_used": "recognized_revenue@1.0.0"
+}
+```
+
+### Output
+
+```text
+FinanceAnalyst answer:
+EMEA recognized revenue for 2026 Q4 is USD 5,000.00 (INV-1002), using the validated
+query pattern revenue_by_region_quarter and Finance definition recognized_revenue@1.0.0.
+Tax is excluded and only POSTED invoices are included.
+
+SupportAgent / RestrictedSupport negative test:
+No business definition or query result is returned because the context set is not shared
+with that principal. The catalog should not reveal restricted asset names or counts in the error.
+```
+
+When a column used by the pattern changes, the next validation run should produce a stale-context warning such as `{"pattern": "revenue_by_region_quarter", "status": "invalid", "reason": "column posted_date renamed"}` rather than silently generating wrong SQL. That warning is part of the output contract, not a cosmetic UI detail.
+
 ## Advantages and disadvantages
 
 | Advantages | Disadvantages and trade-offs |

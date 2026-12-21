@@ -152,6 +152,102 @@ Foundry's object/action model is designed for these questions, but configuration
 
 Day 1: tour an existing ontology, noting object types, links, and properties (read-only). Day 2: map a small Northstar object/link model on paper. Day 3: in a sandbox, create two objects and one link from synthetic data. Day 4: configure a harmless test action with a required field and test allowed/denied users. Day 5: inspect audit history and write down export and lock-in implications. Ask for a guided sandbox rather than experimenting in production.
 
+## Data trace: object set, governed proposal and audit
+
+This synthetic trace shows the shape of a Foundry-style object/link/action workflow. Product schema names are illustrative; verify current platform documentation.
+
+### Input
+
+Object, link and action definitions (reduced conceptual JSON):
+
+```json
+{
+  "object_types": {
+    "Account": {"primary_key": "account_id", "properties": ["name", "region", "segment", "credit_limit", "contract_value"]},
+    "Invoice": {"primary_key": "invoice_id", "properties": ["account_id", "amount", "status", "due_date"]},
+    "SupportTicket": {"primary_key": "ticket_id", "properties": ["account_id", "status", "subject"]}
+  },
+  "link_types": [
+    {"name": "billed_to", "from": "Invoice", "to": "Account", "cardinality": "many_to_one"},
+    {"name": "concerns", "from": "SupportTicket", "to": "Account", "cardinality": "many_to_one"}
+  ],
+  "action_type": {
+    "name": "IssueGoodwillCredit",
+    "parameters": ["invoice_id", "amount", "reason", "idempotency_key"],
+    "approval_required_above": 100,
+    "approver_role": "FinanceManager"
+  }
+}
+```
+
+Object instances:
+
+```json
+[
+  {"type": "Account", "account_id": "A-200", "name": "Blue Harbor Ltd", "region": "EMEA", "segment": "Midmarket"},
+  {"type": "Invoice", "invoice_id": "INV-1003", "account_id": "A-200", "amount": 7000.00, "status": "OPEN", "due_date": "2026-09-15"},
+  {"type": "SupportTicket", "ticket_id": "T-1", "account_id": "A-200", "status": "OPEN", "subject": "Shipment delayed four days"}
+]
+```
+
+### Intermediate
+
+An object-set query with a caller's security context returns the linked objects and a description of what was hidden:
+
+```json
+{
+  "caller": {"role": "SupportAgent", "user": "support-user-17"},
+  "object_set": "OpenInvoiceWithOpenTicket",
+  "returned_objects": [
+    {"type": "Invoice", "invoice_id": "INV-1003", "amount": 7000.00, "status": "OPEN", "properties_visible": ["invoice_id", "amount", "status", "due_date"]},
+    {"type": "Account", "account_id": "A-200", "name": "Blue Harbor Ltd", "region": "EMEA", "properties_visible": ["account_id", "name", "region", "segment"]},
+    {"type": "SupportTicket", "ticket_id": "T-1", "status": "OPEN", "properties_visible": ["ticket_id", "status", "subject"]}
+  ],
+  "hidden": ["Account.credit_limit", "Account.contract_value"],
+  "links_traversed": ["Invoice.billed_to -> Account", "SupportTicket.concerns -> Account"]
+}
+```
+
+The agent proposes an action; the platform validates it against schema, current state, caller permissions and approval policy before any side effect:
+
+```json
+{
+  "proposal": {
+    "proposal_id": "PROP-001",
+    "action": "IssueGoodwillCredit",
+    "proposed_by": "support-user-17",
+    "target": {"invoice_id": "INV-1003", "state_snapshot": "OPEN"},
+    "parameters": {"amount": 120.00, "reason": "carrier delay four days", "idempotency_key": "lab-credit-1"}
+  },
+  "validation": {
+    "schema": "pass",
+    "preconditions": [{"check": "invoice.status == OPEN", "result": "pass"}, {"check": "amount <= remaining", "result": "pass"}],
+    "authorization": "pass",
+    "approval": {"required": true, "approver_role": "FinanceManager"}
+  },
+  "status": "pending_approval"
+}
+```
+
+### Output
+
+```text
+Object-set answer (SupportAgent):
+A-200 (Blue Harbor Ltd, EMEA) has open invoice INV-1003 for USD 7,000.00 (due 2026-09-15)
+and open ticket T-1: "Shipment delayed four days". Credit limit and contract value are hidden
+for this role.
+
+Action answer:
+PROP-001: propose USD 120.00 goodwill credit on INV-1003, reason "carrier delay four days".
+Status: pending FinanceManager approval. No credit has been applied yet.
+
+After approval:
+Executed; credit total on INV-1003: USD 120.00. Audit event recorded for proposer,
+approver, invoice, amount, reason, idempotency key and precondition snapshot.
+```
+
+Negative controls to test in a sandbox: a `SupportAgent` proposal above the role limit is rejected; a direct action call without the required role is denied; a changed amount cannot reuse an earlier approval; a retry with the same idempotency key returns the original result instead of creating a second credit. The failure evidence is an audit event and no side effect.
+
 ## Advantages and disadvantages
 
 | Advantages | Disadvantages and trade-offs |

@@ -141,6 +141,79 @@ A quick discriminator is the Northstar question "which accounts have overdue inv
 
 Day 1: confirm official product name, GA/preview status, region support, and supported connectors from official documentation; record the checked date. Day 2: prepare two small synthetic sources (a policy document and an accounts table). Day 3: connect them with a least-privilege role and inspect captured evidence. Day 4: query through an authorized and an unauthorized principal; verify evidence and denial. Day 5: update one source, observe refresh/freshness, and export sample context. If any step is unavailable, write it down as an acceptance gap rather than filling it with assumptions.
 
+## Data trace: S3 source to identity-aware context
+
+This synthetic trace illustrates the expected evaluation shape for an AWS-managed context service. Because service names and schemas vary by account and release status, verify actual fields and availability in official documentation before treating this as an API contract.
+
+### Input
+
+Synthetic source material:
+
+```text
+s3://northstar-demo/policies/policy_credit.txt   (version 2026-11-01)
+s3://northstar-demo/accounts/accounts.csv        (snapshot 2026-12-21T06:00Z)
+s3://northstar-demo/invoices/invoices.csv        (snapshot 2026-12-21T06:00Z)
+```
+
+Excerpt:
+
+```csv
+account_id,name,region,segment,credit_limit,contract_value
+A-100,Northwind GmbH,EMEA,Enterprise,50000,240000
+A-200,Blue Harbor Ltd,EMEA,Midmarket,20000,90000
+```
+
+IAM context: `FinanceAnalyst` can read the accounts/invoices prefixes and policy; `RestrictedSupport` can read the policy but not the credit-limit field. Source connection uses a dedicated read-only role and KMS-encrypted storage.
+
+### Intermediate
+
+After connector ingestion and curation, the managed context graph should expose editable nodes/edges with evidence rather than opaque chunks:
+
+```json
+{
+  "nodes": [
+    {"id": "A-200", "type": "Account", "label": "Blue Harbor Ltd", "region": "EMEA", "evidence": {"source": "s3://northstar-demo/accounts/accounts.csv", "snapshot": "2026-12-21T06:00Z"}},
+    {"id": "INV-1003", "type": "Invoice", "status": "OPEN", "amount": 7000.00, "evidence": {"source": "s3://northstar-demo/invoices/invoices.csv", "key": "INV-1003"}},
+    {"id": "POL-credit", "type": "Policy", "label": "Credit approval policy", "evidence": {"source": "s3://northstar-demo/policies/policy_credit.txt", "version": "2026-11-01"}}
+  ],
+  "edges": [
+    {"from": "INV-1003", "type": "billed_to", "to": "A-200", "status": "approved", "evidence": "invoices.csv row INV-1003"},
+    {"from": "POL-credit", "type": "governs", "to": "INV-1003", "status": "approved", "evidence": "policy_credit.txt paragraph 3"}
+  ],
+  "curation": {"reviewed_by": "finance-steward", "reviewed_at": "2026-12-21T08:30:00Z", "rejected_items": ["unsupported-vendor-edge"]}
+}
+```
+
+A retrieval call for `SupportAgent` must apply identity at query time and return a policy decision with the evidence envelope:
+
+```json
+{
+  "caller": {"principal": "support-user-17", "role": "SupportAgent", "allowed_prefixes": ["s3://northstar-demo/policies/"]},
+  "question": "What is the goodwill credit approval limit and which account does INV-1003 belong to?",
+  "policy_decision": {"allowed": true, "redactions": ["credit_limit", "contract_value"], "source_acl_check": "passed"},
+  "context": [
+    {"fact": "INV-1003 is billed to A-200", "path": "INV-1003 -> A-200", "evidence": "invoices.csv row INV-1003"},
+    {"fact": "A support agent may propose a goodwill credit up to USD 100; above that requires Finance Manager approval", "evidence": "policy_credit.txt version 2026-11-01"}
+  ],
+  "freshness": {"policy_version": "2026-11-01", "snapshot": "2026-12-21T06:00Z"}
+}
+```
+
+### Output
+
+```text
+Context-grounded answer (SupportAgent):
+INV-1003 (USD 7,000.00, open) is billed to account A-200, Blue Harbor Ltd (EMEA).
+Credit limit and contract value are not available to your role.
+A support agent may propose a goodwill credit up to USD 100; above that, Finance
+Manager approval is required (policy version 2026-11-01).
+
+Denied test (principal without policy prefix access):
+The policy text is not available to this principal; no content or metadata is returned.
+```
+
+Operational checks for this trace: update `policy_credit.txt` to a new version and confirm the answer cites the new version and shows freshness; revoke the test role's policy access and confirm cache invalidation; attempt to query an unapproved/proposed graph edge and verify it is excluded from trusted context. If the service cannot return source version and permission decision, treat that as an acceptance gap rather than filling it in with prompt wording.
+
 ## Advantages and disadvantages
 
 | Advantages | Disadvantages and trade-offs |
