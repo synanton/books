@@ -1,10 +1,12 @@
 {
   "series": "Ontology and Knowledge Graph Engineering in Practice",
-  "generated_at": "2026-12-10",
+  "generated_at": "2026-12-21",
   "publication_status": "technical-draft",
   "human_approval": "pending",
-  "source_records": 21,
-  "diagram_sources": 28,
+  "source_records": 46,
+  "diagram_sources": 56,
+  "product_records": 10,
+  "product_status_checked_at": "2026-12-21",
   "repository_baselines": {
     "graphlab": {
       "commit": "eb298dc14454e67392193dc59b0a81c5170beeb4",
@@ -276,39 +278,39 @@
         "Page size": "595.28 x 841.89 pts (A4)",
         "raster_images": 0,
         "figure_captions": 11,
-        "extracted_characters": 290695
+        "extracted_characters": 290696
       },
       "commands": [
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/book.css --output=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html /home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md",
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/book.css --output=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub /home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md",
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/diagram-filter.lua --output=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx /home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md",
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/pdf-figures.tex --output=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf /home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md"
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md",
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md",
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md",
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md"
       ],
       "files": {
         "markdown": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md",
           "bytes": 231594,
-          "sha256": "a7c20733122eb4088e36f748ede1fe786e2337304b9682a6e4cddfb91d5f827d"
+          "sha256": "1a355c2a753268fbc774194cd00bf4a16ee40353a8656a1908e4ebb8d30aa09b"
         },
         "html": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html",
           "bytes": 490593,
-          "sha256": "18c9631e5e2ae097f141461433bfea8ebf5f886fcad68e33a4bfb28d6a786599"
+          "sha256": "2a7eed79ced569400da51e969ec46723ee8edec2c7a28c7443eb80008b92c654"
         },
         "epub": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub",
-          "bytes": 157923,
-          "sha256": "b926f3f6af901fff8346c6ef43110a2950fe4cbb79e680340aa0e8c64ba474d7"
+          "bytes": 157924,
+          "sha256": "f87010afba179fff476e8045798304069a000aba9b1931142e2b7d293d9a12f8"
         },
         "docx": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx",
-          "bytes": 1877982,
-          "sha256": "04b8e30dc312ebcd4efaceb7e6945b8420b2b4f3a0ff9924dd531b9d2c301f78"
+          "bytes": 1877981,
+          "sha256": "d355548835aba69824affbc9fa0faa78016dcf70b1571ee74d89bffee7c37f9d"
         },
         "pdf": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf",
-          "bytes": 606950,
-          "sha256": "73f00d56597449dbb32512b212be63365aa46b8dca177ebed7b646381034c3e9"
+          "bytes": 606946,
+          "sha256": "275deb64e8a26bc3ce4e4cdb4f797a82adccd3d74b86297f499e9b0ce3aa7ab4"
         }
       },
       "validation": {
@@ -540,7 +542,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-2-synanton/chapters/19-experimental-evidence.md",
-          "lines": 154,
+          "lines": 339,
           "citation_ids": [
             "GL-REPO",
             "ON-REPO",
@@ -563,47 +565,399 @@
         }
       ],
       "local_link_failures": [],
-      "word_count_markdown": 37682,
+      "word_count_markdown": 39300,
       "pdf_engine": "pandoc+xelatex",
       "pdf": {
         "Title": "Synanton Knowledge Engineering",
-        "Pages": "124",
+        "Pages": "128",
         "Page size": "595.28 x 841.89 pts (A4)",
         "raster_images": 0,
         "figure_captions": 17,
-        "extracted_characters": 400364
+        "extracted_characters": 414499
       },
       "commands": [
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/book.css --output=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-2-synanton-knowledge-engineering.html /home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-2-synanton-knowledge-engineering.md",
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/book.css --output=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-2-synanton-knowledge-engineering.epub /home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-2-synanton-knowledge-engineering.md",
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/diagram-filter.lua --output=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-2-synanton-knowledge-engineering.docx /home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-2-synanton-knowledge-engineering.md",
-        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/publishers/pdf-figures.tex --output=/home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-2-synanton-knowledge-engineering.pdf /home/aminin/workspace/research_books/ontology_taxonomy_knowledge_graph/dist/volume-2-synanton-knowledge-engineering.md"
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.html /home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.md",
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.epub /home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.md",
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --output=/home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.docx /home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.md",
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.pdf /home/aminin/workspace/synanton/books/dist/volume-2-synanton-knowledge-engineering.md"
       ],
       "files": {
         "markdown": {
           "path": "dist/volume-2-synanton-knowledge-engineering.md",
-          "bytes": 308182,
-          "sha256": "35e478d5582c765e6c12d2030fb9a8e0a85a71750b02d6c8fca7b9069ef524a6"
+          "bytes": 320915,
+          "sha256": "84ace3a75ed2e5e1717453776d95aff040d455608863d9dd5359d6e27e42b038"
         },
         "html": {
           "path": "dist/volume-2-synanton-knowledge-engineering.html",
-          "bytes": 674757,
-          "sha256": "8394840d6e3d2d3eaa9b54a1d32c07976a48d22b8491370c62f9c2b5b96f509b"
+          "bytes": 690300,
+          "sha256": "d463affc754759f6677e252252048885e270a028797d83ad9f0250b0ae980930"
         },
         "epub": {
           "path": "dist/volume-2-synanton-knowledge-engineering.epub",
-          "bytes": 213812,
-          "sha256": "acbe93e9f261fae5381fcfa89028f9b28479b9cd9c22a29c48e9f6d6984b8e2e"
+          "bytes": 218293,
+          "sha256": "7db0f311f525d3843109c7ea48c7f05e5331be46980bc2c19482c5013c0b0aa5"
         },
         "docx": {
           "path": "dist/volume-2-synanton-knowledge-engineering.docx",
-          "bytes": 3767669,
-          "sha256": "5f4c19bac4bbf371bdb51da46722b4305f503b54529bf1cdb07dcca2a22f0ce0"
+          "bytes": 3773120,
+          "sha256": "15a280f278710e2a8ef94619ef2b140016e3998b862d69f8979e821d371b9c3d"
         },
         "pdf": {
           "path": "dist/volume-2-synanton-knowledge-engineering.pdf",
-          "bytes": 851201,
-          "sha256": "21626706580507bf6c11e17d2ac70bd9984b77131824081b12e24efd7e5a7097"
+          "bytes": 862893,
+          "sha256": "b0de7fc7741c935d49056f4bdd6726fa2c0396725b7ac24fa7ae1aa5ab943314"
+        }
+      },
+      "validation": {
+        "manuscript": "passed",
+        "markdown": "passed",
+        "html": "passed",
+        "epub_structural": "passed",
+        "docx_structural": "passed",
+        "pdf": "passed"
+      }
+    },
+    "volume-3-enterprise-context-ecosystem": {
+      "title": "Enterprise Context Ecosystem",
+      "subtitle": "Products, Architecture, and Practical Engineering for AI-Ready Knowledge",
+      "chapter_count": 24,
+      "diagram_count": 29,
+      "chapters": [
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/01-why-enterprise-ai-needs-context.md",
+          "lines": 129,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-DBT-SEMANTIC",
+            "STD-MCP",
+            "STD-PROV-O"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/02-context-vocabulary.md",
+          "lines": 132,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "STD-MCP",
+            "STD-OWL2",
+            "STD-PROV-O",
+            "STD-RDF",
+            "STD-SKOS"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/03-semantic-layer-to-operational-ontology.md",
+          "lines": 151,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-DBT-SEMANTIC",
+            "PROD-PALANTIR-FOUNDRY",
+            "STD-OWL2",
+            "STD-RDF",
+            "STD-SHACL"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/04-enterprise-context-reference-architecture.md",
+          "lines": 156,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "STD-MCP",
+            "STD-OPENAPI",
+            "STD-PROV-O"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/05-how-to-read-a-context-product.md",
+          "lines": 143,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "STD-MCP",
+            "STD-OPENAPI",
+            "STD-PROV-O"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/06-databricks-unity-ontology.md",
+          "lines": 208,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-DATABRICKS-ONTOLOGY",
+            "PROD-DATABRICKS-UC",
+            "STD-MCP",
+            "STD-PROV-O"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/07-snowflake-horizon-context.md",
+          "lines": 213,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-DBT-SEMANTIC",
+            "PROD-SNOWFLAKE-CORTEX",
+            "PROD-SNOWFLAKE-HORIZON",
+            "STD-MCP"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/08-palantir-foundry-ontology.md",
+          "lines": 220,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-PALANTIR-AIP",
+            "PROD-PALANTIR-FOUNDRY",
+            "STD-PROV-O"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/09-aws-context.md",
+          "lines": 210,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-AWS-CONTEXT",
+            "STD-MCP",
+            "STD-PROV-O"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/10-google-cloud-knowledge-catalog.md",
+          "lines": 214,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-GCP-KNOWLEDGE-CATALOG",
+            "STD-MCP",
+            "STD-PROV-O"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/11-microsoft-fabric-iq.md",
+          "lines": 211,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-MS-FABRIC-IQ",
+            "STD-OWL2",
+            "STD-PROV-O"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/12-neo4j-context-engine.md",
+          "lines": 225,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-NEO4J-CONTEXT",
+            "STD-PROV-O",
+            "STD-RDF"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/13-nvidia-agent-knowledge-foundation.md",
+          "lines": 222,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-NVIDIA-AKF",
+            "STD-OWL2",
+            "STD-PROV-O",
+            "STD-SHACL"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/14-dbt-semantic-layer.md",
+          "lines": 222,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-DBT-MCP",
+            "PROD-DBT-SEMANTIC",
+            "STD-MCP",
+            "STD-OPENAPI"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/15-atlassian-teamwork-graph.md",
+          "lines": 219,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-ATLASSIAN-ROVO",
+            "PROD-ATLASSIAN-TWG",
+            "STD-MCP",
+            "STD-PROV-O"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/16-open-source-composable-alternatives.md",
+          "lines": 220,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "OSS-APACHE-JENA",
+            "OSS-DATAHUB",
+            "OSS-GRAPHDB",
+            "OSS-OPENMETADATA",
+            "OSS-RDF4J",
+            "OSS-STARDOG",
+            "STD-OWL2",
+            "STD-RDF",
+            "STD-SHACL",
+            "STD-SPARQL"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/17-ingestion-connectors-evidence.md",
+          "lines": 134,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "STD-PROV-O",
+            "STD-RDF"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/18-entity-resolution-identity.md",
+          "lines": 131,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "STD-OWL2",
+            "STD-PROV-O",
+            "STD-SKOS"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/19-modeling-semantics-ontologies.md",
+          "lines": 125,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "STD-OWL2",
+            "STD-RDF",
+            "STD-RDFS",
+            "STD-SHACL",
+            "STD-SKOS",
+            "STD-SPARQL"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/20-governance-security-semops.md",
+          "lines": 133,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-DATABRICKS-ONTOLOGY",
+            "STD-PROV-O",
+            "STD-SHACL"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/21-mcp-apis-agent-integration.md",
+          "lines": 131,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-DBT-MCP",
+            "STD-MCP",
+            "STD-OPENAPI",
+            "STD-PROV-O"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/22-grounded-answers-governed-actions.md",
+          "lines": 133,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-PALANTIR-AIP",
+            "PROD-PALANTIR-FOUNDRY",
+            "STD-PROV-O"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/23-evaluation-observability-context-quality.md",
+          "lines": 116,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-DATABRICKS-ONTOLOGY",
+            "STD-PROV-O",
+            "STD-SHACL"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/chapters/24-choosing-operating-context-ecosystem.md",
+          "lines": 187,
+          "citation_ids": [
+            "EXAMPLE-NORTHSTAR",
+            "PROD-ATLASSIAN-TWG",
+            "PROD-AWS-CONTEXT",
+            "PROD-DATABRICKS-ONTOLOGY",
+            "PROD-DBT-SEMANTIC",
+            "PROD-GCP-KNOWLEDGE-CATALOG",
+            "PROD-MS-FABRIC-IQ",
+            "PROD-NEO4J-CONTEXT",
+            "PROD-NVIDIA-AKF",
+            "PROD-PALANTIR-FOUNDRY",
+            "PROD-SNOWFLAKE-HORIZON",
+            "STD-MCP",
+            "STD-PROV-O"
+          ],
+          "errors": []
+        }
+      ],
+      "local_link_failures": [],
+      "word_count_markdown": 48080,
+      "pdf_engine": "pandoc+xelatex",
+      "pdf": {
+        "Title": "Enterprise Context Ecosystem",
+        "Pages": "170",
+        "Page size": "595.28 x 841.89 pts (A4)",
+        "raster_images": 0,
+        "figure_captions": 29,
+        "extracted_characters": 479591
+      },
+      "commands": [
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.html /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md",
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.epub /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md",
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.docx /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md",
+        "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.pdf /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md"
+      ],
+      "files": {
+        "markdown": {
+          "path": "dist/volume-3-enterprise-context-ecosystem.md",
+          "bytes": 348337,
+          "sha256": "8135922d9e0cf26a7514f195ed53e4e7bbc209be9501df77926d631741da5d66"
+        },
+        "html": {
+          "path": "dist/volume-3-enterprise-context-ecosystem.html",
+          "bytes": 853678,
+          "sha256": "0db5b6bbc2f46ce550f77fc4933a37672586766302459defc3bbc810f4fb9cf8"
+        },
+        "epub": {
+          "path": "dist/volume-3-enterprise-context-ecosystem.epub",
+          "bytes": 253113,
+          "sha256": "d8f9f02c7ea4d4c68290bd097f9062538bd02c2b41392b5b0160bda76a8dcc03"
+        },
+        "docx": {
+          "path": "dist/volume-3-enterprise-context-ecosystem.docx",
+          "bytes": 4376579,
+          "sha256": "c0305af18f71fb525e208282a7f97090c3c69f86b6043261a5d50e97d461279f"
+        },
+        "pdf": {
+          "path": "dist/volume-3-enterprise-context-ecosystem.pdf",
+          "bytes": 911936,
+          "sha256": "07a018d4a758503b7914631024a410f8485fe54d80fcd95a4b93333e28a4b2f2"
         }
       },
       "validation": {
@@ -620,6 +974,7 @@
   "limitations": [
     "EPUBCheck is not installed. EPUB validation is structural (ZIP, package, navigation, metadata, XHTML presence), not full conformance.",
     "PDF verification checks page count and extractable text with pdfinfo/pdftotext; it does not establish visual perfection.",
-    "Both volumes remain technical drafts until independent human editorial and technical approval."
+    "All three volumes remain technical drafts until independent human editorial and technical approval.",
+    "Volume III product status and quick starts are date-scoped documentation reviews; no cloud tenant walkthrough is claimed as independently executed, while the vendor-neutral Northstar labs are tested in the repository."
   ]
 }

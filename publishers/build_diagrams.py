@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render every Graphviz diagram used by the two-book series."""
+"""Render every Graphviz diagram used by the three-book series."""
 
 from __future__ import annotations
 

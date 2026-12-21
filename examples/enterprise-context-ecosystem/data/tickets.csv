@@ -1,0 +1,4 @@
+ticket_id,account_id,status,subject,priority,opened_date
+T-1,A-200,OPEN,"Shipment delayed four days",HIGH,2026-11-28
+T-2,A-300,CLOSED,"Invoice copy request",LOW,2026-10-12
+T-3,A-400,OPEN,"Billing address correction",MEDIUM,2026-12-02

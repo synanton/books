@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble, validate, and publish the two-book series.
+"""Assemble, validate, and publish the three-book series.
 
 The script uses only the Python standard library for discovery and validation,
 then invokes locally installed Pandoc and, when necessary, LibreOffice.
@@ -32,8 +32,10 @@ DIAGRAM_DIST = DIST / "diagrams"
 SOURCE_CATALOG = ROOT / "knowledge-base" / "sources" / "source-catalog.jsonl"
 CLAIM_REGISTER = ROOT / "knowledge-base" / "claims" / "claim-register.jsonl"
 REPOSITORY_STATUS = ROOT / "knowledge-base" / "repository-status" / "status.json"
+PRODUCT_CATALOG = ROOT / "knowledge-base" / "products" / "product-catalog.json"
+PRODUCT_STATUS = ROOT / "knowledge-base" / "products" / "product-status.json"
 TODAY = date.today().isoformat()
-MIN_DIAGRAMS = {1: 10, 2: 15}
+MIN_DIAGRAMS = {1: 10, 2: 15, 3: 25}
 
 REQUIRED_SECTIONS = (
     "learning objectives",
@@ -49,6 +51,20 @@ PRACTICAL_SECTIONS = (
     "acceptance",
     "test",
     "readiness",
+)
+PRODUCT_CHAPTER_SECTIONS = (
+    "at a glance",
+    "the problem it solves",
+    "conceptual model",
+    "architecture and components",
+    "feature walkthrough",
+    "quick start",
+    "worked use case",
+    "advantages and disadvantages",
+    "limitations and risks",
+    "interoperability",
+    "when to choose it",
+    "practical verification and review",
 )
 
 LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
@@ -102,6 +118,20 @@ VOLUMES = (
         ),
         expected_chapters=20,
         stem="volume-2-synanton-knowledge-engineering",
+    ),
+    Volume(
+        volume_id="volume-3-enterprise-context-ecosystem",
+        number=3,
+        title="Enterprise Context Ecosystem",
+        subtitle="Products, Architecture, and Practical Engineering for AI-Ready Knowledge",
+        description=(
+            "A product-oriented, evidence-labelled field guide to enterprise "
+            "context products, semantic and operational ontologies, reference "
+            "architecture, governance, agent integration, evaluation, and "
+            "ecosystem selection."
+        ),
+        expected_chapters=24,
+        stem="volume-3-enterprise-context-ecosystem",
     ),
 )
 
@@ -157,6 +187,60 @@ def read_jsonl(path: Path, id_field: str) -> list[dict]:
     if not records:
         raise BuildError(f"empty registry: {path}")
     return records
+
+
+def read_product_registries() -> tuple[dict, dict]:
+    """Validate the Volume III product catalog and status snapshot."""
+
+    required_product_fields = {
+        "product_id",
+        "vendor",
+        "official_name",
+        "category",
+        "official_url",
+        "docs_url",
+        "release_status",
+    }
+    required_status_fields = {
+        "product_id",
+        "vendor",
+        "official_name",
+        "category",
+        "release_status",
+        "last_checked",
+        "review_owner",
+    }
+    records: dict[str, dict] = {}
+    for path, required in (
+        (PRODUCT_CATALOG, required_product_fields),
+        (PRODUCT_STATUS, required_status_fields),
+    ):
+        if not path.is_file():
+            raise BuildError(f"missing product registry: {path}")
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise BuildError(f"{path}: invalid JSON: {exc}") from exc
+        items = data.get("products")
+        if not isinstance(items, list) or not items:
+            raise BuildError(f"{path}: no product records")
+        ids: set[str] = set()
+        for number, item in enumerate(items, 1):
+            missing = sorted(required - set(item))
+            if missing:
+                raise BuildError(f"{path}: product {number} missing {', '.join(missing)}")
+            if item["product_id"] in ids:
+                raise BuildError(f"{path}: duplicate product_id {item['product_id']}")
+            ids.add(item["product_id"])
+        records[path.name] = data
+    catalog_ids = {item["product_id"] for item in records["product-catalog.json"]["products"]}
+    status_ids = {item["product_id"] for item in records["product-status.json"]["products"]}
+    if catalog_ids != status_ids:
+        raise BuildError(
+            "product catalog/status mismatch: "
+            f"catalog-only={sorted(catalog_ids - status_ids)}, status-only={sorted(status_ids - catalog_ids)}"
+        )
+    return records["product-catalog.json"], records["product-status.json"]
 
 
 def strip_code_fences(text: str) -> str:
@@ -243,6 +327,17 @@ def validate_chapter(path: Path, source_ids: set[str]) -> dict:
         errors.append(
             "missing practical verification/review/evaluation/acceptance/test heading"
         )
+    if path.parent.parent.name == "volume-3-enterprise-context-ecosystem":
+        try:
+            chapter_number = int(path.name.split("-", 1)[0])
+        except ValueError:
+            chapter_number = 0
+        if 6 <= chapter_number <= 16:
+            for section in PRODUCT_CHAPTER_SECTIONS:
+                if section not in headings:
+                    errors.append(
+                        f"product chapter missing section heading containing '{section}'"
+                    )
     citations = set(CITATION_RE.findall(strip_code_fences(text)))
     references_text = text.rsplit("\n## References", 1)[-1]
     reference_ids = set(CITATION_RE.findall(references_text))
@@ -294,7 +389,7 @@ def front_matter(volume: Volume, index_text: str) -> str:
         f"**Author:** Andrei Minin  \n"
         f"**Contact:** [aminin@synanton.org](mailto:aminin@synanton.org)  \n"
         f"**Series:** Ontology and Knowledge Graph Engineering in Practice  \n"
-        f"**Volume:** {volume.number} of 2  \n"
+        f"**Volume:** {volume.number} of {len(VOLUMES)}  \n"
         f"**Status:** Technical draft — {TODAY}\n\n"
         f"{volume.description}\n\n"
         "This edition is a technical draft. It is not a substitute for the cited "
@@ -634,6 +729,7 @@ def main() -> int:
     sources = read_jsonl(SOURCE_CATALOG, "source_id")
     read_jsonl(CLAIM_REGISTER, "claim_id")
     status = json.loads(REPOSITORY_STATUS.read_text(encoding="utf-8"))
+    product_catalog, product_status = read_product_registries()
     source_ids = {record["source_id"] for record in sources}
 
     report: dict = {
@@ -643,6 +739,8 @@ def main() -> int:
         "human_approval": "pending",
         "source_records": len(sources),
         "diagram_sources": len(diagram_sources),
+        "product_records": len(product_catalog["products"]),
+        "product_status_checked_at": product_status.get("checked_at"),
         "repository_baselines": status["repositories"],
         "volumes": {},
         "blocking_errors": [],
@@ -721,7 +819,8 @@ def main() -> int:
     report["limitations"] = [
         "EPUBCheck is not installed. EPUB validation is structural (ZIP, package, navigation, metadata, XHTML presence), not full conformance.",
         "PDF verification checks page count and extractable text with pdfinfo/pdftotext; it does not establish visual perfection.",
-        "Both volumes remain technical drafts until independent human editorial and technical approval.",
+        "All three volumes remain technical drafts until independent human editorial and technical approval.",
+        "Volume III product status and quick starts are date-scoped documentation reviews; no cloud tenant walkthrough is claimed as independently executed, while the vendor-neutral Northstar labs are tested in the repository.",
     ]
     (DIST / "build-report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

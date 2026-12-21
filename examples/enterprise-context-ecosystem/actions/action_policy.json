@@ -1,0 +1,14 @@
+{
+  "schema": "northstar-action-policy-v1",
+  "actions": {
+    "IssueGoodwillCredit": {
+      "proposal_roles": ["SupportAgent", "FinanceAnalyst", "FinanceManager"],
+      "approval_required_above": 100,
+      "approver_roles": ["FinanceManager"],
+      "director_required_above": 250,
+      "preconditions": ["invoice.status == OPEN", "amount > 0", "amount <= credit_remaining", "reason length >= 5", "idempotency_key present"],
+      "idempotency": true,
+      "audit": true
+    }
+  }
+}

@@ -1,0 +1,20 @@
+digraph layer_comparison {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.22", ranksep="0.32", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.06", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  catalog [label="Catalog\nWhat assets exist?\nowner · lineage · policy", fillcolor="#E8EDF5", color="#174A7E"];
+  semantic [label="Semantic layer\nWhat does a metric mean?\nformula · grain · joins", fillcolor="#EAF2FB", color="#1D4ED8"];
+  ontology [label="Ontology\nWhat kinds of things exist?\ntypes · relations · constraints", fillcolor="#EAF2FB", color="#1D4ED8"];
+  kg [label="Knowledge graph\nWhich instances are linked?\npaths · evidence · state", fillcolor="#EEF0F3", color="#334E68"];
+  rag [label="RAG\nWhich passages inform the answer?\nchunks · citations", fillcolor="#E6F6FA", color="#0E7490"];
+  action [label="Action model\nWhat may be changed?\napproval · side effect · audit", fillcolor="#EAF5EA", color="#2F6B3A"];
+
+  catalog -> semantic [label="binds definitions"];
+  semantic -> ontology [label="entity overlaps"];
+  ontology -> kg [label="instances"];
+  kg -> rag [label="relationship context"];
+  kg -> action [label="governed writes"];
+  rag -> action [style=dashed, label="proposal only"];
+  action -> catalog [style=dotted, label="change & audit"];
+}

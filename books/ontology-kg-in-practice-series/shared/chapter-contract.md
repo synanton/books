@@ -60,3 +60,19 @@ Use stable source IDs in square brackets, such as `[STD-SKOS]` and `[RES-GHANEM-
 ## Tone and scope
 
 Write for developers and architects. Be precise, practical, and candid about uncertainty. Avoid marketing language, unsupported benchmarks, fake commands, invented APIs, and universal recommendations. Do not duplicate basic standards tutorials in Volume II.
+
+## Volume III product chapters
+
+Product chapters (Volume III, Chapters 6–16) use a common template so readers can compare products on the same terms:
+
+1. At a glance (vendor, category, users, deployment, maturity, official links, checked date).
+2. The problem it solves and system boundary.
+3. Conceptual model (nouns, verbs, identity, permissions, provenance).
+4. Architecture and components (control plane, data plane, ingestion, interfaces, dependencies).
+5. Feature walkthrough with governance boundaries.
+6. Quick start: first useful result (prerequisites, steps, expected output, cleanup, tested status).
+7. Worked Northstar use case.
+8. Advantages and disadvantages, limitations and risks, interoperability, when to choose it.
+9. Practical verification, common mistakes, exercises, summary, references.
+
+A cloud quick start is labelled **Documented walkthrough** unless the exact environment and date were tested and recorded. Never describe preview or roadmap capabilities as GA. Product status is date-scoped and tracked in `knowledge-base/products/product-status.json`; source IDs used in product chapters resolve in `knowledge-base/sources/source-catalog.jsonl`.

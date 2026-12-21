@@ -1,0 +1,23 @@
+digraph ingestion_evidence {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.25", ranksep="0.30", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A44"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  batch [label="Batch snapshot", fillcolor="#F0F4F8", color="#486581"];
+  cdc [label="CDC / incremental", fillcolor="#F0F4F8", color="#486581"];
+  events [label="Events / streams", fillcolor="#F0F4F8", color="#486581"];
+  docs [label="Documents / wiki", fillcolor="#F0F4F8", color="#486581"];
+  evidence [label="Evidence capture\nsource key · version · offsets\nevent time · ingested time · ACL", fillcolor="#E8F3F1", color="#0F766E"];
+  canonical [label="Canonical records\nnormalize · identity map", fillcolor="#EAF2FB", color="#1D4ED8"];
+  consumers [label="Semantic models · graph · search", fillcolor="#EEF0F3", color="#334E68"];
+  monitor [label="Freshness + lineage alerts\nrow counts · schema drift · deletes", fillcolor="#FFF4E6", color="#B45309"];
+
+  batch -> evidence;
+  cdc -> evidence;
+  events -> evidence;
+  docs -> evidence;
+  evidence -> canonical -> consumers;
+  evidence -> monitor [style=dotted];
+  monitor -> evidence [label="quarantine / replay", style=dashed];
+  consumers -> monitor [label="derived freshness", style=dotted];
+}

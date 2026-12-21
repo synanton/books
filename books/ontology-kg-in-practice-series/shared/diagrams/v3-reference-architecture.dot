@@ -1,0 +1,29 @@
+digraph reference_architecture {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.28", ranksep="0.30", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  sources [label="Sources\ntables · SaaS · documents · events", fillcolor="#F0F4F8", color="#486581"];
+  ingest [label="Ingestion + evidence\ntimestamps · offsets · lineage · ACLs", fillcolor="#E8F3F1", color="#0F766E"];
+  semantic [label="Semantic models\nmetrics · dimensions · validated queries", fillcolor="#EAF2FB", color="#1D4ED8"];
+  ontology [label="Ontology + constraints\ntypes · relations · rules", fillcolor="#EAF2FB", color="#1D4ED8"];
+  identity [label="Identity resolution\ncanonical IDs · aliases · survivorship", fillcolor="#E8EDF5", color="#174A7E"];
+  context_graph [label="Graph / context projection\nentities · links · evidence", fillcolor="#EEF0F3", color="#334E68"];
+  retrieval [label="Identity-aware retrieval\nSQL · graph · search · policy filters", fillcolor="#E6F6FA", color="#0E7490"];
+  tools [label="Agent interfaces\nMCP tools · APIs · SDKs", fillcolor="#F3F0FA", color="#6B4FA0"];
+  actions [label="Governed actions\npreconditions · approval · audit", fillcolor="#EAF5EA", color="#2F6B3A"];
+  eval [label="Evaluation + operations\ngolden set · telemetry · drift · rollback", fillcolor="#E8EDF5", color="#174A7E"];
+
+  sources -> ingest -> semantic;
+  ingest -> identity -> context_graph;
+  semantic -> ontology -> context_graph;
+  semantic -> retrieval;
+  context_graph -> retrieval;
+  retrieval -> tools;
+  tools -> actions;
+  actions -> sources [label="side effects", style=dashed];
+  actions -> eval [style=dotted];
+  retrieval -> eval [style=dotted];
+  ingest -> eval [style=dotted];
+  eval -> semantic [label="corrections / versions", style=dotted];
+}

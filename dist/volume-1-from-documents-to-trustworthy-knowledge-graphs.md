@@ -4,7 +4,7 @@ subtitle: "A Standards-Based Engineering Demo"
 description: "An offline, standards-first book that builds and evaluates an evidence-bearing insurance knowledge graph with RDF, SKOS, OWL, SPARQL, SHACL, and PROV-O."
 author: "Andrei Minin"
 email: "aminin@synanton.org"
-date: "2026-12-10"
+date: "2026-12-21"
 lang: "en"
 identifier: "ontology-kg-in-practice-volume-1-from-documents-to-trustworthy-knowledge-graphs"
 rights: "Technical draft. Cited standards and source materials retain their respective rights."
@@ -15,8 +15,8 @@ rights: "Technical draft. Cited standards and source materials retain their resp
 **Author:** Andrei Minin  
 **Contact:** [aminin@synanton.org](mailto:aminin@synanton.org)  
 **Series:** Ontology and Knowledge Graph Engineering in Practice  
-**Volume:** 1 of 2  
-**Status:** Technical draft — 2026-12-10
+**Volume:** 1 of 3  
+**Status:** Technical draft — 2026-12-21
 
 An offline, standards-first book that builds and evaluates an evidence-bearing insurance knowledge graph with RDF, SKOS, OWL, SPARQL, SHACL, and PROV-O.
 

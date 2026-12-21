@@ -1,0 +1,23 @@
+digraph google_knowledge_catalog {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.25", ranksep="0.30", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  bq [label="BigQuery + cloud sources\ntables · views · datasets", fillcolor="#F0F4F8", color="#486581"];
+  catalog [label="Knowledge Catalog\nassets · schema · lineage · tags", fillcolor="#E8EDF5", color="#174A7E"];
+  gloss [label="Business definitions\nglossary terms · owners", fillcolor="#EAF2FB", color="#1D4ED8"];
+  patterns [label="Validated query patterns\napproved SQL templates", fillcolor="#EAF5EA", color="#2F6B3A"];
+  context [label="Context set\nassets + definitions + patterns", fillcolor="#EAF2FB", color="#1D4ED8"];
+  iam [label="Google Cloud IAM", fillcolor="#E8EDF5", color="#174A7E"];
+  agent [label="Analytics agent", fillcolor="#F3F0FA", color="#6B4FA0"];
+  deny [label="Filtered / denied", fillcolor="#FDECEC", color="#B42318"];
+
+  bq -> catalog;
+  catalog -> gloss -> context;
+  catalog -> patterns -> context;
+  context -> agent;
+  agent -> bq [label="runs validated query", style=dashed];
+  iam -> agent [style=dotted];
+  iam -> catalog [style=dotted];
+  agent -> deny [label="restricted assets", color="#B42318", fontcolor="#B42318", style=dotted];
+}

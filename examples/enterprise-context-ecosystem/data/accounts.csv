@@ -1,0 +1,5 @@
+account_id,name,canonical_entity,region,segment,owner,credit_limit,contract_value
+A-100,Northwind GmbH,ENT-500,EMEA,Enterprise,Ana Silva,50000,240000
+A-200,Blue Harbor Ltd,ENT-600,EMEA,Midmarket,Ben Cohen,20000,90000
+A-300,Pacific Supply Co,ENT-700,APAC,Enterprise,Chie Tanaka,80000,310000
+A-400,Redwood Labs,ENT-800,AMER,Midmarket,Dana Ortiz,15000,40000

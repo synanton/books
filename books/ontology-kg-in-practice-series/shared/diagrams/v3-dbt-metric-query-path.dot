@@ -1,0 +1,21 @@
+digraph dbt_metric_path {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.25", ranksep="0.30", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  warehouse [label="Warehouse tables\naccounts · invoices", fillcolor="#F0F4F8", color="#486581"];
+  models [label="dbt models\nSQL transforms + tests", fillcolor="#EAF5EA", color="#2F6B3A"];
+  semantic [label="dbt semantic model\nentities · dimensions · metrics", fillcolor="#EAF2FB", color="#1D4ED8"];
+  metricflow [label="MetricFlow compile\nmetric request → SQL", fillcolor="#E6F6FA", color="#0E7490"];
+  bi [label="BI / dashboard\nsame metric definition", fillcolor="#E8EDF5", color="#174A7E"];
+  mcp [label="dbt MCP\ntools/resources for agents", fillcolor="#F3F0FA", color="#6B4FA0"];
+  agent [label="Agent client\nno hand-written SQL", fillcolor="#F3F0FA", color="#6B4FA0"];
+  policy [label="Warehouse/role access\nverify least privilege", fillcolor="#E8EDF5", color="#174A7E"];
+
+  warehouse -> models -> semantic -> metricflow;
+  metricflow -> bi;
+  semantic -> mcp -> agent;
+  mcp -> metricflow [label="metric query tool", style=dashed];
+  policy -> metricflow [style=dotted];
+  policy -> mcp [style=dotted];
+}

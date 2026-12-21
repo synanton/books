@@ -4,7 +4,7 @@ subtitle: "Ontony, GraphLab, SCEP, and Governed Projections"
 description: "An evidence-disciplined guide to Synanton's implemented research workflows, integration boundaries, governed projections, temporal architecture, security, and evaluation."
 author: "Andrei Minin"
 email: "aminin@synanton.org"
-date: "2026-12-10"
+date: "2026-12-21"
 lang: "en"
 identifier: "ontology-kg-in-practice-volume-2-synanton-knowledge-engineering"
 rights: "Technical draft. Cited standards and source materials retain their respective rights."
@@ -15,8 +15,8 @@ rights: "Technical draft. Cited standards and source materials retain their resp
 **Author:** Andrei Minin  
 **Contact:** [aminin@synanton.org](mailto:aminin@synanton.org)  
 **Series:** Ontology and Knowledge Graph Engineering in Practice  
-**Volume:** 2 of 2  
-**Status:** Technical draft — 2026-12-10
+**Volume:** 2 of 3  
+**Status:** Technical draft — 2026-12-21
 
 An evidence-disciplined guide to Synanton's implemented research workflows, integration boundaries, governed projections, temporal architecture, security, and evaluation.
 
@@ -2573,6 +2573,70 @@ The broader Ghanem and Cruz study reports fine-tuning benefits on WebNLG-style t
 
 Finally, the current v3 `deployments/homelab/training/run_qlora.py` references `build_baseline_prompt` without defining or importing it. This unverified `NameError` path makes the current runner unsuitable as a working tutorial. Task 14 remains a historical recorded run, **not a current reproduction** [ON-REPO].
 
+## Qwen: an ontology-constrained candidate-match vertical slice
+
+This development experiment tests a narrower question than general document extraction: can a small, locally served instruction model classify a supplied policy–coverage candidate as positive, explicitly negative, or unknown while returning evidence that is self-contained and tied to both candidate surfaces?
+
+The experiment uses the graph-first candidate-match contract. The model receives the source chunk and candidate surfaces; it does not receive hidden graph truth, evaluation labels, or expected decisions. Its output is a proposal, not a graph write. A deterministic adapter validates the response and rejects malformed or contradictory drafts. Prompt changes are not allowed to weaken that adapter.
+
+### Prompt progression
+
+The three development examples cover one positive, one explicit negative, and one unknown outcome. Prompt iterations improved output-contract compliance:
+
+| Prompt | Positive | Negative | Unknown | Development interpretation |
+|---|---|---|---|---|
+| v0.1 | Valid | Invalid | Invalid | Negative evidence omitted candidate identity; unknown mixed abstention with asserted fields |
+| v0.6 | Valid | Invalid | Invalid | Candidate-grounded evidence still incomplete |
+| v0.7 | Valid | Valid | Invalid | Negative path aligned; unknown remained invalid |
+| **v0.8.0** | **Valid** | **Valid** | **Valid** | All three outputs passed the unchanged strict adapter |
+
+**v0.8.0 achieved 3/3 valid outcomes with zero silent repairs.** This is a development smoke result on three examples, not an estimate of reliability, semantic accuracy, or generalization. Contract validity and semantic correctness remain separate measurements.
+
+The v0.8 prompt makes evidence requirements explicit:
+
+- Evidence must name both candidate surfaces and be an exact contiguous substring of the source chunk.
+- Positive evidence must support the specific candidate association, not an unrelated positive statement.
+- Negative evidence must include both candidates and explicit exclusion wording; a generic status line is insufficient.
+- Unknown evidence must name both candidates and state uncertainty, while the output abstains without asserted relationship fields.
+- Labelled schedules and certificates require the complete block from policy identity through disposition; FAQ evidence includes both question and answer lines.
+- Original line breaks are preserved. For short chunks, copying the complete chunk is preferred over extracting a detached status line.
+
+For EX-SC-0002-negative, Qwen's v0.8 response was accepted as a valid negative. Its evidence span covered the policy, coverage, and explicit "not included" disposition. The raw response is not reproduced here because the preserved run artifact, rather than a paraphrase, is the authoritative record.
+
+### Pinned development runtime
+
+| Setting | Recorded value |
+|---|---|
+| Model | Qwen/Qwen3-4B-Instruct-2507 |
+| Model revision | cdbee75f17c01a7cc42f958dc650907174af0554 |
+| Tokenizer | Same repository and revision |
+| Precision | bf16; no quantization |
+| Serving runtime | vLLM 0.29.0 |
+| Served model name | qwen3-extraction |
+| Context window | 8192 tokens |
+| Maximum output | 512 tokens |
+| GPU deployment after smoke | replicas=0 |
+
+The model and tokenizer revision were verified against the Hugging Face cache tree. This records the identity used by the development run; it should not be generalized into a claim that every deployment manifest independently enforces the same immutable revision.
+
+The v0.8 implementation record was added to Ontony PR #176 at commit 80e5225. Its CI run passed **432 tests**. The preserved invalid generations from v0.1, v0.6, and v0.7 remain regression evidence. Raw model response, parsed result, adapter decision, and rejection reason are stored as distinct artifacts; this separation makes it possible to diagnose generation behavior without hiding it behind parser or validator transformations.
+
+### What the result does and does not establish
+
+The result supports a limited feasibility claim: with a carefully specified ontology-constrained task contract and candidate-grounded evidence instructions, Qwen 3-4B produced valid positive, negative, and unknown drafts for this three-example development slice. The strict adapter did not need to be relaxed.
+
+It does **not** establish:
+
+- semantic correctness across a representative corpus;
+- stability across repeated runs or decoding settings;
+- transfer to unseen document structures, domains, or candidate combinations;
+- superiority to a larger model, another SLM, or a non-LLM baseline; or
+- independent evaluation performance.
+
+No evaluation labels were used or released, no hosted provider was called, no fine-tuning was performed, and no independent evaluation was run. The GPU deployment was returned to zero replicas after the smoke. The next experiment should freeze the prompt and adapter candidate, then test repeated inference and structurally diverse development documents. Report contract validity separately from evidence sufficiency and semantic correctness. Keep the independent evaluation corpus sealed until its protocol and qualification gates are satisfied.
+
+This is an important distinction for ontology-driven SLM work: the prompt expresses the task contract in model-readable form, but the ontology and deterministic adapter remain the authority for permitted concepts, relations, evidence shape, and acceptance. A prompt is neither an ontology nor a substitute for validation.
+
 ## GraphLab: useful harnesses, bounded conclusions
 
 ### E1 — representation comparison
@@ -2636,12 +2700,133 @@ The trade-off is speed of iteration versus strength of evidence. Running more mo
 
 ## Summary
 
-The recorded evidence is most useful when read narrowly. The recorded Ontony v0.4 run achieved 24/24 contract-valid chunks without demonstrating semantic quality. Table extraction accepts a small, well-grounded subset while rejecting most numeric cells. Historical QLoRA completed a pipeline without extraction improvement, and the current runner has a blocking unresolved-name path. GraphLab demonstrates comparison, composition, and maintenance mechanisms, but E1, DP3, and VS2 retain corpus, adjudication, provenance, identity, and control limitations. None of these reports has been reproduced here.
+The recorded evidence is most useful when read narrowly. The recorded Ontony v0.4 run achieved 24/24 contract-valid chunks without demonstrating semantic quality. Table extraction accepts a small, well-grounded subset while rejecting most numeric cells. Historical QLoRA completed a pipeline without extraction improvement, and the current runner has a blocking unresolved-name path. The later Qwen v0.8.0 development slice achieved 3/3 contract-valid candidate-match outcomes with zero silent repairs, but its three examples do not establish reliability or semantic accuracy. GraphLab demonstrates comparison, composition, and maintenance mechanisms, but E1, DP3, and VS2 retain corpus, adjudication, provenance, identity, and control limitations. None of these reports has been independently reproduced for this chapter.
+
+## Appendix A — Rendered Qwen prompt v0.8.0
+
+The following is the rendered development prompt for EX-SC-0002-negative. It is preserved as an experimental artifact, not offered as a universal prompt template. The candidate and source chunk are synthetic.
+
+~~~~text
+You are an ontology-constrained information extraction model.
+
+TASK:
+Decide whether the supplied policy-coverage candidate is positive, explicitly negative,
+or unknown using only the source chunk. Return exactly one JSON object with one assertion draft.
+
+OUTPUT SCHEMA:
+{"assertions":[{
+  "status": "asserted" or "abstained",
+  "subject_concept_id": "ontony:InsurancePolicy",
+  "subject_surface": "candidate policy surface",
+  "subject_label": "candidate policy label",
+  "predicate": "ontony:policy_has_coverage" or null,
+  "object_concept_id": "ontony:Coverage" or null,
+  "object_surface": "candidate coverage surface",
+  "object_label": "candidate coverage label",
+  "polarity": "positive" or "negative" or "unknown",
+  "modality": "actual" or "unknown",
+  "evidence_quote": "exact contiguous substring of the source chunk",
+  "attribution_type": "policy" or "unknown",
+  "abstention_reason": null or "insufficient_evidence"
+}]}
+
+ALLOWED CONCEPTS:
+- ontony:Condition
+- ontony:Coverage
+- ontony:Deductible
+- ontony:EffectivePeriod
+- ontony:Endorsement
+- ontony:Exclusion
+- ontony:InsurancePolicy
+- ontony:Insured
+- ontony:InsuredProperty
+- ontony:Insurer
+- ontony:Jurisdiction
+- ontony:Limit
+- ontony:MonetaryAmount
+- ontony:Policyholder
+
+ALLOWED RELATIONS:
+- ontony:coverage_applies_to_insured_property (ontony:Coverage -> ontony:InsuredProperty)
+- ontony:coverage_has_condition (ontony:Coverage -> ontony:Condition)
+- ontony:coverage_has_deductible (ontony:Coverage -> ontony:Deductible)
+- ontony:coverage_has_exclusion (ontony:Coverage -> ontony:Exclusion)
+- ontony:coverage_has_limit (ontony:Coverage -> ontony:Limit)
+- ontony:endorsement_modifies_policy (ontony:Endorsement -> ontony:InsurancePolicy)
+- ontony:policy_has_coverage (ontony:InsurancePolicy -> ontony:Coverage)
+- ontony:policy_has_endorsement (ontony:InsurancePolicy -> ontony:Endorsement)
+- ontony:policy_has_insured (ontony:InsurancePolicy -> ontony:Insured)
+- ontony:policy_has_insurer (ontony:InsurancePolicy -> ontony:Insurer)
+
+RULES:
+- Positive means the chunk explicitly supports the candidate association.
+- For a positive decision, evidence_quote must identify both the candidate policy and the
+  candidate coverage; an unrelated positive statement elsewhere in the chunk is insufficient.
+- Negative means the chunk explicitly excludes the candidate association, with exclusion
+  wording such as "does not include" or "not included".
+- For a negative decision, evidence_quote must contain the candidate policy, the candidate
+  coverage and the explicit exclusion wording. Never quote only a generic status line such
+  as "Status: not included".
+- Unknown means the chunk does not resolve the candidate association. Return status
+  "abstained", polarity "unknown", modality "unknown", attribution_type "unknown",
+  abstention_reason "insufficient_evidence", predicate null, object_concept_id null,
+  object_surface null and object_label null. Do not include any asserted relationship fields.
+- For unknown, evidence_quote must identify the candidate policy and coverage and state the
+  uncertainty; a generic statement that does not name them is insufficient.
+- A missing relationship is never negative.
+- evidence_quote must be an exact contiguous substring of the source chunk.
+- Evidence must be self-contained. If the supporting line omits the candidate policy or
+  coverage, expand the contiguous quote to include adjacent line(s) that name them.
+- For labelled schedule or certificate text, include all lines from the policy name through
+  the disposition.
+- For FAQ text, include the question line and the answer line.
+- Never return only a bare status line such as "Status: not included" or
+  "Coverage status: included".
+- The SOURCE CHUNK in this task is short. Prefer copying the complete SOURCE CHUNK
+  verbatim as evidence_quote. Do not shorten it to a status line or an answer line.
+- Preserve original line breaks exactly, including the line break between an FAQ question
+  and its answer. Do not concatenate lines.
+- If you use a shorter quote, it must still contain BOTH candidate strings verbatim.
+- Do not invent facts, concepts, predicates, policy IDs, coverage IDs or evidence.
+- Return JSON only. Do not return Markdown or explanations.
+
+EXAMPLES:
+Negative WRONG evidence_quote: "Status: not included" (does not name the candidates).
+Negative RIGHT evidence_quote:
+"Policy: Policy A
+Coverage: coverage C
+Status: not included"
+Negative full JSON:
+{"assertions":[{"status":"asserted","subject_concept_id":"ontony:InsurancePolicy","subject_surface":"Policy A","subject_label":"Policy A","predicate":"ontony:policy_has_coverage","object_concept_id":"ontony:Coverage","object_surface":"coverage C","object_label":"coverage C","polarity":"negative","modality":"actual","evidence_quote":"Policy: Policy A
+Coverage: coverage C
+Status: not included","attribution_type":"policy","abstention_reason":null}]}
+
+Unknown WRONG evidence_quote: "The excerpt does not state whether coverage C is included." (omits the policy).
+Unknown RIGHT evidence_quote:
+"Q: Does Policy A include coverage C?
+A: The excerpt does not state whether coverage C is included."
+Unknown full JSON:
+{"assertions":[{"status":"abstained","subject_concept_id":"ontony:InsurancePolicy","subject_surface":"Policy A","subject_label":"Policy A","predicate":null,"object_concept_id":null,"object_surface":null,"object_label":null,"polarity":"unknown","modality":"unknown","evidence_quote":"Q: Does Policy A include coverage C?
+A: The excerpt does not state whether coverage C is included.","attribution_type":"unknown","abstention_reason":"insufficient_evidence"}]}
+
+CANDIDATE:
+Policy: Dwelling policy HOME-0002-A
+Coverage: contents coverage
+
+SOURCE CHUNK:
+Policy: Dwelling policy HOME-0002-A
+Coverage: contents coverage
+Status: not included
+Insured property: insured property 0002
+~~~~
+
+**Serialization note:** the rendered examples above display multi-line evidence values with literal line breaks inside quoted JSON strings. A strict JSON string must represent those line breaks with the JSON escape sequence consisting of a backslash followed by the letter n. The prompt rendering is reproduced as supplied so readers can inspect the actual instructional text; implementations should verify the raw prompt bytes and keep JSON-valid output examples in their regression fixtures. The model's accepted output is not replaced here with a reconstructed or normalized response.
 
 ## References
 
 - **[ON-REPO]** Ontony baseline `76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3`: [`TASK21_V04_SEMANTIC_AUDIT.md`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/docs/experiments/TASK21_V04_SEMANTIC_AUDIT.md), [`TASK20_V04_OFFLINE_EXPERIMENT.md`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/docs/experiments/TASK20_V04_OFFLINE_EXPERIMENT.md), [`TASK77_TABLE_HEADER_RECONSTRUCTION.md`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/docs/experiments/TASK77_TABLE_HEADER_RECONSTRUCTION.md), [`TASK14_QLORA_PILOT.md`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/docs/experiments/TASK14_QLORA_PILOT.md), and [`run_qlora.py`](https://github.com/synanton/ontony/blob/76cfd993d0bd54dc2bc08e41c757c4ca89cd1af3/deployments/homelab/training/run_qlora.py). Teacher-run report: [`TEACHER_PILOT_RUN_V04.md` at sibling commit `324b330`](https://github.com/synanton/ontony/blob/324b33052cfb2e1436c849fb9563608d6fefdc64/docs/experiments/TEACHER_PILOT_RUN_V04.md).
 - **[GL-REPO]** GraphLab, pinned commit `eb298dc14454e67392193dc59b0a81c5170beeb4`: [`e1-representation-comparison.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/e1-representation-comparison.md), [`e1-stage2-shortfall.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/e1-stage2-shortfall.md), [`dp3-live-run-2.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/dp3-live-run-2.md), [`dp3-independent-review.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/dp3-independent-review.md), [`vs2-query-maintenance.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/vs2-query-maintenance.md), [`vs2-identity-reasoning.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/vs2-identity-reasoning.md), and [`vs2-real-reextraction.md`](https://github.com/synanton/graphlab/blob/eb298dc14454e67392193dc59b0a81c5170beeb4/docs/research/vs2-real-reextraction.md).
+- **Qwen development record:** Ontony [PR #176](https://github.com/synanton/ontony/pull/176), commit `80e5225`, records the v0.8.0 prompt alignment, pinned Qwen runtime, preserved invalid generations, and 432-test CI result. The development result is not an independent evaluation.
 - **[RES-GHANEM-2025]** Hussam Ghanem and Christophe Cruz, “Fine-tuning or prompting on LLMs: evaluating knowledge graph construction task,” *Frontiers in Big Data* (2025), DOI [`10.3389/fdata.2025.1505877`](https://doi.org/10.3389/fdata.2025.1505877). Read from the supplied reader edition `synanton/evaluating-kg-construction.epub`, `ch004.xhtml`–`ch006.xhtml`; primary research for its own task, not for ontology interpretation or Ontony reproduction.
 
 

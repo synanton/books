@@ -14,6 +14,14 @@ The books distinguish the authority of a claim from the execution status of an e
 | Recorded result | A preserved report exists; reproduction is separately stated. |
 | Contract-only | Data contracts and fixtures exist without a complete processing engine. |
 | Design-only | Proposed behavior without a current implementation claim. |
+| GA | Official product documentation confirms general availability in stated scope; region/SKU qualifications apply. |
+| Preview / Beta | Limited availability; behavior, APIs, limits, and pricing may change; not production-equivalent by default. |
+| Experimental | Research code, early access, branch, or prototype capability. |
+| Documented | Vendor or project documentation describes the capability; the book team did not independently test it. |
+| Tested | Book team reproduced the workflow with recorded environment and date. |
+| Recorded | Preserved historical result; reproduction on the current checkout/tenant is stated separately. |
+| Planned | Roadmap or announcement; never described as implemented. |
+| Independent assessment | Book team's reasoned fit evaluation with stated criteria. |
 
 ## Example verification
 
@@ -35,3 +43,7 @@ A passing schema, JSONL parser, SHACL validation, or graph constraint check does
 - Content Extractor: `c58a097c3a6bb0744b3ea929a5a8a5512375d72e`, branch `main`.
 
 Repository documentation is task- and date-scoped. Later task reports can supersede older README status statements, but recorded results are not automatically current reproductions.
+
+## Product status and quick starts
+
+Volume III product claims retain the product and maturity labels above. A product quick start recorded as **Documented walkthrough** means the steps follow official documentation and were not independently executed for this draft. The vendor-neutral Northstar labs in `examples/enterprise-context-ecosystem/` are **Tested** only for the exact recorded environment and synthetic data in that example's `VERIFICATION.md`.

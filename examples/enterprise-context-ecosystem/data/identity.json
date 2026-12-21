@@ -1,0 +1,35 @@
+{
+  "checked_at": "2026-12-21",
+  "canonical_entities": [
+    {
+      "canonical_id": "ENT-500",
+      "display_name": "Northwind GmbH",
+      "aliases": [
+        {"source_system": "crm", "source_key": "C-1042"},
+        {"source_system": "erp", "source_key": "000991"}
+      ],
+      "match": {"method": "deterministic", "rule": "tax_id_and_normalized_name", "score": 1.0, "status": "active"},
+      "survivorship": {"legal_name": "erp", "owner": "crm"}
+    },
+    {
+      "canonical_id": "ENT-600",
+      "display_name": "Blue Harbor Ltd",
+      "aliases": [
+        {"source_system": "crm", "source_key": "C-2001"},
+        {"source_system": "erp", "source_key": "000777"}
+      ],
+      "match": {"method": "deterministic", "rule": "tax_id", "score": 1.0, "status": "active"},
+      "survivorship": {"legal_name": "erp", "owner": "crm"}
+    }
+  ],
+  "review_queue": [
+    {
+      "candidate_id": "C-9001",
+      "candidate_source": "support",
+      "candidate_key": "S-77",
+      "possible_canonical_id": "ENT-500",
+      "match": {"method": "fuzzy", "signal": "email_domain_and_invoice_ref", "score": 0.62, "status": "needs_review"},
+      "reason": "Fuzzy candidate must not auto-merge without steward approval."
+    }
+  ]
+}

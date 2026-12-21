@@ -1,0 +1,27 @@
+digraph palantir_ontology {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.25", ranksep="0.34", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  data [label="Source data / pipelines", fillcolor="#F0F4F8", color="#486581"];
+  obj [label="Object types + properties\nAccount · Invoice · Ticket", fillcolor="#EEF0F3", color="#334E68"];
+  link [label="Link types\nbilled_to · concerns · owned_by", fillcolor="#EEF0F3", color="#334E68"];
+  func [label="Functions / derived properties", fillcolor="#EAF2FB", color="#1D4ED8"];
+  action [label="Action types\npreconditions · parameters", fillcolor="#EAF5EA", color="#2F6B3A"];
+  security [label="Object / property / action security\nmarkings · roles · user identity", fillcolor="#E8EDF5", color="#174A7E"];
+  aip [label="AIP / agent\nquery · propose action", fillcolor="#F3F0FA", color="#6B4FA0"];
+  external [label="External systems\nside effects + idempotency", fillcolor="#E8F3F1", color="#0F766E"];
+  audit [label="Audit trail\nwho · what · when · evidence", fillcolor="#FFF4E6", color="#B45309"];
+
+  data -> obj;
+  obj -> link;
+  obj -> func;
+  link -> action;
+  action -> aip [dir=both, label="propose / execute"];
+  security -> obj [style=dotted];
+  security -> action [style=dotted];
+  aip -> action;
+  action -> external [label="governed write"];
+  action -> audit [style=dashed];
+  aip -> audit [style=dotted];
+}

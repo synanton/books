@@ -1,0 +1,29 @@
+digraph control_data_plane {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep=0.24, ranksep=0.30, size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  subgraph cluster_control {
+    label="Control plane"; color="#174A7E"; fontcolor="#174A7E"; style="rounded,dashed";
+    defs [label="Definitions + models\nversion · owner", fillcolor="#E8EDF5", color="#174A7E"];
+    review [label="Review + publish\ndraft → approve → version", fillcolor="#E8EDF5", color="#174A7E"];
+    policy [label="Policy configuration\nowner · role · purpose · row/field", fillcolor="#E8EDF5", color="#174A7E"];
+    publish [label="Published release bundle\nontology · semantics · tools · policy", fillcolor="#EAF5EA", color="#2F6B3A"];
+    defs -> review -> publish;
+    policy -> publish;
+  }
+  subgraph cluster_data {
+    label="Data plane"; color="#0F766E"; fontcolor="#0F766E"; style="rounded,dashed";
+    caller [label="Caller identity\nuser / workload / purpose", fillcolor="#E8F3F1", color="#0F766E"];
+    query [label="Query + retrieval\nsemantic · graph · search", fillcolor="#E6F6FA", color="#0E7490"];
+    enforce [label="Enforce current policy\npre-ranking · revocation-aware", fillcolor="#FDECEC", color="#B42318"];
+    response [label="Response + evidence\nversion · as-of · citations", fillcolor="#F3F0FA", color="#6B4FA0"];
+    audit [label="Audit + telemetry", fillcolor="#F0F4F8", color="#486581"];
+    caller -> query -> enforce -> response -> audit;
+  }
+
+  publish -> caller [style=invis];
+  publish -> enforce [label="effective version + policy"];
+  response -> policy [label="feedback / incidents", style=dotted, constraint=false];
+  audit -> review [label="evidence for review", style=dotted, constraint=false];
+}

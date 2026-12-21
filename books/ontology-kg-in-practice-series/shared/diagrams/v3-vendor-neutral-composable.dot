@@ -1,0 +1,20 @@
+digraph vendor_neutral_composable {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep=0.24, ranksep=0.28, size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A44"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  sources [label="Sources + evidence\nconnectors · versions · ACL", fillcolor="#E8F3F1", color="#0F766E"];
+  metrics [label="Semantic / metrics authority\ndbt · warehouse semantic layer", fillcolor="#EAF2FB", color="#1D4ED8"];
+  onto [label="Ontology authority\ntypes · relations · constraints", fillcolor="#EAF2FB", color="#1D4ED8"];
+  identity [label="Identity resolution\ncanonical IDs · crosswalk", fillcolor="#E8EDF5", color="#174A7E"];
+  projections [label="Graph / search projections\nrebuildable + provenance", fillcolor="#EEF0F3", color="#334E68"];
+  policy [label="Identity + policy\ncaller delegated · revocation", fillcolor="#FDECEC", color="#B42318"];
+  tools [label="MCP / API tools\nbounded · versioned", fillcolor="#F3F0FA", color="#6B4FA0"];
+  actions [label="Governed action services\napproval · idempotency · audit", fillcolor="#EAF5EA", color="#2F6B3A"];
+  eval [label="Evaluation + operations\ngolden set · telemetry · exit tests", fillcolor="#FFF4E6", color="#B45309"];
+
+  sources -> metrics -> onto -> identity -> projections -> tools -> actions;
+  policy -> tools [style=dotted, constraint=false];
+  eval -> tools [label="quality gate", style=dotted];
+  actions -> sources [label="side effects", style=dashed];
+}

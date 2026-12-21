@@ -30,3 +30,14 @@ All figures are source-controlled Graphviz files under `books/ontology-kg-in-pra
 ```
 
 The publisher rewrites image paths for the assembled book and selects SVG for HTML/EPUB, PDF for print, and PNG for DOCX.
+
+## EPUB and narrow-screen layout
+
+EPUB readers present figures in a narrow reflowable column. Optimize diagrams for vertical reading:
+
+- Prefer `rankdir=TB` for flows, lifecycles, layers, and multi-step paths in Volume III. Avoid long left-to-right chains; they shrink to unreadable text on 4–6 inch screens.
+- Keep the natural Graphviz width at or below about 6 inches (roughly 430 pt in the rendered SVG) and aim for a width/height ratio near 0.7–1.5. Tall diagrams may scroll on e-readers; wide diagrams become tiny.
+- Break long labels across lines and use compact node text rather than many side-by-side siblings. Group sibling items into two-column rows only when the resulting width stays narrow.
+- Use the shared style (`DejaVu Sans`, 10 pt node text, restrained fills) and check the generated SVG dimensions after changing `.dot` sources.
+- The publisher embeds SVG for HTML/EPUB, PDF for print, and PNG for DOCX; verify each derivative still meets the layout goal.
+- Run `python3 publishers/build_diagrams.py` and inspect the SVG width/height before rebuilding books.

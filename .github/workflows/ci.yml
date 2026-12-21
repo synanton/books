@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Test labs and build all three volumes
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install publication prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pandoc graphviz poppler-utils \
+            texlive-xetex texlive-latex-base texlive-latex-recommended \
+            texlive-latex-extra texlive-fonts-recommended lmodern \
+            fonts-dejavu-core
+          pandoc --version | head -n 1
+          dot -V
+
+      - name: Run Northstar companion labs
+        working-directory: examples/enterprise-context-ecosystem
+        run: |
+          python3 run_lab.py
+          python3 -m unittest discover -s tests -v
+
+      - name: Build and validate all three volumes
+        run: python3 publishers/build_books.py
+
+      - name: Verify three-volume release outputs
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("dist/build-report.json").read_text(encoding="utf-8"))
+          expected = {
+              "volume-1-generic-demo": 16,
+              "volume-2-synanton": 20,
+              "volume-3-enterprise-context-ecosystem": 24,
+          }
+          assert set(report["volumes"]) == set(expected), report["volumes"].keys()
+          for volume_id, chapters in expected.items():
+              item = report["volumes"][volume_id]
+              assert item["chapter_count"] == chapters, (volume_id, item["chapter_count"])
+              assert item["word_count_markdown"] > 5000, volume_id
+              assert item["diagram_count"] >= 10, (volume_id, item["diagram_count"])
+              for fmt in ("markdown", "html", "epub", "docx", "pdf"):
+                  path = Path(item["files"][fmt]["path"])
+                  assert path.is_file() and path.stat().st_size > 0, path
+          v3 = report["volumes"]["volume-3-enterprise-context-ecosystem"]
+          assert v3["chapter_count"] == 24
+          assert v3["diagram_count"] >= 25
+          assert report["product_records"] >= 10
+          print("Verified 3 volumes:", ", ".join(f"{k}={v['chapter_count']} chapters" for k, v in report["volumes"].items()))
+          PY
+
+      - name: Upload publication artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: book-release-dist
+          path: |
+            dist/volume-*.pdf
+            dist/volume-*.epub
+            dist/volume-*.html
+            dist/volume-*.docx
+            dist/volume-*.md
+            dist/BUILD.md
+            dist/build-report.json
+            examples/enterprise-context-ecosystem/build/report.json
+          if-no-files-found: error
+          retention-days: 30

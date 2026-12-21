@@ -1,0 +1,29 @@
+digraph semantic_vs_ontology_vs_action {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.28", ranksep="0.36", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.13,0.06", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  subgraph cluster_analytics {
+    label="Analytical question"; color="#1D4ED8"; fontcolor="#1D4ED8"; style="rounded,dashed";
+    metric [label="Semantic view + metric\nrecognized_revenue\ngrain · filter · as-of", fillcolor="#EAF2FB", color="#1D4ED8"];
+    sql [label="Validated SQL / metric query", fillcolor="#EAF2FB", color="#1D4ED8"];
+    metric -> sql;
+  }
+  subgraph cluster_ontology {
+    label="Entity and relationship question"; color="#334E68"; fontcolor="#334E68"; style="rounded,dashed";
+    types [label="Ontology types + constraints\nAccount · Invoice · Ticket", fillcolor="#EEF0F3", color="#334E68"];
+    inst [label="Graph instances + paths\nbilled_to · concerns", fillcolor="#EEF0F3", color="#334E68"];
+    types -> inst;
+  }
+  subgraph cluster_action {
+    label="Operational question"; color="#2F6B3A"; fontcolor="#2F6B3A"; style="rounded,dashed";
+    pre [label="Preconditions\nstate · threshold · permission", fillcolor="#EAF5EA", color="#2F6B3A"];
+    act [label="Action + approval + audit\nIssueGoodwillCredit", fillcolor="#EAF5EA", color="#2F6B3A"];
+    pre -> act;
+  }
+
+  inst -> metric [label="link entity grain", style=dashed];
+  types -> pre [label="constraint + policy", style=dotted];
+  sql -> act [label="evidence for proposal", style=dashed];
+  act -> inst [label="new state + audit", style=dotted];
+}
