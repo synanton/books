@@ -27,7 +27,7 @@ The current publication is a standalone three-volume series. It is separate from
 A progressive, standards-first tutorial organized into five parts: foundations and knowledge modeling; source evidence and semantic interpretation; identity, normalization, and validation; provenance, retrieval, and evaluation; and adaptation, evolution, and compositional graphs. It builds a small synthetic insurance knowledge product across 18 chapters.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-1-generic-demo/index.md)
-- [Download PDF](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.html) · [DOCX](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.docx) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.md)
+- [Download PDF](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.html) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.md)
 
 <details>
 <summary>Volume I at a glance</summary>
@@ -46,7 +46,7 @@ A progressive, standards-first tutorial organized into five parts: foundations a
 An evidence-disciplined engineering case study of the Synanton knowledge lifecycle. It examines component responsibilities, SCEP contracts, Ontony extraction and interpretation, GraphLab document graphs and projections, adapters, temporal behavior, security, retrieval, evaluation, and integration gaps.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-2-synanton/index.md)
-- [Download PDF](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.html) · [DOCX](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.docx) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.md)
+- [Download PDF](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.html) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-2-synanton-knowledge-engineering.md)
 
 <details>
 <summary>Volume II at a glance</summary>
@@ -63,7 +63,7 @@ An evidence-disciplined engineering case study of the Synanton knowledge lifecyc
 A product-oriented, evidence-labelled field guide to the enterprise context ecosystem. It compares semantic layers, catalogs, ontologies, graphs, context engines, agent runtimes, and operational action models; gives each product an overview, pros/cons, limitations, quick-start path, and newcomer guidance; and connects everything to the synthetic Northstar labs.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/index.md)
-- Download links will resolve after the next published release: `volume-3-enterprise-context-ecosystem.pdf`, `.epub`, `.html`, `.docx`, and `.md`.
+- Download links will resolve after the next published release: `volume-3-enterprise-context-ecosystem.pdf`, `.epub`, `.html`, and `.md`.
 
 <details>
 <summary>Volume III at a glance</summary>
@@ -88,7 +88,7 @@ Open the PDF or EPUB links above. The generated Markdown editions are also avail
 
 GitHub Actions validates relevant pull requests and rebuilds all three volumes after changes reach `main` using [`.github/workflows/build-books.yml`](.github/workflows/build-books.yml). The build workflow runs the Northstar companion labs, builds and validates all volumes, checks product registries and publication outputs, and retains the generated editions as 30-day workflow artifacts.
 
-To publish downloadable editions, create and push a version tag such as `v0.1.0`. The existing [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) workflow rebuilds all three volumes from that exact tagged commit, validates the exact expected volume/format pairs (15 files), and attaches PDF, EPUB, HTML, DOCX, and Markdown editions to a GitHub Release whose title matches the tag. It can also be manually dispatched with an explicit short `release_version` input to rebuild an existing release, and removes obsolete optional assets while preserving the publication files. Generated binaries are not committed to the source branch. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
+To publish downloadable editions, create and push a version tag such as `v0.1.0`. The existing [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) workflow rebuilds all three volumes from that exact tagged commit, validates the exact expected volume/format pairs (12 files), and attaches PDF, EPUB, HTML, and Markdown editions to a GitHub Release whose title matches the tag. It can also be manually dispatched with an explicit short `release_version` input to rebuild an existing release, and removes obsolete optional assets while preserving the publication files. Generated binaries are not committed to the source branch. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
 
 ### Rebuild the publications
 
@@ -143,7 +143,7 @@ The recorded execution details and limitations are in [`VERIFICATION.md`](exampl
 | `knowledge-base/repository-status/` | Pinned repository baselines and implementation-maturity notes. |
 | `knowledge-base/products/` | Volume III product catalog and date-scoped release-status snapshots. |
 | `publishers/` | Book assembly, diagram rendering, styling, and validation tools. |
-| `dist/` | Generated Markdown, HTML, EPUB, DOCX, PDF editions, diagrams, and build reports. |
+| `dist/` | Generated Markdown, HTML, EPUB, PDF editions, diagrams, and build reports. |
 | `synanton/` | Earlier research guides and source materials retained in the workspace. |
 | `ebook_plan.md` | Broader proposed Ebook Agent Builder and original three-volume plan. |
 

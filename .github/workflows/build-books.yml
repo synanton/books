@@ -86,9 +86,9 @@ jobs:
                   "chapters": 24,
               },
           }
-          formats = {"pdf": "pdf", "epub": "epub", "html": "html", "docx": "docx", "md": "markdown"}
+          formats = {"pdf": "pdf", "epub": "epub", "html": "html", "md": "markdown"}
           assert set(report["volumes"]) == set(expected_volumes), sorted(report["volumes"])
-          assert len(expected_volumes) * len(formats) == 15
+          assert len(expected_volumes) * len(formats) == 12
           for volume_id, expected in expected_volumes.items():
               item = report["volumes"][volume_id]
               assert item["chapter_count"] == expected["chapters"], volume_id
@@ -98,7 +98,7 @@ jobs:
                   assert path.is_file() and path.stat().st_size > 0, path
           assert report["volumes"]["volume-3-enterprise-context-ecosystem"]["diagram_count"] >= 25
           assert report["product_records"] >= 10
-          print("Verified 15 publication outputs across 3 volumes")
+          print("Verified 12 publication outputs across 3 volumes")
           PY
 
       - name: Upload generated editions and build report
@@ -109,7 +109,6 @@ jobs:
             dist/*.md
             dist/*.html
             dist/*.epub
-            dist/*.docx
             dist/*.pdf
             dist/BUILD.md
             dist/build-report.json

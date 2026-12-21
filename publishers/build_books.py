@@ -507,9 +507,8 @@ def pandoc_base() -> list[str]:
 def build_formats(volume: Volume, markdown_path: Path) -> dict:
     html_path = DIST / f"{volume.stem}.html"
     epub_path = DIST / f"{volume.stem}.epub"
-    docx_path = DIST / f"{volume.stem}.docx"
     pdf_path = DIST / f"{volume.stem}.pdf"
-    for path in (html_path, epub_path, docx_path, pdf_path):
+    for path in (html_path, epub_path, pdf_path):
         path.unlink(missing_ok=True)
 
     commands: list[str] = []
@@ -533,10 +532,6 @@ def build_formats(volume: Volume, markdown_path: Path) -> dict:
     ]
     run(epub_cmd, cwd=DIST)
     commands.append(" ".join(epub_cmd))
-
-    docx_cmd = [*pandoc_base(), f"--output={docx_path}", str(markdown_path)]
-    run(docx_cmd, cwd=DIST)
-    commands.append(" ".join(docx_cmd))
 
     pdf_cmd = [
         *pandoc_base(),
@@ -568,14 +563,12 @@ def build_formats(volume: Volume, markdown_path: Path) -> dict:
             "markdown": str(markdown_path.relative_to(ROOT)),
             "html": str(html_path.relative_to(ROOT)),
             "epub": str(epub_path.relative_to(ROOT)),
-            "docx": str(docx_path.relative_to(ROOT)),
             "pdf": str(pdf_path.relative_to(ROOT)),
         },
         "paths": {
             "markdown": markdown_path,
             "html": html_path,
             "epub": epub_path,
-            "docx": docx_path,
             "pdf": pdf_path,
         },
         "commands": commands,
@@ -657,23 +650,6 @@ def validate_epub(path: Path, volume: Volume) -> list[str]:
     except zipfile.BadZipFile:
         errors.append("invalid EPUB ZIP archive")
     return errors
-
-
-def validate_docx(path: Path, volume: Volume) -> list[str]:
-    try:
-        with zipfile.ZipFile(path) as archive:
-            names = archive.namelist()
-            errors = []
-            if "word/document.xml" not in names:
-                errors.append("missing word/document.xml")
-            media = [name for name in names if name.startswith("word/media/")]
-            if len(media) < MIN_DIAGRAMS[volume.number]:
-                errors.append(
-                    f"DOCX contains {len(media)} media files; expected at least {MIN_DIAGRAMS[volume.number]}"
-                )
-            return errors
-    except zipfile.BadZipFile:
-        return ["invalid DOCX ZIP archive"]
 
 
 def validate_pdf(path: Path, volume: Volume) -> tuple[list[str], dict]:
@@ -785,7 +761,6 @@ def main() -> int:
         format_errors = {
             "html": validate_html(output["paths"]["html"], volume),
             "epub": validate_epub(output["paths"]["epub"], volume),
-            "docx": validate_docx(output["paths"]["docx"], volume),
         }
         pdf_errors, pdf_info = validate_pdf(output["paths"]["pdf"], volume)
         format_errors["pdf"] = pdf_errors
@@ -817,7 +792,6 @@ def main() -> int:
                 "markdown": "passed",
                 "html": "passed",
                 "epub_structural": "passed",
-                "docx_structural": "passed",
                 "pdf": "passed",
             },
         }
@@ -875,7 +849,7 @@ def main() -> int:
     lines.append(
         "The build rendered every Graphviz source in SVG, PDF, and PNG; validated chapter counts, "
         "required section headings, balanced code fences, source-ID resolution, local links, diagram "
-        "assets, assembled chapter numbering, embedded HTML/EPUB/DOCX images, and PDF page/text/image extraction."
+        "assets, assembled chapter numbering, embedded HTML/EPUB images, and PDF page/text/image extraction."
     )
     lines.extend(["", "## Limitations", ""])
     lines.extend(f"- {item}" for item in report["limitations"])

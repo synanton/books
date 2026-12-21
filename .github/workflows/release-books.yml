@@ -80,7 +80,7 @@ jobs:
             "volume-2-from-documents-to-trusted-knowledge"
             "volume-3-enterprise-context-ecosystem"
           )
-          formats=(pdf epub html docx md)
+          formats=(pdf epub html md)
 
           for volume in "${expected_volumes[@]}"; do
             for format in "${formats[@]}"; do
@@ -94,8 +94,8 @@ jobs:
           done
 
           count=$(find release-assets -maxdepth 1 -type f | wc -l)
-          if [[ "${count}" -ne 15 ]]; then
-            echo "Expected exactly 15 publication files (three volumes x five formats); found ${count}."
+          if [[ "${count}" -ne 12 ]]; then
+            echo "Expected exactly 12 publication files (three volumes x four formats); found ${count}."
             exit 1
           fi
 
@@ -109,9 +109,9 @@ jobs:
               "volume-2-synanton": "volume-2-from-documents-to-trusted-knowledge",
               "volume-3-enterprise-context-ecosystem": "volume-3-enterprise-context-ecosystem",
           }
-          formats = {"pdf": "pdf", "epub": "epub", "html": "html", "docx": "docx", "md": "markdown"}
+          formats = {"pdf": "pdf", "epub": "epub", "html": "html", "md": "markdown"}
           assert set(report["volumes"]) == set(expected_volumes), sorted(report["volumes"])
-          assert len(expected_volumes) * len(formats) == 15
+          assert len(expected_volumes) * len(formats) == 12
           for volume_id, stem in expected_volumes.items():
               item = report["volumes"][volume_id]
               for extension, report_key in formats.items():
@@ -119,7 +119,7 @@ jobs:
                   assert path.name == f"{stem}.{extension}", path
                   asset = Path("release-assets") / path.name
                   assert asset.is_file() and asset.stat().st_size > 0, asset
-          print("Verified 15 publication assets across 3 volumes")
+          print("Verified 12 publication assets across 3 volumes")
           PY
 
       - name: Remove optional assets from an existing release
@@ -131,7 +131,7 @@ jobs:
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
             while IFS= read -r asset; do
               case "${asset}" in
-                volume-*.pdf|volume-*.epub|volume-*.html|volume-*.docx|volume-*.md)
+                volume-*.pdf|volume-*.epub|volume-*.html|volume-*.md)
                   ;;
                 *)
                   echo "Removing optional release asset: ${asset}"
@@ -161,7 +161,7 @@ jobs:
 
             - Source tag: ${{ env.RELEASE_TAG }}
             - Build validation: passed
-            - Published formats: PDF, EPUB, HTML, DOCX, Markdown (3 volumes x 5 formats = 15 files)
+            - Published formats: PDF, EPUB, HTML, Markdown (3 volumes x 4 formats = 12 files)
 
             These volumes remain technical drafts pending the independent human review described in the repository publication policy.
           files: release-assets/*
