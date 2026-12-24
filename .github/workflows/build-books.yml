@@ -75,7 +75,7 @@ jobs:
           expected_volumes = {
               "volume-1-generic-demo": {
                   "stem": "volume-1-from-documents-to-trustworthy-knowledge-graphs",
-                  "chapters": 19,
+                  "chapters": 18,
               },
               "volume-2-synanton": {
                   "stem": "volume-2-from-documents-to-trusted-knowledge",
@@ -87,7 +87,7 @@ jobs:
               },
               "volume-4-domain-adaptive-intelligence": {
                 "stem": "volume-4-domain-adaptive-intelligence",
-                "chapters": 18,
+                "chapters": 19,
               },
           }
           formats = {"pdf": "pdf", "epub": "epub", "html": "html", "md": "markdown"}
