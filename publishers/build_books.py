@@ -111,7 +111,7 @@ VOLUMES = (
             "evidence-bearing insurance knowledge graph with RDF, SKOS, OWL, "
             "SPARQL, SHACL, and PROV-O."
         ),
-        expected_chapters=19,
+        expected_chapters=18,
         stem="volume-1-from-documents-to-trustworthy-knowledge-graphs",
     ),
     Volume(
@@ -154,7 +154,7 @@ VOLUMES = (
             "engineering, fine-tuning, distillation, evaluation, model governance, "
             "and continuous improvement."
         ),
-        expected_chapters=18,
+        expected_chapters=19,
         stem="volume-4-domain-adaptive-intelligence",
     ),
 )
