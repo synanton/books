@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble, validate, and publish the three-book series.
+"""Assemble, validate, and publish the four-book series.
 
 The script uses only the Python standard library for discovery and validation,
 then invokes locally installed Pandoc and XeLaTeX.
@@ -43,7 +43,7 @@ RELEASE_VERSION = (
     or ""
 ).strip()
 DISPLAY_DATE = f"Release {RELEASE_VERSION} · {TODAY}" if RELEASE_VERSION else TODAY
-MIN_DIAGRAMS = {1: 10, 2: 15, 3: 25}
+MIN_DIAGRAMS = {1: 10, 2: 15, 3: 25, 4: 0}
 
 REQUIRED_SECTIONS = (
     "learning objectives",
@@ -141,6 +141,21 @@ VOLUMES = (
         ),
         expected_chapters=24,
         stem="volume-3-enterprise-context-ecosystem",
+    ),
+    Volume(
+        volume_id="volume-4-domain-adaptive-intelligence",
+        number=4,
+        title="Domain Adaptive Intelligence",
+        subtitle="Engineering Domain-Specific Document Intelligence with Specialized Models, Expert Feedback, and Controlled Learning",
+        description=(
+            "A practical engineering guide to domain-adaptive document intelligence: "
+            "multimodal parsing, ontology- and schema-guided extraction, specialized "
+            "small models, large-model teacher supervision, human review, dataset "
+            "engineering, fine-tuning, distillation, evaluation, model governance, "
+            "and continuous improvement."
+        ),
+        expected_chapters=18,
+        stem="volume-4-domain-adaptive-intelligence",
     ),
 )
 
@@ -814,7 +829,7 @@ def main() -> int:
     report["limitations"] = [
         "EPUBCheck is not installed. EPUB validation is structural (ZIP, package, navigation, metadata, XHTML presence), not full conformance.",
         "PDF verification checks page count and extractable text with pdfinfo/pdftotext; it does not establish visual perfection.",
-        "All three volumes remain technical drafts until independent human editorial and technical approval.",
+        "All four volumes remain technical drafts until independent human editorial and technical approval.",
         "Volume III product status and quick starts are date-scoped documentation reviews; no cloud tenant walkthrough is claimed as independently executed, while the vendor-neutral Northstar labs are tested in the repository.",
     ]
     (DIST / "build-report.json").write_text(
