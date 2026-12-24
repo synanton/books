@@ -75,7 +75,7 @@ jobs:
           expected_volumes = {
               "volume-1-generic-demo": {
                   "stem": "volume-1-from-documents-to-trustworthy-knowledge-graphs",
-                  "chapters": 18,
+                  "chapters": 19,
               },
               "volume-2-synanton": {
                   "stem": "volume-2-from-documents-to-trusted-knowledge",
