@@ -67,7 +67,7 @@ jobs:
           python3 run_lab.py
           python3 -m unittest discover -s tests -v
 
-      - name: Build and validate all three volumes
+      - name: Build and validate all four volumes
         run: python publishers/build_books.py
 
       - name: Assemble publication assets
@@ -80,6 +80,7 @@ jobs:
             "volume-1-from-documents-to-trustworthy-knowledge-graphs"
             "volume-2-from-documents-to-trusted-knowledge"
             "volume-3-enterprise-context-ecosystem"
+            "volume-4-domain-adaptive-intelligence"
           )
           formats=(pdf epub html md)
 
@@ -95,8 +96,8 @@ jobs:
           done
 
           count=$(find release-assets -maxdepth 1 -type f | wc -l)
-          if [[ "${count}" -ne 12 ]]; then
-            echo "Expected exactly 12 publication files (three volumes x four formats); found ${count}."
+          if [[ "${count}" -ne 16 ]]; then
+            echo "Expected exactly 16 publication files (four volumes x four formats); found ${count}."
             exit 1
           fi
 
@@ -112,10 +113,11 @@ jobs:
               "volume-1-generic-demo": "volume-1-from-documents-to-trustworthy-knowledge-graphs",
               "volume-2-synanton": "volume-2-from-documents-to-trusted-knowledge",
               "volume-3-enterprise-context-ecosystem": "volume-3-enterprise-context-ecosystem",
+              "volume-4-domain-adaptive-intelligence": "volume-4-domain-adaptive-intelligence",
           }
           formats = {"pdf": "pdf", "epub": "epub", "html": "html", "md": "markdown"}
           assert set(report["volumes"]) == set(expected_volumes), sorted(report["volumes"])
-          assert len(expected_volumes) * len(formats) == 12
+          assert len(expected_volumes) * len(formats) == 16
           for volume_id, stem in expected_volumes.items():
               item = report["volumes"][volume_id]
               for extension, report_key in formats.items():
@@ -126,7 +128,7 @@ jobs:
               markdown = (Path("release-assets") / f"{stem}.md").read_text(encoding="utf-8")
               assert f"Release {release_version}" in markdown, volume_id
               assert f"**Release version:** {release_version}" in markdown, volume_id
-          print("Verified 12 publication assets across 3 volumes with release version " + release_version)
+          print("Verified 16 publication assets across 4 volumes with release version " + release_version)
           PY
 
       - name: Remove optional assets from an existing release
@@ -168,7 +170,7 @@ jobs:
 
             - Source tag: ${{ env.RELEASE_TAG }}
             - Build validation: passed
-            - Published formats: PDF, EPUB, HTML, Markdown (3 volumes x 4 formats = 12 files)
+            - Published formats: PDF, EPUB, HTML, Markdown (4 volumes x 4 formats = 16 files)
 
             These volumes remain technical drafts pending the independent human review described in the repository publication policy.
           files: release-assets/*
