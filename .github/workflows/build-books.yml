@@ -62,10 +62,10 @@ jobs:
           python3 run_lab.py
           python3 -m unittest discover -s tests -v
 
-      - name: Build and validate all three volumes
+      - name: Build and validate all four volumes
         run: python publishers/build_books.py
 
-      - name: Verify three-volume publication contract
+      - name: Verify four-volume publication contract
         run: |
           python3 - <<'PY'
           import json
@@ -85,10 +85,14 @@ jobs:
                   "stem": "volume-3-enterprise-context-ecosystem",
                   "chapters": 24,
               },
+              "volume-4-domain-adaptive-intelligence": {
+                "stem": "volume-4-domain-adaptive-intelligence",
+                "chapters": 18,
+              },
           }
           formats = {"pdf": "pdf", "epub": "epub", "html": "html", "md": "markdown"}
           assert set(report["volumes"]) == set(expected_volumes), sorted(report["volumes"])
-          assert len(expected_volumes) * len(formats) == 12
+          assert len(expected_volumes) * len(formats) == 16
           for volume_id, expected in expected_volumes.items():
               item = report["volumes"][volume_id]
               assert item["chapter_count"] == expected["chapters"], volume_id
@@ -98,7 +102,7 @@ jobs:
                   assert path.is_file() and path.stat().st_size > 0, path
           assert report["volumes"]["volume-3-enterprise-context-ecosystem"]["diagram_count"] >= 25
           assert report["product_records"] >= 10
-          print("Verified 12 publication outputs across 3 volumes")
+          print("Verified 16 publication outputs across 4 volumes")
           PY
 
       - name: Upload generated editions and build report
