@@ -89,7 +89,7 @@ A practical guide to document intelligence that improves through domain semantic
 <details>
 <summary>Volume IV at a glance</summary>
 
-- 18 chapters in five parts.
+- 19 chapters in five parts.
 - Continuous synthetic commercial-insurance case study, with reusable patterns for legal, finance, healthcare administration, and technical documents.
 - Includes conceptual JSON schemas for extraction, review, dataset, training, model, evaluation, routing, and learning-cycle artifacts.
 - Distinguishes teacher-generated silver labels from expert-adjudicated gold labels and accepted domain assertions.
