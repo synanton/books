@@ -250,6 +250,114 @@ Record the result of each drill in a small test report: input fixture, expected 
 
 The lifecycle is not only a training loop; it runs inside a document system with parsing, retrieval, dispatch and storage. Vendor-engineered pipelines show why separation of concerns matters at millions of documents per day: DocuSign describes CPU/GPU separation, a preprocessing cache, context compression and separate live/bulk queues, while reporting large cost improvements for a tiered pipeline [RES-DOCUSIGN-SCALE-ARCH]. Octus reports per-document fan-out jobs and notes that retrieval quality is capped by ingestion quality [RES-OCTUS-DOC-PIPELINE]. A practitioner series on enterprise document intelligence frames the same problem as four bricks—document parsing, question parsing, retrieval and controlled generation—with deterministic dispatch and typed relational artifacts [RES-TDS-DOC-INTEL]. The 2026 document-parsing survey places these engineering choices in a wider research landscape of modular pipelines versus vision-language models and open robustness/efficiency challenges [RES-DOCPARSING-SURVEY-2026]. Chapter 19 develops the deterministic corpus-scale view; the remaining chapters develop the adaptive model lifecycle. The two are complementary: fix parsing and retrieval first where they are the bottleneck, and train models when evidence shows the residual error is learned rather than structural.
 
+## Engineering decision guide: choosing the intervention
+
+The most expensive mistake in a document-intelligence programme is treating every quality problem as a model-training problem. Before selecting a technique, classify the failure: is the source evidence missing, misparsed, semantically undefined, retrievable but ignored, or genuinely a pattern the model has not learned? The answer determines the cheapest intervention that can work.
+
+| Intervention | What it changes | Best starting point | Typical failure mode | Evidence required |
+|---|---|---|---|---|
+| Parser or preprocessing repair | Quality and completeness of evidence | Wrong text, missing table header, bad OCR, wrong reading order | Improving average text while still losing high-value fields | Per-page parser traces, table fixtures, coordinate-level review |
+| Schema and contract repair | Definition of the task and legal outputs | Ambiguous field meaning, inconsistent nulls, unchecked units | Schema-compliant but semantically wrong answers | Versioned task contracts, negative fixtures, validator results |
+| Prompt and instruction design | How a model interprets a bounded task | A capable base model already solves most cases | Prompt drift, brittle examples, overfitting to demonstrations | Frozen prompt version, prompt-only baseline, per-slice scores |
+| Retrieval or deterministic dispatch | Which evidence reaches the model | Long packets, many documents, counts, filters, TOC questions | Retrieving plausible but irrelevant pages; hidden keyword failures | Candidate-set recall, citation precision, route audit logs |
+| Teacher supervision and distillation | Scale and consistency of training labels | Scarce expert labels; a stronger model performs well on gold samples | Teacher errors copied into silver data; cost runs out of control | Teacher–gold agreement, adjudication sample, teacher version pins |
+| Fine-tuning or PEFT | Model behaviour on a stable, well-represented task | Residual errors are learnable and labelled data covers the distribution | Overfitting, catastrophic forgetting, leakage, regression on rare slices | Frozen splits, baseline comparison, slice and calibration results |
+| Human review and active learning | Authority for high-impact or ambiguous cases | Risk asymmetry, conflicts, new document types | Reviewer fatigue, inconsistent rubric, feedback loops that launder errors | Review queue metrics, inter-annotator agreement, adjudication log |
+| Deterministic rules and constraints | Values that must be exact or auditable | Dates, identifiers, monetary bounds, required fields | Rules proliferate without ownership; stale logic | Rule tests, precedence policy, change history |
+
+A useful ordering principle is **upstream before downstream, evidence before optimization**. If a table header is dropped in parsing, a larger teacher or a better fine-tune cannot reliably recover the relationship between `Commercial General Liability` and `USD 2,500,000`. If the task contract never says which coverage row is requested, the model is being asked to guess a business decision. Repair parsing, contract, and evidence resolution first; then establish a prompt-only or off-the-shelf baseline; then decide whether retrieval, teacher supervision, or training addresses the remaining error distribution.
+
+### Worked lifecycle for `doc-00421`
+
+The continuous insurance example makes the stages and their hand-offs concrete. The same synthetic packet appears in the companion fixtures, so each stage can be inspected without a live model.
+
+| Stage | Input | Implementation activity | Artifact and gate |
+|---|---|---|---|
+| 1. Intake | `policy_packet.pdf`, declared document family, tenant and request context | Hash bytes, record MIME and page count, register immutable source version, classify packet family | `source.json` with digest and lineage; reject unsupported or corrupt input |
+| 2. Parse | Immutable source and parser profile | Route text-layer vs scan per page, run OCR/layout/table reconstruction, normalize text without losing coordinates | `parsed/doc-00421.json` with stage trace; fail or flag pages with missing coverage |
+| 3. Define | Policy family, ontology release, business questions | Resolve `coverageLimit` to the intended concept/row, set evidence and status rules, pin task and schema versions | `policy-field-extraction@2.1.0` contract; compatibility tests must pass |
+| 4. Baseline | Parsed evidence plus task contract | Run the current specialized SLM and a deterministic baseline; measure field accuracy, evidence support, abstention and latency by slice | Baseline report tied to parser, model and dataset versions; establish the gap before buying complexity |
+| 5. Teacher escalation | Baseline candidates below route thresholds | Send only uncertain or conflicting candidates to a teacher with retrieved evidence and the strict output schema | Teacher candidate JSON plus proposal; validator records what is supported and what is still unresolved |
+| 6. Human review | Conflicts, high-impact fields, low-confidence spans, sampled accepts | Reviewer sees source page crop, quote, candidate, contract definition and alternate proposals; correction is appended as an event | Adjudication event with reviewer authority, rationale and evidence; high-impact field becomes gold only here |
+| 7. Dataset assembly | Reviewed gold, governed silver, rejected candidates and negatives | Group by packet, deduplicate, split by document/entity/time, pin provenance, freeze a manifest | `ds-2027-01-15` manifest and dataset card; leakage and label-eligibility gates must pass |
+| 8. Adaptation | Frozen training split and candidate training plan | Start with prompt/contract improvements when they suffice; otherwise run PEFT or distillation with an explicit baseline and budget | Training run record with configuration, seeds, checkpoints and cost; no evaluation data in training |
+| 9. Evaluation | Candidate model, frozen gold set and slice policy | Evaluate field metrics, evidence fidelity, calibration, abstention, latency, cost and regressions against the incumbent | Evaluation report with pass/fail gates; failed slices block promotion rather than being averaged away |
+| 10. Registry and release | Passing candidate and approvals | Record model card, dataset lineage, code/environment digest, thresholds, canary plan and rollback target | Immutable model version and promotion decision; only approved versions receive production traffic |
+| 11. Operate | Live requests, routing policy, review queue and monitors | Route by risk and confidence, cache parse artifacts, escalate uncertain cases, monitor drift and queue health | Service telemetry and audit events; alerts trigger review or rollback, not automatic retraining |
+| 12. Learn again | Production errors, new document variants, drift signals and reviewer feedback | Sample and adjudicate a controlled batch, compare new gold against the frozen holdout, propose the next dataset version | Learning-cycle record; retraining is a deliberate release, never an uncontrolled loop |
+
+The table is deliberately explicit about hand-offs. A field does not become gold because a teacher proposed it, a candidate does not become production traffic because its average score improved, and a drift signal does not start training by itself. Each transition has an artifact, a responsible role, and a gate.
+
+### Component responsibilities and interfaces
+
+A practical implementation can begin as one service, but its internal boundaries should already match the lifecycle:
+
+- **Ingestion service:** validates file type, size, malware policy and source permissions; computes the immutable digest; assigns `documentId`; never mutates stored bytes.
+- **Parsing service:** turns one source version into a versioned parse manifest, page/block geometry and table objects. It exposes text, confidence and warnings separately; it does not decide semantic correctness.
+- **Contract resolver:** loads the pinned ontology release, task contract and output schema; verifies that requested fields, selection rules and evidence requirements agree before inference starts.
+- **Inference router:** chooses deterministic lookup, specialized model, teacher escalation or abstention using explicit policies. It records candidate model, parser and policy versions on every decision.
+- **Validation service:** runs schema, evidence, semantic and policy validators independently and returns reason codes. It keeps invalid candidates for diagnosis rather than deleting them.
+- **Review service:** presents evidence and competing interpretations, captures append-only adjudications, enforces reviewer authority and preserves source version references.
+- **Dataset and experiment services:** turn eligible events into immutable datasets and reproducible training/evaluation runs; reject splits that cross packet, entity or time boundaries.
+- **Registry and operations:** own model promotion, canary traffic, routing thresholds, rollback and drift monitoring. Operations can reduce exposure immediately without editing the model or dataset.
+
+A minimal configuration file can make the policy explicit and reviewable:
+
+```yaml
+# lifecycle-policy.yaml (illustrative)
+version: "1.4.0"
+document_family: commercial-policy-packet
+contracts:
+  task: policy-field-extraction@2.1.0
+  ontology: insurance-core:2026-04
+  output_schema: extraction-result@2.0.0
+routes:
+  auto_accept:
+    allowed_statuses: [FOUND]
+    required_validators: [schema, evidenceSpan, dateOrder, domainRange]
+    disallow_fields: [waterDamageCoverage]
+  review:
+    states: [AMBIGUOUS, CONFLICT]
+    low_ocr_confidence_below: 0.80
+  teacher:
+    when: [evidenceSpanFail, low_confidence, unsupported_field]
+    max_attempts: 1
+  abstain:
+    when_no_candidate: true
+    require_searched_scope: true
+safety:
+  gold_requires_human: true
+  allow_auto_retrain_from_feedback: false
+  production_traffic_requires_registry_stage: production
+```
+
+The exact syntax is illustrative; the important property is that routing and authority are configuration with versions, not hidden conditionals scattered through prompt strings.
+
+### Sizing the programme
+
+Before committing to fine-tuning, calculate the evidence and cost budget for each stage. A rough first-pass model is enough to expose unrealistic plans:
+
+- **Label yield:** how many packets per week reach review, what fraction are high-impact, how many reviewer minutes each takes, and what percentage of queue items produce gold labels?
+- **Teacher cost:** token or page cost per escalation, fraction of candidates escalated, retry rate, and how many teacher proposals survive evidence validation?
+- **Training readiness:** number of independent documents (not just fields), coverage of each slice/field/doctype, and whether labels come from current contract versions.
+- **Operational budget:** parse/render cache cost, model latency, escalation rate, review cost per accepted field, and cost of a wrong auto-accept versus a false review.
+
+If a stable prompt and parser solve 85% of fields and review handles the remainder, a fine-tune may still be worthwhile for the remaining 15% only if the residual errors are learnable and repeat at volume. Conversely, if errors cluster in one document family with a broken table parser, training a model on the distorted representation will teach it to reproduce parser artifacts.
+
+### Decision checklist
+
+Use these questions in an architecture review before expanding the system:
+
+1. Which stage owns the failure, and what artifact proves it? Name the page/table/validator trace, not only the final accuracy number.
+2. What is the cheapest intervention that can address that failure, and what would its success metric be?
+3. Is there a frozen baseline with evidence support and slice metrics, or are decisions being made from a demo?
+4. Which outputs require human authority, and how is that authority recorded?
+5. Which versions are pinned together on every candidate, dataset and evaluation row?
+6. What is the abstention path when the system cannot ground an answer?
+7. What is the rollback and monitoring plan if production traffic changes?
+
+The answers form the engineering charter for the rest of the volume. A lifecycle diagram is useful only when each arrow has an interface, an owner and an acceptance gate.
+
 ## Common mistakes and trade-offs
 
 - Treating valid JSON as semantic truth: a schema-passing field can still cite the wrong page or wrong definition.

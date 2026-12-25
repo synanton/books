@@ -197,6 +197,132 @@ Do not hide nondeterminism. If an OCR or layout model is stochastic or version-d
 
 Vendor production systems make the parsing layer concrete. DocuSign's architecture separates CPU-bound ingestion/pre-processing from GPU inference: text-layer parsing is chosen where possible, OCR handles scan/image content, rasterization produces page images for layout and vision models, preprocessing artifacts are cached with TTL and reused across extraction tiers, and a dedicated orchestrator routes traffic to different model classes [RES-DOCUSIGN-SCALE-ARCH]. Octus reports a per-document restartable fan-out: Prepare converts source formats, Extract runs OCR and produces page text plus JSON layout with word bounding boxes, and Index stitches pages into chunks and embeddings; failed jobs retry in isolation and status/metrics make each document traceable [RES-OCTUS-DOC-PIPELINE]. Among open-source and managed OCR choices, Octus reports cost and failure-severity findings rather than character-accuracy alone, including tables flattened into text, dropped rows/headers and misread digits [RES-OCTUS-DOC-PIPELINE]. TDS contributes the adaptive parsing pattern: parse cheaply first, escalate to advanced parsers only where generation feedback shows the need, while recording `parsing_method` per artifact [RES-TDS-DOC-INTEL]. The document-parsing survey summarizes the corresponding research taxonomy: modular pipelines for layout/OCR/table/formula/visual elements versus unified VLM parsing, plus open robustness and inference-efficiency challenges [RES-DOCPARSING-SURVEY-2026].
 
+## Engineering methodology: selecting a parser and recovering from failure
+
+Parsing is a portfolio decision, not a one-time library choice. Most real document families contain a mixture of native PDFs, scans, forms, tables and occasional low-quality pages. A single global parser either overcharges simple pages or under-serves the difficult minority. The practical architecture is a **route → parse → validate → escalate** loop with explicit policies and measurable quality gates.
+
+### Parser and OCR strategy matrix
+
+The entries below are engineering options, not product endorsements. Evaluate specific implementations on your own fixtures before selecting them.
+
+| Strategy | Strengths | Costs and risks | Use when | Validation focus |
+|---|---|---|---|---|
+| Native PDF text extraction | Fast, deterministic, preserves text offsets and fonts | Fails on image-only pages, bad encodings, unusual fonts, untagged reading order | Searchable digital documents with simple or well-tagged layout | Page coverage, ligature/encoding drift, reading order, hidden text |
+| Open-source OCR engine | Deployable locally, controllable cost, language packs available | Sensitive to scan quality, DPI, rotation, language model and preprocessing | Scans that must stay in a private environment | Word/line confidence, low-confidence critical tokens, table rows |
+| Layout-aware document model | Uses geometry and text together; can detect blocks/tables | Needs model/runtime management; geometry conventions must match page render | Complex forms, columns, tables, forms | Block/table labels, coordinate alignment, calibration by page quality |
+| Managed document-AI OCR/parser | Handles diverse scans, multi-language and layout in one API | Per-page cost, data-residency review, vendor version changes, limited local debugging | Rapid coverage of heterogeneous scans or high-volume overflow | Grounding coordinates, schema contract, provider version pins |
+| Vision-language model | Can interpret figures, handwriting context and unstructured pages | Higher latency/cost, non-deterministic outputs, harder evidence citations | Bounded hard pages or candidate generation where OCR fails | Span grounding, repeatability, review rate, hallucination checks |
+
+Parser selection should be driven by a small **fixture portfolio** that represents your real distribution: clean text pages, multi-column pages, tables with merged headers, tables spanning page breaks, rotated pages, scans at two DPIs, handwriting/annotations, damaged pages and mixed-language pages. A parser that wins on mean character accuracy can still fail on the table slice that carries high-impact fields.
+
+The 2026 document-parsing survey describes this space as modular components—layout detection, OCR, table/formula recognition, visual-element understanding—alongside unified vision-language approaches. It highlights robustness, hallucination and inference-efficiency trade-offs rather than claiming a universal winner [RES-DOCPARSING-SURVEY-2026]. Use that taxonomy to structure your own comparison: do not compare a full VLM against a single OCR component as if they were the same stage.
+
+### Reading order and table reconstruction
+
+Reading order is a graph problem over layout blocks. For each page:
+
+1. Detect text lines, tables and figures with coordinates.
+2. Classify blocks: heading, paragraph, list, table, caption, header/footer, footnote, annotation.
+3. Build candidate ordering relationships from geometry, column structure, font hierarchy and document conventions.
+4. Produce a primary reading sequence plus uncertain alternative edges when the heuristic has low confidence.
+5. Preserve block IDs and coordinates so an extraction can cite the exact text span even if order is later corrected.
+
+For multi-column documents, a reliable heuristic is to identify column regions and treat full-width blocks (titles, banners, tables) as separators. For tables, reconstruction needs a different strategy from paragraph OCR:
+
+- detect table boundaries from ruling lines, whitespace alignment and layout-model predictions;
+- identify header rows and column positions, allowing for merged cells;
+- assign each cell a `(tableId, row, column, rowSpan, colSpan, bbox)` tuple;
+- preserve continuation headers when a table crosses pages;
+- fail closed with an `INCOMPLETE_TABLE` warning when rows cannot be mapped to headers.
+
+A helpful test is to inject three synthetic corruptions into a table fixture: drop a header row, swap two columns and split a cell across lines. A good parser should flag at least one structural warning and avoid emitting high-confidence field values from the damaged table. Treat table confidence as a separate signal from OCR word confidence; a table can have high word accuracy and still lose the relationship between a value and its column header.
+
+### Adaptive routing and failure recovery
+
+The following configuration sketch shows how policies can be expressed as data rather than hard-coded conditionals:
+
+```yaml
+# parser-policy.yaml (illustrative)
+version: "1.3.0"
+routes:
+  native_text:
+    when: page.has_native_text and page.text_quality >= 0.80
+    parser: pdf-text-layout
+    fallback: ocr-fast
+  scanned:
+    when: page.kind == "scan" or page.has_native_text == false
+    parser: ocr-layout
+    fallback: ocr-layout-retry
+    retry_on: [LOW_PAGE_CONFIDENCE, ORIENTATION_UNCERTAIN]
+  complex_table:
+    when: page.block_kind_count["table"] > 0 and page.table_quality < 0.75
+    parser: table-layout-v2
+    fallback: vision-region-ocr
+  critical_field_risk:
+    when: page.low_confidence_tokens_in_critical_regions
+    action: review_queue
+```
+
+A recovery ladder for a page that fails validation:
+
+1. **Retry same parser with explicit reason.** For example, re-run OCR after correcting detected rotation or switching from grayscale to color; record both attempts.
+2. **Switch parser by failure class.** If the native text layer is corrupted or missing table headers, route to a layout/table parser; if confidence on a critical region is low, crop and re-OCR that region at higher DPI.
+3. **Use a bounded vision model for the region.** Ask for a structured reading of one table or handwritten region, not a free-form summary; require coordinates or a fallback to review.
+4. **Mark the artifact partial and route to review.** If no parser resolves the region, return `PARSING_PARTIAL` with the unresolved page/region; never emit a clean-looking success from missing evidence.
+5. **Stop and quarantine.** If the file is corrupt, encrypted, or the source is unreadable, fail the job with a stable error code and alert, rather than billing retries indefinitely.
+
+A small standard-library orchestrator skeleton shows where the policy hooks belong:
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class ParseAttempt:
+    parser: str
+    status: str
+    warnings: tuple[str, ...]
+    confidence: float
+
+def choose_route(page: dict) -> str:
+    if not page.get("has_native_text"):
+        return "scanned"
+    if page.get("table_quality", 1.0) < 0.75:
+        return "complex_table"
+    if page.get("text_quality", 1.0) >= 0.80:
+        return "native_text"
+    return "ocr-fast"
+
+def should_retry(attempt: ParseAttempt, page: dict) -> bool:
+    if attempt.status in {"ok", "ok_with_warnings"} and attempt.confidence >= 0.80:
+        return False
+    if "ORIENTATION_UNCERTAIN" in attempt.warnings:
+        return True
+    if page.get("critical_field_risk") and attempt.confidence < 0.85:
+        return False  # send to review rather than looping on OCR
+    return attempt.confidence < 0.70
+```
+
+The exact thresholds must come from measurements on the document portfolio. Record route decisions and attempt outcomes so threshold tuning is evidence-based. A high escalation rate caused by low OCR confidence is a signal to improve scans or parser settings, not to lower the threshold until confidence looks good.
+
+### Production parsing metrics and contracts
+
+Track parsing quality separately from extraction accuracy. Useful metrics include:
+
+- **Coverage:** percentage of pages and blocks successfully parsed; count of `PARSING_PARTIAL` artifacts.
+- **Risk-weighted confidence:** share of critical fields whose source region came from a low-confidence OCR/table path.
+- **Table integrity:** table detection rate on a labelled sample; accuracy of header-row and cell assignment; continuation-link success.
+- **Recovery behavior:** retry rate, retry success rate, duplicate cost per recovery, and unresolved-region count.
+- **Stability:** digest changes for repeated runs under the same parser profile; unexpected differences signal nondeterminism or caching bugs.
+- **Downstream impact:** extraction errors attributable to parsing, measured by fixture injection and sampled reviews.
+
+Make these metrics part of the parser contract: a parser version that improves average OCR confidence but increases high-severity table failures should be rejected or routed conservatively. The output artifact should include a machine-readable quality summary, and the orchestrator should enforce a policy such as “no auto-accept for fields whose evidence comes from a page with unresolved critical-region warnings.”
+
+### Implementing a parser evaluation quickly
+
+Before building a full benchmark, create a small repository of fixtures with explicit expected outcomes. Each fixture should specify the source file or synthetic page object, parser profile, expected page/table structure, warnings, and whether extraction should be allowed. Store the fixture IDs in the parser manifest. Run the suite whenever parser code, OCR model, layout model or normalization rules change. A parser upgrade becomes a controlled migration: old evidence stays pinned to the old parser version; new evidence uses the new version; comparisons are run on the same fixtures and document slices.
+
+This methodology turns parsing from a hidden preprocessing dependency into an observable, testable service. The next chapter shows how parsed evidence is constrained into schema-guided extraction candidates.
+
 ## Common mistakes and trade-offs
 
 - Treating parser output as trusted plain text instead of a versioned evidence artifact.

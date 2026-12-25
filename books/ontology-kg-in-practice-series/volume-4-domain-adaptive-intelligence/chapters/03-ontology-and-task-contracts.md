@@ -210,6 +210,223 @@ A compatibility test compares old and new contracts on the same packet; it repor
 
 DocuSign's custom-extraction experience illustrates why a loose field definition is not yet a contract. A user might describe "Discount" as "a price reduction"; that phrasing leaves scope, units and exclusions unresolved. DocuSign reports an AI-assisted rewrite utility that validates and expands the user's definition, user-highlighted value/context examples that anchor extraction, and strict type/dropdown constraints that force deterministic outputs [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. This is a practical form of task-contract authoring. Separately, TDS argues that for many enterprise retrieval tasks an expert's vocabulary and routing knowledge are best captured as a small set of curated relational tables—cascade rules, concept keywords, concept relations, doctype routing and nomenclature—rather than an LLM-extracted knowledge graph [RES-TDS-DOC-INTEL]. The two approaches are compatible: use a lightweight curated contract for operational routing and dictionary/test rules, and use a formal ontology release when shared semantics, constraints or cross-domain inference justify it.
 
+## Deep dive: designing schemas that survive evolution
+
+A task contract is only as good as the semantic model behind it. The practical design problem is to represent enough domain structure to validate and interpret extracted fields, without turning a first extraction task into a multi-year enterprise ontology programme. A useful pattern is a **small, versioned core ontology** plus **task-specific projections**.
+
+### From business concept to extraction field to decision
+
+The chain from business meaning to operational action should be documented explicitly:
+
+```text
+Business concept: coverage limit for a commercial policy
+  -> Ontology class: InsurancePolicy
+  -> Property: coverageLimit (cardinality 0..1 per coverage type)
+  -> Qualifier: coverageType = Commercial General Liability
+  -> Task field: coverage_limit_cgl
+  -> Typed value: Money { amount, currency }
+  -> Evidence rule: quote must resolve to the CGL row in a coverage table
+  -> Downstream decision: eligibility check compares limit >= underwriting threshold
+```
+
+If any link in that chain is implicit, different teams will fill it with different assumptions. The model predicts `$2.5M`, the validator sees a valid Money object, and the downstream policy engine compares it to a threshold without knowing whether it was the general liability limit, a property limit or an aggregate. The task contract must bind the field, the qualifier, the evidence rule and the downstream use. This is also why task contracts should be owned by domain and risk stakeholders, not only by ML engineers.
+
+A small ontology should model at least the following shapes for a commercial policy:
+
+| Element | Example | Contract purpose |
+|---|---|---|
+| Entity | `InsurancePolicy`, `Endorsement`, `Location`, `Coverage` | Gives extracted fields stable subjects and relationships |
+| Identifier | `policyNumber`, `endorsementNumber` | Supports linking across schedule, endorsement and certificate pages |
+| Temporal entity | `PolicyPeriod { start, end, basis: inclusive/exclusive }` | Makes date comparisons unambiguous |
+| Typed value | `Money { amount, currency }`, `Percentage`, `Duration` | Prevents unit and currency drift |
+| Controlled vocabulary | `coverageType`, `region`, `documentFamily` | Makes enums versioned and reviewable |
+| Evidence relation | `supportedBy` from assertion to source span | Connects accepted values to inspectable evidence |
+| Authority/status | `proposed`, `silver`, `gold`, `accepted`, `superseded` | Separates modelling status from business truth |
+
+Inheritance is useful but should be kept narrow. For example, `CommercialPolicy` and `PersonalPolicy` may share `policyNumber`, `insuredParty` and `effectivePeriod`, while differing in coverage models and field constraints. In an RDF/OWL or JSON-LD representation, subclassing can express this; in a relational or JSON Schema representation, composition of shared `$defs` is often simpler and easier to migrate. Whichever is chosen, the task contract must know which properties are inherited and which constraints are refinements. A child class that tightens a currency or date rule can change validation outcomes, so inheritance changes are versioned changes.
+
+### A realistic task-contract and schema fragment
+
+Keep the ontology reference, task semantics, evidence policy and wire schema connected but separately versioned. The following illustrative YAML is the contract; the JSON Schema afterward is only the wire representation.
+
+```yaml
+# contracts/tasks/policy-field-extraction@2.1.0.yaml
+kind: TaskContract
+name: policy-field-extraction
+version: "2.1.0"
+ontologyRelease: "insurance-core:2026-04"
+documentFamilies: [commercial-policy-packet]
+outputSchema: "extraction-result@2.0.0"
+fields:
+  coverageLimit:
+    concept: "insurance:coverageLimit"
+    valueType: "Money"
+    qualifiers:
+      coverageType: "Commercial General Liability"
+    selectionRule: "row where coverage column equals Commercial General Liability"
+    required: false
+    evidenceRequired: true
+    routeOnMissing: "NOT_FOUND"
+  effectivePeriod:
+    concept: "insurance:effectivePeriod"
+    valueType: "PolicyPeriod"
+    validation: "start <= end; policy year must be explicit or documented"
+    evidenceRequired: true
+  waterDamageCoverage:
+    concept: "insurance:waterDamageCoverage"
+    valueType: "CoverageDisposition"
+    allowedValues: [COVERED, EXCLUDED, SUBLIMIT, UNKNOWN]
+    evidenceRequired: true
+    conflictRoute: "HUMAN_REVIEW"
+routes:
+  highImpactFields: [coverageLimit, waterDamageCoverage]
+  autoAcceptRequires: [schema, evidenceSpan, dateOrder, domainRange]
+```
+
+The wire schema can use shared definitions for evidence and money rather than duplicating them per field:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "extraction-result@2.0.0",
+  "type": "object",
+  "required": ["documentId", "taskVersion", "candidates"],
+  "properties": {
+    "documentId": {"type": "string", "pattern": "^doc-[0-9]+$"},
+    "taskVersion": {"type": "string"},
+    "candidates": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/candidate"}
+    }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "required": ["amount", "currency"],
+      "additionalProperties": false,
+      "properties": {
+        "amount": {"type": "number", "minimum": 0},
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["documentId", "page", "quote"],
+      "properties": {
+        "documentId": {"type": "string"},
+        "page": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 1},
+        "bbox": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+        "tableId": {"type": "string"},
+        "parserVersion": {"type": "string"}
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["field", "status", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "field": {"type": "string", "enum": ["policyNumber", "insuredName", "effectivePeriod", "coverageLimit", "waterDamageCoverage"]},
+        "status": {"enum": ["FOUND", "NOT_FOUND", "AMBIGUOUS", "CONFLICT", "ABSTAIN"]},
+        "value": {},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+        "reason": {"type": "string"}
+      }
+    }
+  }
+}
+```
+
+This schema does not make the task correct. It prevents serialization drift, while separate semantic validators check date ordering, currency policy, ontology constraints and evidence-to-field alignment. Note the deliberate choice of `additionalProperties: false` at value/evidence boundaries: unexpected model keys should be surfaced, not silently accepted. At the top level, pipeline metadata such as parser version or retriever version can live in a separate envelope so the core candidate contract remains stable.
+
+### Validation layers and their order
+
+Validation should run as independent checks, with a stable reason code for every failure. A practical order is:
+
+| Layer | Example check | Typical outcome on failure |
+|---|---|---|
+| Syntax | JSON parses, required keys exist, enum values legal | Retry once with validator feedback, then escalate |
+| Evidence | Non-null field has a quote that resolves to pinned page text; table/header link present | Review or retry with better retrieval; preserve candidate |
+| Semantic | `end >= start`, currency matches policy, coverage row is CGL | Route to review or a targeted correction step |
+| Ontology/domain | Concept exists in pinned release; value class and units are allowed | Reject candidate as `REJECTED` with ontology version |
+| Policy/authority | High-impact field requires human approval; tenant may not store certain data | Block auto-accept even if the value is correct |
+| Consistency | Two fields or documents conflict on the same effective date | Emit `CONFLICT`; do not pick a winner silently |
+
+Validate each field against the pinned versions emitted with the candidate. If the ontology release changed after the candidate was produced, the old candidate remains interpretable with its old release, but it must not be accepted under the new contract without migration or re-extraction. This is the operational meaning of **reproducibility**: the output is a function of source, parser, contract and model versions, not of “whatever is latest today”.
+
+### Schema evolution and backward compatibility
+
+Schema evolution should be explicit and boring. Classify every change before merging it:
+
+| Change | Compatibility effect | Required migration/test |
+|---|---|---|
+| Add an optional field with a default or absent status | Usually backward compatible | Old candidates still validate; new field routes to `NOT_FOUND`/unknown as defined |
+| Add a required field or status | Breaking for old candidates and existing datasets | New major task/schema version; re-extract or backfill gold; update evaluation |
+| Rename a field or concept | Breaking for consumers and lineage | Versioned alias/mapping; reject old outputs on new contract; migrate dashboards and validators |
+| Tighten a type or enum (e.g. currency list) | Potentially breaking | Measure affected historical rows; preserve old release for old evidence |
+| Loosen a constraint | Usually compatible but can alter metrics | Re-evaluate distributions and precision assumptions; test model outputs |
+| Change selection rule or meaning | Semantically breaking even if JSON shape is identical | Major version, re-label affected data, rerun calibration and evaluation |
+
+Version numbers alone do not enforce compatibility. Add a contract compatibility test that introspects old and new schemas and runs a corpus of golden old candidates through both:
+
+1. Parse all old gold candidates under the new schema and record schema/evidence/semantic errors.
+2. Compare field names, requiredness, enums, type changes and selection-rule hashes.
+3. Compare metric definitions; a renamed field can silently drop from slice reporting.
+4. Verify that new output can be joined to old datasets only through an explicit mapping.
+
+If an ontology term is deprecated, keep a deprecated alias with a pointer to its replacement and a date, rather than deleting it in place. For regulatory or contractual fields, preserve the historical ontology release and task version alongside the accepted assertion. That allows an audit to answer “what did this field mean when it was extracted?” even after the organisation refines its definitions.
+
+### Practical implementation example
+
+The following small Python validator illustrates how semantic checks sit beside schema and evidence validation. It does not implement a full ontology engine; it shows the shape a team can test quickly.
+
+```python
+from dataclasses import dataclass
+from datetime import date
+
+@dataclass(frozen=True)
+class PolicyPeriod:
+    start: date
+    end: date
+
+HIGH_IMPACT = {"coverageLimit", "waterDamageCoverage"}
+
+def validate_candidate(candidate: dict, *, astart: date = None) -> list[str]:
+    errors: list[str] = []
+    if candidate["status"] == "FOUND" and not candidate.get("evidence"):
+        errors.append("EVIDENCE_REQUIRED_FOR_FOUND")
+    if candidate["field"] == "effectivePeriod" and candidate["status"] == "FOUND":
+        value = candidate.get("value") or {}
+        try:
+            start = date.fromisoformat(value["start"])
+            end = date.fromisoformat(value["end"])
+        except (KeyError, TypeError, ValueError):
+            errors.append("INVALID_PERIOD")
+        else:
+            if end < start:
+                errors.append("END_BEFORE_START")
+    if candidate["field"] == "coverageLimit" and candidate["status"] == "FOUND":
+        value = candidate.get("value") or {}
+        if value.get("currency") not in {"USD", "EUR", "GBP"}:
+            errors.append("UNSUPPORTED_CURRENCY")
+    if candidate["field"] in HIGH_IMPACT and candidate["status"] == "FOUND":
+        errors.append("HUMAN_REVIEW_REQUIRED_FOR_HIGH_IMPACT")
+    return errors
+```
+
+Real code would replace the hard-coded enums with schema/ontology lookups and return structured `ValidationResult` objects. The important testability property is that a candidate produces deterministic reason codes without calling a model.
+
+A shared schema library for this volume lives at [`../../shared/schemas/`](../../shared/schemas/README.md), with reusable contracts for evidence references, extraction results and task manifests. Chapters 4–10 reuse those names and identifiers rather than inventing incompatible local variants. When a schema changes, update the library and the fixture tests together; a schema that only exists in a figure will drift immediately.
+
+### Common design decisions
+
+- **Use an ontology, a schema, or both?** Use JSON Schema/OpenAPI for wire shape and interoperability; use an ontology when concepts, relations, inheritance or shared semantics across systems matter. Do not duplicate the same constraint in two sources without declaring which is normative.
+- **Should all fields be required?** No. Distinguish required at the task level (the request must return a candidate for every requested field) from required at the value level (a field may legally be absent). Require an explicit `NOT_FOUND` or `ABSTAIN` rather than omitting the candidate.
+- **Should confidence be in the schema?** Keep model/calibration confidence and business authority separate. A model confidence can be present as metadata, but it must not bypass evidence or human-approval gates.
+- **How do we model qualifiers?** Prefer explicit typed fields or a small `qualifier` map with a controlled key vocabulary over free-text notes. A qualifier that changes the meaning of a value must be validated and included in evidence selection.
+
+Contracts are the cheapest place to enforce semantics and the hardest place to change later. Investing early in a small, versioned, tested contract pays for itself every time a parser, model or document family changes.
+
 ## Common mistakes and trade-offs
 
 - Reusing the same enum for model status and review disposition; they mean different things.

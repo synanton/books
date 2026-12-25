@@ -206,6 +206,129 @@ When a table crosses a page break, duplicate caption and header into the continu
 
 At corpus scale, evidence quality is judged by what survives ingestion, not by how much text an OCR service returns. Octus's vendor pipeline keeps a JSON layout file with word-level bounding boxes beside plain text, treats tables as first-class objects, and evaluates OCR errors by severity because a misread digit can look like valid data while a garbled word is visibly broken [RES-OCTUS-DOC-PIPELINE]. A practitioner series on enterprise document intelligence similarly emphasizes rich parser outputs—lines, tables, images, columns, TOC and cross-references—and warns that information lost during parsing cannot be recovered downstream [RES-TDS-DOC-INTEL]. This supports two design rules in this chapter: preserve table structure and parser-method provenance, and test high-severity errors explicitly. The parsing survey catalogues layout detection, OCR, table structure, formulas and visual elements as related but distinct research problems, each with its own failure modes and benchmarks [RES-DOCPARSING-SURVEY-2026].
 
+## Deep dive: from source bytes to verifiable evidence
+
+A PDF is not a text file with pages. It is a container of objects, page content streams, fonts, images, annotations and optional structure tags. The visible page is a rendering of those objects; extracted text is an interpretation of that rendering. Scanned pages add another layer because the page image itself contains the text, and OCR turns pixels into token candidates. Treating all three views—source bytes, rendered page and extracted representation—as one string discards exactly the information needed to debug high-impact errors.
+
+### PDF structure and the evidence it exposes
+
+A production parser records, at minimum, the following layers for every page:
+
+| Layer | What it contains | Why evidence consumers need it |
+|---|---|---|
+| Source | File digest, page count, MIME, encryption/security status | Proves which bytes were interpreted and makes evidence stale when the file changes |
+| Page geometry | MediaBox/CropBox, rotation, units, rendering DPI | Makes bounding boxes comparable across parser, model and reviewer UI |
+| Native text layer | Glyphs, fonts, text runs, reading streams | Distinguishes searchable text from pixels; exposes encoding and extraction problems |
+| Raster content | Embedded images, scan DPI, color/bit depth, handwriting regions | Explains OCR dependence and image-only evidence |
+| Layout structure | Blocks, columns, tables, headers/footers, reading order, attachments | Prevents false relationships when text is visually adjacent but semantically separate |
+| Provenance | Parser name/version, OCR engine/model, layout model digest, normalization rules | Makes re-parsing and replay testing possible |
+
+The parser should preserve the difference between a **source span** (for example, PDF coordinates on page 1) and a **normalized span** (character offsets in normalized text). A quote such as `Commercial General Liability | USD 2,500,000` may be reconstructed from separate cells; its evidence object should retain both cell spans and the composed display quote. If the normalized text digest changes, old offsets must be invalidated rather than silently re-pointed.
+
+A page contract can be as small as this:
+
+```json
+{
+  "documentId": "doc-00421",
+  "source": {"sha256": "9b1e...c72a", "pages": 3, "encrypted": false},
+  "page": {"number": 1, "mediaBox": [0, 0, 612, 792], "cropBox": [0, 0, 612, 792], "rotation": 0},
+  "render": {"dpi": 200, "pixelWidth": 1700, "pixelHeight": 2200},
+  "coordinates": {"origin": "top-left", "unit": "pt", "xAxis": "right", "yAxis": "down"},
+  "parserProfile": "commercial-policy-v3"
+}
+```
+
+The contract above defines points at the PDF page level while the render is in pixels. A reviewer crop is computed with `x_px = x_pt * dpi / 72`, `y_px = y_pt * dpi / 72`; the evidence store keeps the point coordinates authoritative and the DPI as a rendering parameter. Mixing the two is a common source of boxes that look almost right on a laptop but drift on a different renderer.
+
+### OCR, layout detection and reading order
+
+OCR is a probabilistic stage, not a transcription guarantee. Modern stacks usually combine several components, and each component has a distinct failure mode:
+
+- **Page routing:** detect whether a page has usable native text, is a scan, mixes text and images, is rotated, or contains handwriting/annotations. Routing the whole document from its first page is unsafe; a packet often mixes digitally generated schedules with scanned endorsements.
+- **Page rendering:** choose DPI and grayscale/color policy. Too low a DPI loses small table digits; too high a DPI increases cost without improving layout detection. Record the DPI so OCR coordinates can be compared with native geometry.
+- **Text detection and recognition:** locate text lines/words and decode glyphs. Recognition errors matter most on identifiers, dates, amounts and negation words; confidence should be attached to tokens or lines, not only to a page average.
+- **Layout detection:** label blocks such as title, paragraph, table, figure, header, footer, signature and form field. Layout labels are hypotheses; they need confidence and a fallback when two models disagree.
+- **Reading order:** establish the sequence of logical content. A two-column page with a full-width heading cannot be ordered by naive top-to-bottom, left-to-right sorting; a footnote or margin note may modify an earlier clause.
+- **Table reconstruction:** detect rows, columns, merged cells, header relationships and continuation across page breaks. Table structure is usually harder than word recognition because a single missing header can make every downstream cell ambiguous.
+- **Post-processing:** dehyphenation, whitespace cleanup and script normalization. These operations are derived views; keep the raw token stream and record the rules used.
+
+A parser choice table helps teams make the decision explicit instead of defaulting to one engine everywhere:
+
+| Situation | Reasonable first strategy | Escalation trigger | Evidence to retain |
+|---|---|---|---|
+| Clean digital PDF with simple paragraphs | Native text extraction plus coordinate blocks | Paragraph order or field alignment fails validation | Text runs, block geometry, page digest |
+| Digital PDF with complex tables | Native text plus table/layout model | Cell/header confidence low or validator finds row ambiguity | Cell spans, header mapping, table confidence |
+| Scanned policy packet | OCR plus layout analysis; route critical fields to review | Low-confidence token on amount/date/exclusion or table failure | Token confidence, OCR/layout versions, page image |
+| Rotated or mixed-orientation pages | Orientation detection before OCR | Orientation confidence below threshold or text channels disagree | Detected angle, original render, retry trace |
+| Handwritten annotations or signatures | Specialized handwriting model or human review | Any handwritten value affects a high-impact field | Handwriting region coordinates and alternative readings |
+| Image-only page with diagrams/charts | Vision-language model as candidate generator | No verifiable span; model output inconsistent across runs | Image region, caption, model/version, confidence |
+
+The table is a decision aid, not a claim that one commercial OCR engine dominates another. The 2026 parsing survey groups OCR, layout analysis, table recognition, formula recognition and visual-element understanding as separate research problems, and notes that unified vision-language parsers still face robustness and efficiency challenges [RES-DOCPARSING-SURVEY-2026]. That is why evaluation must be slice-based: a parser that is strong on clean paragraphs can be weak on merged table headers.
+
+### Tables, damaged input and conflicting evidence
+
+Three realistic cases are worth designing for from the beginning.
+
+**A table split across pages.** A coverage table begins on page 1 and continues on page 2 with a repeated header or without one. A naive parser may emit page 2 rows without a header or link them to the wrong caption. The evidence model should preserve a `tableId`, `continuationOf`, `headerRows`, and cell coordinates, and mark the table `incomplete` when the continuation header cannot be resolved. A model should not be asked to infer `Commercial General Liability` from row position alone.
+
+**A damaged or partial scan.** A page corner is cut off, a stamp obscures a number, or OCR fails on a seal. Treat these as explicit gaps: `CODE_OCR_LOW_CONFIDENCE`, `PAGE_REGION_MISSING` or `IMAGE_UNREADABLE`. The candidate can still be returned as `AMBIGUOUS` or `NOT_FOUND` with a scope note (“searched page 1 and page 2; page 2 lower-left region unreadable”), rather than as a confident negative. A `NOT_FOUND` produced from an unparsed page is an invalid claim about the source.
+
+**Conflicting documents.** A policy schedule says the flood exclusion is absent, while an endorsement on page 2 adds one for a location; or two schedules list different limits with different effective dates. The system should not collapse these into a single “best” answer. It should preserve both evidence spans, record each document's role and effective date, apply a precedence policy if one is defined, and otherwise return `CONFLICT` for human adjudication. Conflict is a first-class output, not a model failure.
+
+For damaged input, recovery is a staged ladder: try native extraction and page rendering; retry OCR with a different language/orientation setting once; run a layout/table fallback; use a vision model only for bounded regions; then route to human review. Every retry records why it happened, how much it cost and whether the resulting evidence changed. Retrying blindly until a plausible answer appears is a way to launder uncertainty into false confidence.
+
+### Evidence versus claims: a Python validation sketch
+
+The following standard-library sketch shows the minimum check behind a quote-level evidence reference. In production the text slice would come from the pinned parser output and the quote would be normalized with the same contract version; the important point is that resolution is deterministic and fails closed.
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class EvidenceRef:
+    document_id: str
+    source_sha256: str
+    page: int
+    start: int
+    end: int
+    quote: str
+
+@dataclass(frozen=True)
+class ParsedPage:
+    source_sha256: str
+    page: int
+    normalized_text: str
+
+def resolve_evidence(ref: EvidenceRef, pages: dict[int, ParsedPage]) -> str:
+    page = pages.get(ref.page)
+    if page is None:
+        raise ValueError("EVIDENCE_PAGE_MISSING")
+    if page.source_sha256 != ref.source_sha256:
+        raise ValueError("EVIDENCE_STALE_SOURCE")
+    if not (0 <= ref.start < ref.end <= len(page.normalized_text)):
+        raise ValueError("EVIDENCE_SPAN_OUT_OF_RANGE")
+    observed = page.normalized_text[ref.start:ref.end]
+    if observed != ref.quote:
+        raise ValueError("EVIDENCE_QUOTE_MISMATCH")
+    return observed
+```
+
+A validator can also check that the evidence page belongs to the same packet, that the table cell resolution includes its header row, and that a non-null candidate has at least one valid evidence reference. None of these checks requires a model; they are the contract that makes model-assisted extraction auditable.
+
+### Failure recovery and production considerations
+
+Evidence extraction should emit a health summary per stage so that recovery decisions are based on facts:
+
+- page coverage: pages parsed / pages expected, by page kind (native/scan/rotated);
+- token confidence distribution on critical fields and on table headers;
+- table integrity: tables found, incomplete tables, continuation links unresolved;
+- coordinate consistency: blocks outside page bounds, negative or zero-size bboxes;
+- replay determinism: digest differences between repeated parses under the same profile.
+
+Store the raw page image and the parser version together when high-impact fields are cited; an audit six months later must reproduce the crop the reviewer saw. Apply retention and access controls to page images and OCR text because they may contain more personal data than the extracted fields. At corpus scale, caching parsed artifacts by source digest and parser profile reduces cost, but the cache key must include parser and OCR versions; otherwise a parser upgrade silently serves stale evidence.
+
+The engineering standard is simple: if a downstream consumer cannot point to a source span, a page render and the versions that produced them, the output is not yet evidence. It may be a useful candidate, but it must not be promoted to a fact.
+
 ## Common mistakes and trade-offs
 
 - Storing only extracted text: it makes a wrong table lookup impossible to audit.

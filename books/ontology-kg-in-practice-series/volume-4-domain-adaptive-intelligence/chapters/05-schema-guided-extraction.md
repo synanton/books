@@ -169,6 +169,105 @@ Use bounded retry policy: retry once on schema/format failure with the validator
 
 DocuSign's custom-extraction pipeline shows how a schema-guided task can work without training a new model for every field. The user's definition is rewritten into a machine-readable specification; a query-understanding model generates diverse semantic search terms; dynamic snippet retrieval supplies a focused context window; extraction runs on that window; and post-processing parses and validates against a strict schema, including deterministic rules for constrained dropdown values [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. The vendor also describes a Test for Accuracy (TFA) step on a small controlled user sample before bulk activation, and online acceptance/revision telemetry after deployment [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. Octus reports the same general principle from the post-processing side: normalize dates/units/parties, check grounding against source text, apply domain constraints, and commit only after validation [RES-OCTUS-DOC-PIPELINE]. These practices reinforce that schema-guided extraction is a pipeline contract, not a single prompt: definition, retrieval context, extraction, normalization and validation each carry evidence.
 
+## Engineering methodology: implementing schema-guided extraction end to end
+
+Schema-guided extraction is a loop with four distinct responsibilities: retrieve the right evidence, generate a typed candidate, validate it independently, and route failures according to policy. The model is only one component. A good implementation makes each responsibility observable and replaceable.
+
+### Step-by-step implementation
+
+**Step 1 — Define the extraction unit.** Decide whether the model sees a page, a table row, a section or a retrieval window. For policy fields, a table row with its caption and header is often a better unit than the whole packet. A focused unit reduces context dilution and makes evidence bounding boxes precise. Record the selection rule and unit boundaries in the task contract.
+
+**Step 2 — Build the candidate prompt/context.** Give the model the task definition, field schema, relevant evidence excerpt and explicit status vocabulary. Do not ask for a full policy summary when the contract requests three fields. If retrieval is used, include the retrieval query and candidate list so failures can be attributed to retrieval rather than reasoning.
+
+**Step 3 — Constrain output shape.** Prefer JSON Schema/structured output or a grammar-constrained decoder where supported; otherwise validate JSON strictly and retry once with the validator error. Constrained decoding reduces malformed syntax but does not guarantee correct field selection, so it must not replace semantic validation. Always preserve the raw completion or parsed candidate for debugging.
+
+**Step 4 — Normalize deterministically.** Convert `"USD 2,500,000"` to `Money{amount: 2500000, currency: "USD"}`, ISO dates to a `PolicyPeriod`, and enumerations to canonical identifiers. Normalization functions are versioned and unit-tested; record both raw and normalized values so formatting ambiguity is visible. Do not silently fix invalid values (for example, converting an impossible date) without a reason code.
+
+**Step 5 — Run independent validators.** Check schema, evidence resolution, value semantics, field-to-evidence alignment, ontology membership, policy constraints and consistency across fields. A candidate can pass JSON Schema and still fail because its quote comes from the wrong table row or because `waterDamageCoverage` conflicts with an endorsement.
+
+**Step 6 — Route by outcome.** Return structured results rather than one boolean: `ACCEPT`, `RETRY_SCHEMA`, `ESCALATE`, `HUMAN_REVIEW`, `REJECT`. Retry only transient/schema failures; never retry semantic failures with the same evidence expecting a different answer.
+
+### A realistic invalid-to-corrected example
+
+The original model candidate below is schema-valid but semantically wrong because it cites the property-damage row for the requested general-liability field:
+
+```json
+{
+  "field": "coverageLimit",
+  "status": "FOUND",
+  "value": {"amount": 500000, "currency": "USD"},
+  "evidence": [{"documentId": "doc-00421", "page": 1, "quote": "Property Damage | USD 500,000", "tableId": "p1-t1"}],
+  "modelVersion": "policy-slm-4.2.0"
+}
+```
+
+The validator should preserve that candidate and return a structured failure, not overwrite it:
+
+```json
+{
+  "validator": "fieldEvidenceAlignment",
+  "status": "FAIL",
+  "reason": "evidence_row_coverage_type_mismatch",
+  "expected": {"coverageType": "Commercial General Liability"},
+  "observed": {"coverageType": "Property Damage"},
+  "route": "ESCALATE_WITH_EVIDENCE"
+}
+```
+
+After targeted retrieval or teacher escalation, the corrected candidate cites the CGL row and carries the same validation envelope:
+
+```json
+{
+  "field": "coverageLimit",
+  "status": "FOUND",
+  "value": {"amount": 2500000, "currency": "USD"},
+  "evidence": [{"documentId": "doc-00421", "page": 1, "quote": "Commercial General Liability | USD 2,500,000", "tableId": "p1-t1"}],
+  "normalization": {"raw": "USD 2,500,000", "rule": "money@1.2.0"},
+  "validatorResults": {"schema": "pass", "evidenceSpan": "pass", "fieldEvidenceAlignment": "pass"}
+}
+```
+
+Keeping both candidates makes the error reviewable and prevents a “repair” loop from hiding systematic retrieval failures.
+
+### Failure taxonomy and recovery strategy
+
+| Failure class | Example | Recovery |
+|---|---|---|
+| Schema/format | Missing `status`, extra field, malformed JSON | Retry once with schema error; escalate if repeated |
+| Evidence resolution | Quote not present on page; stale digest | Re-fetch evidence or re-parse; do not accept |
+| Field alignment | Wrong table row/coverage type | Retrieve surrounding table context; teacher or review |
+| Normalization | `2.5M` vs `2,500,000`; ambiguous date format | Rule update with fixture; if ambiguous, return `AMBIGUOUS` |
+| Semantic/domain | End before start; invalid currency; forbidden value | Reject or review according to field policy |
+| Cross-field conflict | Endorsement changes exclusion scope | Emit `CONFLICT` with both spans; human adjudication |
+| Abstention | Field absent after scoped search | Return `NOT_FOUND` with searched pages; do not fabricate |
+| Model/version mismatch | Candidate produced under old schema | Reject under new contract; re-run or migrate explicitly |
+
+### Schema evolution in practice
+
+Changing a field type is a migration, not a prompt edit. Suppose `coverageLimit` moves from a number to a typed `Money` object. Existing training labels, evaluation fixtures, dashboards and downstream APIs all reference the old shape. The safe sequence is:
+
+1. Add the new field/shape under a new schema and task version; keep a legacy alias if downstream systems need a transition period.
+2. Write a deterministic migration for historical labels where currency is recoverable; mark unrecoverable rows rather than guessing.
+3. Run compatibility tests and re-evaluate the baseline model under the new contract; a previously passing model may now fail schema or evidence alignment.
+4. Freeze a new dataset version with migrated labels and explicit provenance; do not mutate the old snapshot.
+5. Update evaluation reports and model registry metadata so old and new metrics are not compared without noting the definition change.
+
+The same rule applies to adding a required field or changing an enum. A monotonic addition—“field is optional, missing means `NOT_FOUND`”—can often be backward compatible; a semantic redefinition or required field is a major version.
+
+### Decision table: structured decoding vs free-form generation
+
+| Approach | Advantages | Limitations | Use when |
+|---|---|---|---|
+| JSON Schema / grammar-constrained decoding | Fewer malformed outputs, predictable structure | Does not guarantee value correctness; model/runtime support varies | The schema is stable and narrow |
+| Prompt-only JSON plus validator | Portable across providers and models | More parse retries; prompt drift risk | Prototyping or heterogeneous runtimes |
+| Two-pass extract-then-normalize | Separates reading from canonicalization; easier to test | More calls/latency; normalization rules must be versioned | Values need units/dates/currency normalization |
+| Retrieve-then-extract per field | Focused context, better evidence precision | Retrieval errors can omit the right span | Long packets and multi-table documents |
+| Teacher proposal + validator | Handles hard semantics and unseen phrasing | Cost/latency; teacher errors require review | Low-confidence or novel fields |
+
+### Production considerations
+
+Log field-level outcome distributions by document family, parser profile, model version and route. A rising `ESCALATE` rate can signal schema drift or a new document template; a rising `REVIEW` rate for one field should trigger contract or evidence inspection. Protect raw prompts/completions and evidence quotes under the same retention policy as source documents. Ensure that retries have a budget and that every model call records the schema and prompt versions so an audit can reproduce the decision. Finally, treat schema validation as necessary but never sufficient: a system that accepts every schema-valid output has effectively removed the evidence and semantic gates.
+
 ## Common mistakes and trade-offs
 
 - Letting a model self-report confidence and auto-accepting above a threshold.
