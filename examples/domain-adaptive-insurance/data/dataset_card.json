@@ -1,0 +1,18 @@
+{
+  "datasetId": "ds-2027-01-15",
+  "version": "2027.01.15",
+  "taskVersion": "policy-field-extraction@2.1.0",
+  "ontologyRelease": "insurance-core:2026-04",
+  "source": {"collection": "synthetic-insurance-packet-set", "documents": 120, "synthetic": true},
+  "splits": {
+    "train": {"documents": 78, "groups": ["policy-PL-2047", "policy-PL-2048"]},
+    "dev": {"documents": 18, "groups": ["policy-PL-2050"]},
+    "test": {"documents": 24, "groups": ["policy-PL-2049"]}
+  },
+  "leakageChecks": [
+    {"check": "policyClusterCrossSplit", "result": "pass"},
+    {"check": "templateFamilyCrossTrainTest", "result": "pass"},
+    {"check": "goldTestInTraining", "result": "pass"}
+  ],
+  "limitations": ["synthetic templates only", "no handwritten documents", "single language (en)"]
+}

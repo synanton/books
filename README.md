@@ -2,9 +2,9 @@
 
 A research-backed technical book series and reproducible publishing workspace for learning how to design, build, validate, and govern ontologies, taxonomies, and knowledge graphs.
 
-This repository brings together standards and research references, source-grounded technical explanations, worked examples, Synanton project case studies, and deterministic publication tooling. Its immediate deliverable is a three-volume technical draft; it is also a foundation for the broader **Ebook Agent Builder** described in [`ebook_plan.md`](ebook_plan.md).
+This repository brings together standards and research references, source-grounded technical explanations, worked examples, Synanton project case studies, and deterministic publication tooling. Its immediate deliverable is a four-volume technical draft; it is also a foundation for the broader **Ebook Agent Builder** described in [`ebook_plan.md`](ebook_plan.md).
 
-> **Status:** Three technical-draft volumes are assembled. Independent human editorial and technical approval is still pending. Volume III product status and quick starts are date-scoped research snapshots that must be revalidated before release. This repository is a book-production workspace, not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
+> **Status:** Four technical-draft volumes are assembled. Independent human editorial and technical approval is still pending. Volume III product status and quick starts are date-scoped research snapshots that must be revalidated before release. This repository is a book-production workspace, not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
 
 ## What this project is for
 
@@ -18,7 +18,7 @@ The books are written for software developers, solution architects, ontology and
 
 ## The book series
 
-The current publication is a standalone three-volume series. It is separate from the earlier three-volume proposal in [`ebook_plan.md`](ebook_plan.md).
+The current publication is a standalone four-volume series. It is separate from the earlier three-volume proposal in [`ebook_plan.md`](ebook_plan.md).
 
 ### Volume I — From Documents to Trustworthy Knowledge Graphs
 
@@ -68,7 +68,7 @@ A product-oriented, evidence-labelled field guide to the enterprise context ecos
 <details>
 <summary>Volume III at a glance</summary>
 
-- 24 chapters in six parts, 28 source-controlled diagrams, approximately 48,100 words, and a 170-page PDF.
+- 24 chapters in six parts, 28 source-controlled diagrams, approximately 55,100 words, and a 195-page PDF.
 - Covers the context problem, 11 product studies, engineering the context layer, agents/actions, evaluation, and ecosystem selection.
 - Includes synthetic input → intermediate → output data traces, JSON/CSV/Turtle/Cypher/SPARQL samples, and product-specific evaluation footprints for newcomers.
 - Vendor-neutral companion example in [`examples/enterprise-context-ecosystem/`](examples/enterprise-context-ecosystem/).
@@ -77,7 +77,28 @@ A product-oriented, evidence-labelled field guide to the enterprise context ecos
 
 </details>
 
-**Recommended reading order:** Volume I → Volume II → Volume III. Readers new to enterprise context products can start with Volume III Part I and the Northstar labs. Readers already familiar with semantic standards can start with Volume II and its evidence/maturity model.
+### Volume IV — Domain Adaptive Intelligence
+
+**Engineering Domain-Specific Document Intelligence with Specialized Models, Expert Feedback, and Controlled Learning**
+
+A practical engineering reference for Synanton's domain-adaptive document-intelligence capability: domain semantics, specialized SLM inference, large-model teacher supervision, expert review, versioned datasets, fine-tuning, distillation, evaluation, and governed model releases.
+
+- [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/index.md)
+- Download links will resolve after the next published release: `volume-4-domain-adaptive-intelligence.pdf`, `.epub`, `.html`, and `.md`.
+
+<details>
+<summary>Volume IV at a glance</summary>
+
+- 19 chapters in five parts, 14 source-controlled diagrams, approximately 30,300 words, and a 124-page PDF.
+- Concrete input → intermediate → output data traces in every chapter and an offline synthetic capstone fixture set in [`examples/domain-adaptive-insurance/`](examples/domain-adaptive-insurance/).
+- Continuous synthetic commercial-insurance case study, with reusable patterns for legal, finance, healthcare administration, and technical documents.
+- Includes conceptual JSON schemas for extraction, review, dataset, training, model, evaluation, routing, and learning-cycle artifacts.
+- Distinguishes teacher-generated silver labels from expert-adjudicated gold labels and accepted domain assertions.
+- All examples are synthetic and are not claims of deployed production behavior.
+
+</details>
+
+**Recommended reading order:** Volume I → Volume II → Volume III → Volume IV. Volume IV builds on the document, ontology, and context foundations of the earlier volumes.
 
 ## Quick start
 
@@ -87,9 +108,9 @@ Open the PDF or EPUB links above. The generated Markdown editions are also avail
 
 ### Automated builds
 
-GitHub Actions validates relevant pull requests and rebuilds all three volumes after changes reach `main` using [`.github/workflows/build-books.yml`](.github/workflows/build-books.yml). The build workflow runs the Northstar companion labs, builds and validates all volumes, checks product registries and publication outputs, and retains the generated editions as 30-day workflow artifacts.
+GitHub Actions validates relevant pull requests and rebuilds all four volumes after changes reach `main` using [`.github/workflows/build-books.yml`](.github/workflows/build-books.yml). The build workflow runs the Northstar companion labs, builds and validates all volumes, checks product registries and publication outputs, and retains the generated editions as 30-day workflow artifacts.
 
-To publish downloadable editions, create and push a version tag such as `v0.1.0`. The existing [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) workflow rebuilds all three volumes from that exact tagged commit, validates the exact expected volume/format pairs (12 files), prints the release version alongside the build date on each volume's first page, and attaches PDF, EPUB, HTML, and Markdown editions to a GitHub Release whose title matches the tag. It can also be manually dispatched with an explicit short `release_version` input to rebuild an existing release, and removes obsolete optional assets while preserving the publication files. Generated binaries are not committed to the source branch. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
+To publish downloadable editions, create and push a version tag such as `v0.1.0`. The existing [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) workflow rebuilds all four volumes from that exact tagged commit, validates the exact expected volume/format pairs (16 files), prints the release version alongside the build date on each volume's first page, and attaches PDF, EPUB, HTML, and Markdown editions to a GitHub Release whose title matches the tag. It can also be manually dispatched with an explicit short `release_version` input to rebuild an existing release, and removes obsolete optional assets while preserving the publication files. Generated binaries are not committed to the source branch. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
 
 ### Rebuild the publications
 
@@ -99,7 +120,7 @@ From the repository root:
 python3 publishers/build_books.py
 ```
 
-The build script assembles both volumes, renders diagrams, validates chapter and citation structure, checks local links and publication assets, and writes the generated editions and build reports under `dist/`.
+The build script assembles all four volumes, renders diagrams, validates chapter and citation structure, checks local links and publication assets, and writes the generated editions and build reports under `dist/`.
 
 **Build prerequisites:** Python 3, Pandoc, Graphviz, XeLaTeX, and Poppler utilities (`pdfinfo` and `pdftotext`). XeLaTeX is the sole PDF engine; LibreOffice is not used. The build date is injected into the publication metadata and the visible front matter on every build.
 
@@ -116,6 +137,18 @@ python3 -m unittest discover -s tests -v
 ```
 
 It demonstrates metric conflict scoping, identity resolution with review, graph trust boundaries, permission redaction, governed action approval/idempotency, evaluation, and portability export. See its [README](examples/enterprise-context-ecosystem/README.md) and [verification record](examples/enterprise-context-ecosystem/VERIFICATION.md).
+
+### Run the Domain Adaptive Intelligence fixture checks
+
+Volume IV's companion fixtures run offline with the Python standard library:
+
+```bash
+cd examples/domain-adaptive-insurance
+python3 run_demo.py
+python3 -m unittest discover -s tests -v
+```
+
+They validate the synthetic `doc-00421` packet and run the complete lifecycle: SLM extraction → teacher escalation → human adjudication → versioned dataset → fine-tuned candidate → frozen-gold evaluation → model promotion. See [`examples/domain-adaptive-insurance/`](examples/domain-adaptive-insurance/).
 
 ### Run the generic insurance capstone
 
@@ -138,6 +171,8 @@ The recorded execution details and limitations are in [`VERIFICATION.md`](exampl
 | `books/ontology-kg-in-practice-series/` | Volume source chapters, indexes, shared editorial contract, evidence rules, and diagram sources. |
 | `examples/generic-insurance/` | Synthetic, offline document-to-RDF capstone, tests, and verification record. |
 | `examples/enterprise-context-ecosystem/` | Synthetic Northstar context labs, ontology/graph fixtures, governed-action demo, tests, and verification record. |
+| `examples/domain-adaptive-insurance/` | Synthetic Volume IV lifecycle fixtures and tests for evidence, conflict routing, teacher/review separation, dataset leakage checks, frozen-gold evaluation, and model promotion. |
+| `books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/` | Volume IV chapters, schemas, methodologies, and worked examples. |
 | `examples/project-sidebars/` | Verification records for optional project-specific examples. |
 | `knowledge-base/sources/` | Source catalog and stable source identifiers used by chapter references. |
 | `knowledge-base/claims/` | Claim register supporting traceability and review. |
@@ -164,7 +199,7 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 
 ## Current limitations
 
-- All three volumes are technical drafts pending independent human editorial and technical approval.
+- All four volumes are technical drafts pending independent human editorial and technical approval.
 - Volume III product quick starts other than the local Northstar labs are documented walkthroughs, not independently executed tenant runs. Product names, GA/preview status, regions, pricing, and APIs change and must be revalidated before release.
 - Volume III product coverage is a planning-date landscape, not a complete market census or a vendor ranking.
 - EPUB validation is structural; EPUBCheck was not available when the recorded build was produced.
@@ -175,7 +210,7 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 
 ## Next engineering priorities
 
-1. Complete independent technical and editorial review of all three volumes.
+1. Complete independent technical and editorial review of all four volumes.
 2. Revalidate pinned project claims and Volume III product status/links before each publication.
 3. Close publication-quality gaps, including EPUBCheck and visual PDF/EPUB inspection.
 4. Turn the repeatable research, claim-tracking, chapter, and build conventions into explicit workflows for the planned Ebook Agent Builder.

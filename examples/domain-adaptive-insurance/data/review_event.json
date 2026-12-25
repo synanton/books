@@ -1,0 +1,12 @@
+{
+  "reviewEventId": "rev-00421-008",
+  "taskId": "rt-00421-001",
+  "documentId": "doc-00421",
+  "field": "floodExclusion",
+  "reviewer": {"id": "expert-07", "role": "insurance-expert", "authority": "high-impact-scope"},
+  "decision": "GOLD_EDIT",
+  "value": {"floodExclusion": "EXCLUDED_OUTSIDE_ZONE_X", "locationZone": null},
+  "reasonCodes": ["MISSING_LOCATION_ZONE"],
+  "evidenceUsed": [{"page": 2, "quote": "Endorsement END-7: Flood damage is excluded for locations outside Zone X."}, {"page": 3, "quote": "Water damage caused by seepage is excluded unless caused by a sudden pipe burst."}],
+  "requiresSecondReview": true
+}

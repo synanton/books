@@ -1,0 +1,15 @@
+POLICY SCHEDULE (synthetic)
+Policy Number: PL-2048
+Insured: Northstar Manufacturing GmbH
+Policy Period: 2026-01-01 to 2026-12-31
+
+COVERAGE LIMITS
+Coverage | Limit
+Commercial General Liability | USD 2,500,000
+Property Damage | USD 500,000
+
+ENDORSEMENTS
+Endorsement END-7: Flood damage is excluded for locations outside Zone X.
+
+EXCLUSIONS AND CONDITIONS
+Water damage caused by seepage is excluded unless caused by a sudden pipe burst.

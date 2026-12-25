@@ -1,6 +1,6 @@
 # Book Build Report
 
-**Generated:** 2026-12-21  
+**Generated:** 2026-12-25  
 **Status:** Technical draft; human approval pending  
 **Series:** Ontology and Knowledge Graph Engineering in Practice
 
@@ -16,21 +16,21 @@
 
 | Format | File | Size | SHA-256 |
 |---|---|---:|---|
-| MARKDOWN | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md` | 307,640 B | `aeef110b2a6c7552aa68f146e8c00634a0cd8c860b446fd5f84ad5e776b05f3e` |
-| HTML | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html` | 615,103 B | `d5d1957703420ef71d2438ae3c9808aa5760e4c18e940fce19c977e686cd83b3` |
-| EPUB | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub` | 196,624 B | `42c5fb1a92a2b94adb1d21af4e0f598dbec114709da86d03a1d3fe0ad2de5310` |
-| PDF | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf` | 722,091 B | `d20bd8b259ab29af42aa25e0d761a7709dcc0b0f53dba8f8c3318923ab606df6` |
+| MARKDOWN | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md` | 307,640 B | `e3c87c4e02ccc8ff3d1d4f66a0320d34d226b7ebf8f3b4169590a845bbed1cf2` |
+| HTML | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html` | 617,310 B | `6a121f08aa41771844bcddd4f8cec7eae682eb4195bef46fb0fdd1bfcdedc8e6` |
+| EPUB | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub` | 196,917 B | `fb3ca36eb8c650f850c76110d1591d6516c80f0fa863fc31beef94c14d9fb688` |
+| PDF | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf` | 719,934 B | `c7068b4040bc138f16647579a63e88ac82ad9c5cf6782762ac1e715d6899a7a1` |
 
 Commands:
 
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md
 ```
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md
 ```
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex --no-highlight -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf /home/aminin/workspace/synanton/books/dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md
 ```
 
 ### Volume 2: From Documents to Trusted Knowledge
@@ -43,21 +43,21 @@ pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc
 
 | Format | File | Size | SHA-256 |
 |---|---|---:|---|
-| MARKDOWN | `dist/volume-2-from-documents-to-trusted-knowledge.md` | 394,657 B | `0c9878502541f65ec4f741d4a369baa64ce681fd6046f64ce18cb942b01f6b5e` |
-| HTML | `dist/volume-2-from-documents-to-trusted-knowledge.html` | 802,216 B | `b7c4fa592983b6d73dd496d6f6e77c649d8a2aa86c2924d0e731dbbad442c2a6` |
-| EPUB | `dist/volume-2-from-documents-to-trusted-knowledge.epub` | 253,686 B | `f3c8c4fdb550eb17648608a9ff21821bfd2d6112284b11e6abbcebfaf2eabfa0` |
-| PDF | `dist/volume-2-from-documents-to-trusted-knowledge.pdf` | 952,308 B | `9c270616dbebdc65c591011d8a49b65e85fcac929a6ceee786aeaa660df01c8c` |
+| MARKDOWN | `dist/volume-2-from-documents-to-trusted-knowledge.md` | 394,657 B | `13e309370f7fb7f6b8457c05c5414f505b6ebf741bdd85ce3a2eb96cb84adfad` |
+| HTML | `dist/volume-2-from-documents-to-trusted-knowledge.html` | 803,041 B | `e32d17b2e7e8900dbb33e868d4a906b37f20a776852190c697d517e24e29011d` |
+| EPUB | `dist/volume-2-from-documents-to-trusted-knowledge.epub` | 253,814 B | `55b40ef458246597d959dec2b5f6a2cd0652ecaf380e7eea4654488cd10a80f3` |
+| PDF | `dist/volume-2-from-documents-to-trusted-knowledge.pdf` | 951,425 B | `e8cdad9f5b6bf8ec528c02cb3df80b2c6ad3f9c4356557f2b2fc18f600d7f193` |
 
 Commands:
 
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.html /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.html /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md
 ```
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.epub /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.epub /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md
 ```
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.pdf /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex --no-highlight -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.pdf /home/aminin/workspace/synanton/books/dist/volume-2-from-documents-to-trusted-knowledge.md
 ```
 
 ### Volume 3: Enterprise Context Ecosystem
@@ -66,25 +66,52 @@ pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc
 - Diagrams: 29
 - Markdown words: 55,081
 - PDF engine: pandoc+xelatex
-- PDF pages: 193
+- PDF pages: 195
 
 | Format | File | Size | SHA-256 |
 |---|---|---:|---|
-| MARKDOWN | `dist/volume-3-enterprise-context-ecosystem.md` | 411,296 B | `44721eddb02ee3d4cb3375a585ec3a01d7266e36252423c13fb2e596c0092b09` |
-| HTML | `dist/volume-3-enterprise-context-ecosystem.html` | 1,105,105 B | `f7acd11c484b461998fb255f3c17e29647e6861335a91a5f2cb5902171aa5c36` |
-| EPUB | `dist/volume-3-enterprise-context-ecosystem.epub` | 305,149 B | `f4579f0ad45ac70d0c2e1586611016855122d1568624a9ed4c3adde181fb4449` |
-| PDF | `dist/volume-3-enterprise-context-ecosystem.pdf` | 1,013,135 B | `c31b6039e2d22eb4a31a56d82fa45497f3d050b381b493ee9f7c7dc681a31e39` |
+| MARKDOWN | `dist/volume-3-enterprise-context-ecosystem.md` | 411,296 B | `5239ceb290465a501ec0c176ac92baea204349ccf688cc0e58fba6d2b3eea72c` |
+| HTML | `dist/volume-3-enterprise-context-ecosystem.html` | 1,113,935 B | `87b1c4b1aacf1456720e2f9a79252c08359769878766c0726905efb6b80961f2` |
+| EPUB | `dist/volume-3-enterprise-context-ecosystem.epub` | 306,274 B | `6cbab42b6833b78c57937f1cec46b78ea28dd92bf5adc043dbf7f56c20f9695e` |
+| PDF | `dist/volume-3-enterprise-context-ecosystem.pdf` | 993,729 B | `a0427115ae5e56692cb745b6c9d9f4228728df702f7b1b289fc4cfa14685eef3` |
 
 Commands:
 
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.html /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.html /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md
 ```
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.epub /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.epub /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md
 ```
 ```bash
-pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.pdf /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex --no-highlight -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.pdf /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md
+```
+
+### Volume 4: Domain Adaptive Intelligence
+
+- Chapters: 19
+- Diagrams: 19
+- Markdown words: 30,323
+- PDF engine: pandoc+xelatex
+- PDF pages: 124
+
+| Format | File | Size | SHA-256 |
+|---|---|---:|---|
+| MARKDOWN | `dist/volume-4-domain-adaptive-intelligence.md` | 250,237 B | `f4e5f1bbef2660696c2937f300d314042be1961f63282b8dffc2546875a837d5` |
+| HTML | `dist/volume-4-domain-adaptive-intelligence.html` | 957,723 B | `6d1c2d9136ac23d5c5a2ca9ac847b458453a7c7318c7ca06f7b462d94f6ac350` |
+| EPUB | `dist/volume-4-domain-adaptive-intelligence.epub` | 204,341 B | `1d778452809feb3694cf9084877c31e0a92055887e9b766e49a6a606e6f06d0a` |
+| PDF | `dist/volume-4-domain-adaptive-intelligence.pdf` | 571,378 B | `801b28e3edc14ffbca3bc1ecf329add4eb57b4bc02caa84060b526a4ec378ce5` |
+
+Commands:
+
+```bash
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.html /home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.md
+```
+```bash
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.epub /home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.md
+```
+```bash
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex --no-highlight -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.pdf /home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.md
 ```
 
 ## Validation
@@ -95,5 +122,5 @@ The build rendered every Graphviz source in SVG, PDF, and PNG; validated chapter
 
 - EPUBCheck is not installed. EPUB validation is structural (ZIP, package, navigation, metadata, XHTML presence), not full conformance.
 - PDF verification checks page count and extractable text with pdfinfo/pdftotext; it does not establish visual perfection.
-- All three volumes remain technical drafts until independent human editorial and technical approval.
+- All four volumes remain technical drafts until independent human editorial and technical approval.
 - Volume III product status and quick starts are date-scoped documentation reviews; no cloud tenant walkthrough is claimed as independently executed, while the vendor-neutral Northstar labs are tested in the repository.

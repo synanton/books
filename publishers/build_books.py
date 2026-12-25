@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble, validate, and publish the three-book series.
+"""Assemble, validate, and publish the four-book series.
 
 The script uses only the Python standard library for discovery and validation,
 then invokes locally installed Pandoc and XeLaTeX.
@@ -7,9 +7,11 @@ then invokes locally installed Pandoc and XeLaTeX.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -43,7 +45,7 @@ RELEASE_VERSION = (
     or ""
 ).strip()
 DISPLAY_DATE = f"Release {RELEASE_VERSION} · {TODAY}" if RELEASE_VERSION else TODAY
-MIN_DIAGRAMS = {1: 10, 2: 15, 3: 25}
+MIN_DIAGRAMS = {1: 10, 2: 15, 3: 25, 4: 12}
 
 REQUIRED_SECTIONS = (
     "learning objectives",
@@ -141,6 +143,21 @@ VOLUMES = (
         ),
         expected_chapters=24,
         stem="volume-3-enterprise-context-ecosystem",
+    ),
+    Volume(
+        volume_id="volume-4-domain-adaptive-intelligence",
+        number=4,
+        title="Domain Adaptive Intelligence",
+        subtitle="Engineering Domain-Specific Document Intelligence with Specialized Models, Expert Feedback, and Controlled Learning",
+        description=(
+            "A practical engineering guide to domain-adaptive document intelligence: "
+            "multimodal parsing, ontology- and schema-guided extraction, specialized "
+            "small models, large-model teacher supervision, human review, dataset "
+            "engineering, fine-tuning, distillation, evaluation, model governance, "
+            "and continuous improvement."
+        ),
+        expected_chapters=19,
+        stem="volume-4-domain-adaptive-intelligence",
     ),
 )
 
@@ -509,7 +526,7 @@ def assemble(volume: Volume, chapters: list[Path]) -> tuple[str, list[str]]:
 def pandoc_base() -> list[str]:
     return [
         "pandoc",
-        "--from=markdown+smart+pipe_tables+task_lists-implicit_figures",
+        "--from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris",
         "--toc",
         "--toc-depth=2",
         "--metadata=lang:en",
@@ -550,6 +567,7 @@ def build_formats(volume: Volume, markdown_path: Path) -> dict:
         *pandoc_base(),
         "--top-level-division=chapter",
         "--pdf-engine=xelatex",
+        "--no-highlight",
         "-Vdocumentclass=report",
         "-Vclassoption=oneside",
         "-Vgeometry:a4paper",
@@ -632,6 +650,7 @@ def validate_epub(path: Path, volume: Volume) -> list[str]:
     try:
         with zipfile.ZipFile(path) as archive:
             names = archive.namelist()
+            name_set = set(names)
             bad = archive.testzip()
             if bad:
                 errors.append(f"corrupt ZIP member: {bad}")
@@ -639,7 +658,8 @@ def validate_epub(path: Path, volume: Volume) -> list[str]:
                 errors.append("missing mimetype")
             if not any(name.endswith("content.opf") for name in names):
                 errors.append("missing package document")
-            if not any(name.endswith("nav.xhtml") for name in names):
+            nav_name = next((name for name in names if name.endswith("nav.xhtml")), None)
+            if nav_name is None:
                 errors.append("missing navigation document")
             content = [name for name in names if name.endswith((".xhtml", ".html"))]
             # Pandoc EPUBs use one or more text files; chapter count is not
@@ -651,6 +671,63 @@ def validate_epub(path: Path, volume: Volume) -> list[str]:
                 errors.append(
                     f"EPUB contains {len(media)} media files; expected at least {MIN_DIAGRAMS[volume.number]}"
                 )
+
+            def resolve_local(source_name: str, target: str) -> str | None:
+                if not target or target.startswith(("http://", "https://", "mailto:", "data:", "#")):
+                    return None
+                target = target.split("#", 1)[0]
+                if not target:
+                    return None
+                return posixpath.normpath(posixpath.join(posixpath.dirname(source_name), target))
+
+            if nav_name is not None:
+                nav_text = archive.read(nav_name).decode("utf-8", errors="replace")
+                if "<nav" not in nav_text.lower():
+                    errors.append("EPUB navigation document has no nav element")
+                nav_targets: set[str] = set()
+                for href in re.findall(r'href="([^"]+)"', nav_text):
+                    resolved = resolve_local(nav_name, href)
+                    if resolved is None:
+                        continue
+                    if resolved not in name_set:
+                        errors.append(f"EPUB nav target missing: {href} -> {resolved}")
+                    elif resolved.endswith((".xhtml", ".html")) and resolved not in {nav_name}:
+                        nav_targets.add(resolved)
+                if len(nav_targets) < volume.expected_chapters:
+                    errors.append(
+                        f"EPUB nav links to {len(nav_targets)} content documents; expected at least {volume.expected_chapters}"
+                    )
+
+            for media_name in media:
+                payload = archive.read(media_name)
+                if not payload:
+                    errors.append(f"EPUB media file is empty: {media_name}")
+                lower_name = media_name.lower()
+                if lower_name.endswith(".svg") and b"<svg" not in payload.lower():
+                    errors.append(f"EPUB SVG media is not valid SVG text: {media_name}")
+                if lower_name.endswith(".svgz"):
+                    if b"<svg" in payload.lower():
+                        svg_payload = payload
+                    else:
+                        try:
+                            svg_payload = gzip.decompress(payload)
+                        except OSError:
+                            errors.append(f"EPUB SVGZ media is neither SVG text nor valid gzip: {media_name}")
+                        else:
+                            if b"<svg" not in svg_payload.lower():
+                                errors.append(f"EPUB SVGZ media is not valid SVG content: {media_name}")
+
+            for content_name in content:
+                content_text = archive.read(content_name).decode("utf-8", errors="replace")
+                for target in re.findall(r'(?:src|href)="([^"]+)"', content_text):
+                    resolved = resolve_local(content_name, target)
+                    if resolved is None:
+                        continue
+                    if resolved not in name_set:
+                        errors.append(
+                            f"EPUB content reference missing in {content_name}: {target} -> {resolved}"
+                        )
+
             opf = next((name for name in names if name.endswith("content.opf")), None)
             if opf:
                 metadata_text = archive.read(opf).decode("utf-8", errors="replace")
@@ -814,7 +891,7 @@ def main() -> int:
     report["limitations"] = [
         "EPUBCheck is not installed. EPUB validation is structural (ZIP, package, navigation, metadata, XHTML presence), not full conformance.",
         "PDF verification checks page count and extractable text with pdfinfo/pdftotext; it does not establish visual perfection.",
-        "All three volumes remain technical drafts until independent human editorial and technical approval.",
+        "All four volumes remain technical drafts until independent human editorial and technical approval.",
         "Volume III product status and quick starts are date-scoped documentation reviews; no cloud tenant walkthrough is claimed as independently executed, while the vendor-neutral Northstar labs are tested in the repository.",
     ]
     (DIST / "build-report.json").write_text(

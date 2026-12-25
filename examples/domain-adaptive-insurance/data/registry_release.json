@@ -1,0 +1,10 @@
+{
+  "releaseId": "rel-2027-01-20-policy-slm-4.3.0",
+  "model": "policy-slm@4.3.0",
+  "artifactDigest": "sha256:example-digest",
+  "dataset": "ds-2027-01-15",
+  "evaluationReport": "eval-report-2027-01-20-01",
+  "approvals": {"model-risk": "approved", "privacy": "approved", "domain-steward": "approved"},
+  "routing": {"canaryPercent": 5, "fastPath": "policy-slm@4.3.0", "escalation": ["teacher", "human-review"]},
+  "rollback": {"to": "policy-slm@4.2.0", "tested": true}
+}

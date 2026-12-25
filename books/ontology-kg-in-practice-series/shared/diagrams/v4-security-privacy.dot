@@ -1,0 +1,16 @@
+digraph security_privacy {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.24", ranksep="0.28", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+  data [label="Document + extracted artifacts\nOCR · prompts · annotations\nembeddings · checkpoints", fillcolor="#E8F3F1", color="#0F766E"];
+  boundary [label="Tenant / data boundary\nregion · retention · access roles", fillcolor="#E8EDF5", color="#174A7E"];
+  teacher [label="External teacher / API\nDPA · minimization · logging", fillcolor="#F3F0FA", color="#6B4FA0"];
+  controls [label="Controls\nredaction · encryption · isolation\nsecrets · audit", fillcolor="#EAF5EA", color="#2F6B3A"];
+  risk [label="Risk review\nNIST GenAI profile / policy", fillcolor="#FFF4E6", color="#B45309"];
+  incident [label="Incident / revocation\nstop · purge · notify", fillcolor="#FDECEC", color="#B42318"];
+
+  data -> boundary -> controls -> teacher;
+  controls -> risk;
+  risk -> incident [label="violation", style=dashed, color="#B42318", fontcolor="#B42318"];
+  incident -> data [label="corrective action", style=dotted];
+}

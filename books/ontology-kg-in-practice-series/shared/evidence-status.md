@@ -48,3 +48,7 @@ Repository documentation is task- and date-scoped. Later task reports can supers
 ## Product status and quick starts
 
 Volume III product claims retain the product and maturity labels above. A product quick start recorded as **Documented walkthrough** means the steps follow official documentation and were not independently executed for this draft. The vendor-neutral Northstar labs in `examples/enterprise-context-ecosystem/` are **Tested** only for the exact recorded environment and synthetic data in that example's `VERIFICATION.md`.
+
+## Volume IV evidence notes
+
+Volume IV separates vendor-reported cases (for example DocuSign and Snorkel materials), primary research/preprints (SlimDoc, LayoutLMv3, Donut, LoRA, QLoRA, Datasheets for Datasets, RAGAS), normative or government frameworks (NIST AI 600-1), and project documentation (Hugging Face PEFT, MLflow). Its task outputs, datasets, model metrics, costs, and identifiers are synthetic examples unless explicitly labelled otherwise. Synthetic teaching values do not establish production accuracy, legal compliance, or generalization to real insurer documents.

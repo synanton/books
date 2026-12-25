@@ -1,0 +1,5 @@
+{"field":"policyNumber","value":"PL-2048","status":"FOUND","evidence":[{"page":1,"quote":"Policy Number: PL-2048"}],"criticality":"low"}
+{"field":"insuredName","value":"Northstar Manufacturing GmbH","status":"FOUND","evidence":[{"page":1,"quote":"Insured: Northstar Manufacturing GmbH"}],"criticality":"low"}
+{"field":"effectivePeriod","value":{"start":"2026-01-01","end":"2026-12-31"},"status":"FOUND","evidence":[{"page":1,"quote":"Policy Period: 2026-01-01 to 2026-12-31"}],"criticality":"medium"}
+{"field":"coverageLimit","value":{"amount":2500000,"currency":"USD"},"status":"FOUND","evidence":[{"page":1,"tableId":"p1-t1","row":0,"coverage":"Commercial General Liability","quote":"Commercial General Liability | USD 2,500,000"}],"criticality":"medium"}
+{"field":"floodExclusion","value":null,"status":"CONFLICT","evidence":[{"page":2,"quote":"Endorsement END-7: Flood damage is excluded for locations outside Zone X."},{"page":3,"quote":"Water damage caused by seepage is excluded unless caused by a sudden pipe burst."}],"criticality":"high","reason":"missing location zone; endorsement and seepage exception both relevant","route":"HUMAN_REVIEW"}

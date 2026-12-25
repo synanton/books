@@ -1,0 +1,19 @@
+digraph training_distillation {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.24", ranksep="0.28", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+  data [label="Versioned dataset + gold eval\nlicense / PII / quality gates", fillcolor="#E8F3F1", color="#0F766E"];
+  baseline [label="Baseline\nprompt-only / rules / teacher", fillcolor="#EAF2FB", color="#1D4ED8"];
+  train [label="Train candidate\nfull · LoRA · QLoRA · distill", fillcolor="#F3F0FA", color="#6B4FA0"];
+  eval [label="Evaluate candidate\nslice metrics · evidence · cost", fillcolor="#EAF5EA", color="#2F6B3A"];
+  gate [label="Promotion gate\nbeats baseline + safety\n+ explainability", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#B45309"];
+  registry [label="Registry entry\nartifacts · dataset · eval", fillcolor="#E8EDF5", color="#174A7E"];
+  reject [label="Rejected\nreason + comparison report", fillcolor="#FDECEC", color="#B42318"];
+
+  data -> train;
+  baseline -> gate;
+  train -> eval -> gate;
+  gate -> registry [label="approved"];
+  gate -> reject [label="fails gate", color="#B42318", fontcolor="#B42318", style=dashed];
+  reject -> train [label="new experiment", style=dotted];
+}
