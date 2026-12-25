@@ -1,0 +1,29 @@
+{
+  "documentId": "doc-00421",
+  "family": "commercial-policy-packet",
+  "parser": {"name": "synthetic-packet-parser", "version": "1.0.0"},
+  "pages": [
+    {
+      "page": 1,
+      "text": "POLICY SCHEDULE (synthetic)\nPolicy Number: PL-2048\nInsured: Northstar Manufacturing GmbH\nPolicy Period: 2026-01-01 to 2026-12-31\n\nCOVERAGE LIMITS\nCoverage | Limit\nCommercial General Liability | USD 2,500,000\nProperty Damage | USD 500,000",
+      "table": {
+        "tableId": "p1-t1",
+        "caption": "COVERAGE LIMITS",
+        "columns": ["Coverage", "Limit"],
+        "rows": [
+          ["Commercial General Liability", "USD 2,500,000"],
+          ["Property Damage", "USD 500,000"]
+        ]
+      }
+    },
+    {
+      "page": 2,
+      "text": "ENDORSEMENTS\nEndorsement END-7: Flood damage is excluded for locations outside Zone X."
+    },
+    {
+      "page": 3,
+      "text": "EXCLUSIONS AND CONDITIONS\nWater damage caused by seepage is excluded unless caused by a sudden pipe burst.",
+      "warnings": [{"code": "OCR_LOW_CONFIDENCE_TOKEN", "token": "Seepage", "confidence": 0.62}]
+    }
+  ]
+}

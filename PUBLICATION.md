@@ -4,7 +4,7 @@ This repository is a technical book-production workspace. Making the repository 
 
 ## Current publication status
 
-- The three volumes are technical drafts. Independent human editorial and technical approval remains pending.
+- The four volumes are technical drafts. Independent human editorial and technical approval remains pending.
 - The Markdown chapters, source catalog, claim register, examples, diagrams, and publishing tools are the authoritative working sources.
 - Files under `dist/` are generated editions. They must be rebuilt from the source tree; they are not edited manually.
 - A successful automated build establishes that the documented structural and format checks passed. It does not establish factual correctness, legal clearance, editorial approval, or permission to redistribute cited material.
@@ -29,14 +29,14 @@ Complete and record a human publication review:
    - Do not apply a blanket license to third-party material. State clearly which files or materials are excluded and retain their original rights.
    - Add the selected license files and notices only after the rights review is complete.
 5. **Generated editions**
-   - Rebuild all three volumes from the reviewed source tree.
+   - Rebuild all four volumes from the reviewed source tree.
    - Inspect the resulting PDF and EPUB visually, and verify metadata, links, citations, and attribution in the generated editions.
 6. **Final approval**
    - Record the reviewer, date, scope, unresolved exceptions, and publication decision before enabling public distribution.
 
 ## Automated build behavior
 
-The existing GitHub Actions workflow in `.github/workflows/build-books.yml` runs the Northstar labs and builds all three volumes on relevant pull requests and pushes to `main`, and can also be started manually.
+The existing GitHub Actions workflow in `.github/workflows/build-books.yml` runs the Northstar labs and Domain Adaptive Intelligence fixture checks and builds all four volumes on relevant pull requests and pushes to `main`, and can also be started manually.
 
 The workflow:
 
@@ -45,7 +45,7 @@ The workflow:
 - uploads the generated Markdown, HTML, EPUB, PDF, diagrams, and build reports as a workflow artifact;
 - retains each artifact for 30 days.
 
-Generated editions are deliberately **not committed back to the source branch**. This keeps Markdown and source assets authoritative, avoids bot-generated commit loops, and makes each artifact traceable to the workflow run and source commit. The existing `.github/workflows/release-books.yml` workflow rebuilds all three volumes when a `vMAJOR.MINOR.PATCH` tag (for example, `v0.1.0`) is pushed, then attaches the 12 PDF, EPUB, HTML, and Markdown editions to a GitHub Release with the same short version as its release title. The release version is passed to the publisher and displayed on each volume's first page alongside the build date. Manual dispatch retains the explicit `release_version` input for rebuilding an existing release. It removes non-publication assets from an existing release so obsolete optional assets do not remain alongside the current editions. A successful build does not itself constitute editorial, legal, or publication approval.
+Generated editions are deliberately **not committed back to the source branch**. This keeps Markdown and source assets authoritative, avoids bot-generated commit loops, and makes each artifact traceable to the workflow run and source commit. The existing `.github/workflows/release-books.yml` workflow rebuilds all four volumes when a `vMAJOR.MINOR.PATCH` tag (for example, `v0.1.0`) is pushed, then attaches the 16 PDF, EPUB, HTML, and Markdown editions to a GitHub Release with the same short version as its release title. The release version is passed to the publisher and displayed on each volume's first page alongside the build date. Manual dispatch retains the explicit `release_version` input for rebuilding an existing release. It removes non-publication assets from an existing release so obsolete optional assets do not remain alongside the current editions. A successful build does not itself constitute editorial, legal, or publication approval.
 
 ## Suggested branch protection
 

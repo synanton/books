@@ -67,6 +67,12 @@ jobs:
           python3 run_lab.py
           python3 -m unittest discover -s tests -v
 
+      - name: Run Domain Adaptive Intelligence fixture checks
+        working-directory: examples/domain-adaptive-insurance
+        run: |
+          python3 run_demo.py
+          python3 -m unittest discover -s tests -v
+
       - name: Build and validate all four volumes
         run: python publishers/build_books.py
 

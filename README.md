@@ -4,7 +4,7 @@ A research-backed technical book series and reproducible publishing workspace fo
 
 This repository brings together standards and research references, source-grounded technical explanations, worked examples, Synanton project case studies, and deterministic publication tooling. Its immediate deliverable is a four-volume technical draft; it is also a foundation for the broader **Ebook Agent Builder** described in [`ebook_plan.md`](ebook_plan.md).
 
-> **Status:** Three technical-draft volumes are assembled. Independent human editorial and technical approval is still pending. Volume III product status and quick starts are date-scoped research snapshots that must be revalidated before release. This repository is a book-production workspace, not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
+> **Status:** Four technical-draft volumes are assembled. Independent human editorial and technical approval is still pending. Volume III product status and quick starts are date-scoped research snapshots that must be revalidated before release. This repository is a book-production workspace, not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
 
 ## What this project is for
 
@@ -18,7 +18,7 @@ The books are written for software developers, solution architects, ontology and
 
 ## The book series
 
-The current publication is a standalone four-volume series. It is separate from the earlier four-volume proposal in [`ebook_plan.md`](ebook_plan.md).
+The current publication is a standalone four-volume series. It is separate from the earlier three-volume proposal in [`ebook_plan.md`](ebook_plan.md).
 
 ### Volume I — From Documents to Trustworthy Knowledge Graphs
 
@@ -89,7 +89,8 @@ A practical guide to document intelligence that improves through domain semantic
 <details>
 <summary>Volume IV at a glance</summary>
 
-- 19 chapters in five parts.
+- 19 chapters in five parts, 14 source-controlled diagrams, approximately 26,400 words, and a 108-page PDF.
+- Concrete input → intermediate → output data traces in every chapter and an offline synthetic capstone fixture set in [`examples/domain-adaptive-insurance/`](examples/domain-adaptive-insurance/).
 - Continuous synthetic commercial-insurance case study, with reusable patterns for legal, finance, healthcare administration, and technical documents.
 - Includes conceptual JSON schemas for extraction, review, dataset, training, model, evaluation, routing, and learning-cycle artifacts.
 - Distinguishes teacher-generated silver labels from expert-adjudicated gold labels and accepted domain assertions.
@@ -137,6 +138,18 @@ python3 -m unittest discover -s tests -v
 
 It demonstrates metric conflict scoping, identity resolution with review, graph trust boundaries, permission redaction, governed action approval/idempotency, evaluation, and portability export. See its [README](examples/enterprise-context-ecosystem/README.md) and [verification record](examples/enterprise-context-ecosystem/VERIFICATION.md).
 
+### Run the Domain Adaptive Intelligence fixture checks
+
+Volume IV's companion fixtures run offline with the Python standard library:
+
+```bash
+cd examples/domain-adaptive-insurance
+python3 run_demo.py
+python3 -m unittest discover -s tests -v
+```
+
+They validate the synthetic `doc-00421` packet's evidence spans, high-impact conflict routing, silver/gold separation, dataset leakage checks, evaluation gates, and registry rollback record. See [`examples/domain-adaptive-insurance/`](examples/domain-adaptive-insurance/).
+
 ### Run the generic insurance capstone
 
 The companion example is independent of the book builder. Follow its [README](examples/generic-insurance/README.md) to create an isolated Python environment, install the pinned dependencies, run the demo, and execute its tests.
@@ -158,6 +171,7 @@ The recorded execution details and limitations are in [`VERIFICATION.md`](exampl
 | `books/ontology-kg-in-practice-series/` | Volume source chapters, indexes, shared editorial contract, evidence rules, and diagram sources. |
 | `examples/generic-insurance/` | Synthetic, offline document-to-RDF capstone, tests, and verification record. |
 | `examples/enterprise-context-ecosystem/` | Synthetic Northstar context labs, ontology/graph fixtures, governed-action demo, tests, and verification record. |
+| `examples/domain-adaptive-insurance/` | Synthetic Volume IV capstone fixtures for evidence, conflict routing, teacher/review separation, dataset leakage checks, evaluation, and registry release. |
 | `books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/` | Volume IV chapters, schemas, methodologies, and worked examples. |
 | `examples/project-sidebars/` | Verification records for optional project-specific examples. |
 | `knowledge-base/sources/` | Source catalog and stable source identifiers used by chapter references. |
@@ -167,7 +181,7 @@ The recorded execution details and limitations are in [`VERIFICATION.md`](exampl
 | `publishers/` | Book assembly, diagram rendering, styling, and validation tools. |
 | `dist/` | Generated Markdown, HTML, EPUB, PDF editions, diagrams, and build reports. |
 | `synanton/` | Earlier research guides and source materials retained in the workspace. |
-| `ebook_plan.md` | Broader proposed Ebook Agent Builder and original four-volume plan. |
+| `ebook_plan.md` | Broader proposed Ebook Agent Builder and original three-volume plan. |
 
 ## Evidence and editorial policy
 

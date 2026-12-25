@@ -1,133 +1,186 @@
-# 14. Evaluation: From Field Accuracy to Decision Quality
+# Evaluation: From Field Accuracy to Decision Quality
 
-## Learning objectives
+## Learning objectives and prerequisites
 
-After this chapter, readers should be able to:
+After this chapter, you should be able to:
 
-- Explain the capability and its system boundary.
-- Distinguish source evidence, domain meaning, model behavior, and workflow policy.
-- Select an appropriate schema, method, and validation strategy.
-- Trace a model output to its source and the versions that produced it.
-- Identify failure modes and define observable acceptance criteria.
-- Explain which parts are engineering recommendations rather than normative requirements.
+- design an evaluation set and metric suite for evidence-bearing document extraction;
+- measure field accuracy, evidence support, calibration, abstention, and error severity separately;
+- analyze errors by document family, page quality, language, and risk tier;
+- define a release gate that prevents regressions on high-impact slices.
 
-**Prerequisites:** basic software engineering, JSON, APIs, and introductory machine-learning concepts.
+Prerequisites are Chapters 1–13 and basic statistics/testing concepts.
 
-## Why this matters
+## Why single accuracy hides risk
 
-Evaluate extraction correctness, evidence support, calibration, abstention, robustness, latency, and cost. A single F1 cannot represent the risk of a wrong coverage limit or unsupported exclusion. Design evaluation before training.
+A model can look accurate on average while failing on the rare exclusions or low-quality scans that matter most. Or it can be wrong on the value and wrong on the evidence, making review impossible. Evaluation must measure at least four different properties:
 
-A production system must make the boundary between observation and decision explicit. A document contains evidence; a parser creates observations; a model proposes an interpretation; validators test contracts and domain rules; and an authorized workflow accepts or rejects the proposal. Collapsing these stages into a single "AI answer" makes errors difficult to locate and governance difficult to enforce.
+- **Value quality:** exact/normalized match, precision/recall/F1 per field.
+- **Evidence quality:** does the cited page/span support the value and match the task definition?
+- **Decision quality:** does the system accept, abstain, conflict, or escalate correctly?
+- **Operational quality:** latency, cost, memory, throughput, and failure behavior.
 
-The examples use a synthetic commercial-insurance domain. Names, policy identifiers, and values are illustrative. Schemas are teaching contracts, not claims about deployed Synanton endpoints.
+MLflow Evaluation and RAGAS offer documented evaluation patterns for model and retrieval/answer pipelines respectively [DOC-MLFLOW-EVAL] [RES-RAGAS]. Their metric implementations are not a substitute for a domain-specific gold set and error taxonomy; adapt concepts to evidence-bearing extraction. NIST AI 600-1 emphasizes risk-based evaluation and documentation for generative AI; map those obligations to high-impact fields and document families [STD-NIST-GENAI].
 
-## Core concepts and terminology
+## Data trace: evaluating a candidate on frozen gold data
 
-- **Observation:** source-derived text, bounding box, table cell, or OCR token.
-- **Prediction:** unreviewed model output.
-- **Candidate:** prediction that passed basic parsing and contract validation.
-- **Silver label:** machine-generated supervision not fully adjudicated.
-- **Gold label:** accepted human-reviewed reference.
-- **Accepted assertion:** domain claim that passed evidence and business policy.
+### Input
 
-Design principles:
-
-1. Keep source evidence immutable and addressable.
-2. Version task contracts, ontology releases, datasets, and models independently.
-3. Preserve disagreement and uncertainty instead of forcing a single answer.
-4. Use the smallest component that meets quality and operational constraints.
-5. Keep inference, learning, evaluation, and approval paths logically separate.
-
-## Methodology
-
-Build a stratified gold benchmark. Separate exact match, normalized match, span overlap, evidence entailment, schema validity, false positives, and false negatives. Measure calibration and selective risk. Preserve error slices for regression.
-
-Make each step observable. Record input and output artifacts, implementation version, configuration digest, execution status, and warnings. A failed stage must not emit a successful result or leave stale evidence from a previous retry. Replays should preserve source identity.
-
-Recommended sequence:
-
-1. Define the task and decision boundary.
-2. Pin source, schema, ontology, and implementation versions.
-3. Produce a candidate with provenance and explicit status.
-4. Validate syntax, evidence, semantics, and policy separately.
-5. Record review or adjudication when required.
-6. Evaluate against a frozen set before changing production behavior.
-
-## Schema and data contract
-
-The following JSON is a conceptual teaching example, not a vendor API.
+A frozen test set contains 24 packets from the held-out policy cluster/year, with gold labels and evidence. A candidate outputs predictions with evidence and routes. A reduced input record:
 
 ```json
 {
-  "evaluationReport": {
-    "modelVersion": "policy-slm-4",
-    "dataset": "policy-gold-v3",
-    "metrics": {
-      "fieldPrecision": 0.96,
-      "fieldRecall": 0.92,
-      "evidencePrecision": 0.985,
-      "abstentionRecall": 0.89,
-      "schemaValidity": 1
-    },
-    "slices": [
-      {
-        "name": "scanned-multi-column",
-        "fieldF1": 0.84
-      }
-    ],
-    "decision": "NOT_READY"
-  }
+  "evaluationId": "eval-2026-12-24-01",
+  "candidate": "policy-slm-4.2.0+distill-adapter@run-2026-12-23",
+  "testSet": {"version": "ds-2026-12-22/test/gold", "packets": 24, "fieldLabels": 120, "splitUnit": "policyCluster"},
+  "thresholds": {
+    "fieldF1Overall": 0.88,
+    "evidenceSupport": 0.90,
+    "highRiskFalsePositiveRate": 0.02,
+    "abstentionRecallOnAmbiguous": 0.80,
+    "schemaValidRate": 0.995
+  },
+  "predictions": [
+    {"documentId": "doc-00431", "field": "coverageLimit", "gold": {"amount": 2500000, "currency": "USD"}, "predicted": {"amount": 2500000, "currency": "USD"}, "status": "FOUND", "evidence": [{"page": 1, "quote": "Commercial General Liability | USD 2,500,000"}], "evidenceGold": [{"page": 1, "quote": "Commercial General Liability | USD 2,500,000"}]},
+    {"documentId": "doc-00432", "field": "floodExclusion", "gold": {"status": "CONFLICT"}, "predicted": {"status": "FOUND", "value": "EXCLUDED"}, "evidence": [{"page": 2, "quote": "Flood damage is excluded for locations outside Zone X."}], "riskTier": "high"}
+  ]
 }
 ```
 
-The schema validates shape; semantic validators enforce domain invariants. Examples include date ordering, currency presence, source-span resolution against the exact document version, and required approval for high-impact fields. Unknown or ambiguous values should have explicit status codes rather than plausible guesses.
+### Intermediate
 
-## Worked example
+Metrics are calculated separately and reported with denominators. Synthetic example:
 
-A new model improves average F1 but regresses on handwritten endorsements and increases false limit extraction. A risk-weighted gate blocks promotion.
+```json
+{
+  "overall": {
+    "fieldPrecision": 0.91,
+    "fieldRecall": 0.89,
+    "fieldF1": 0.90,
+    "evidenceSupport": 0.92,
+    "schemaValidRate": 1.0,
+    "abstentionRecallOnGoldAmbiguous": 0.75,
+    "calibrationEce": 0.08,
+    "p95LatencyMs": 810,
+    "costPerDocument": "0.004 USD"
+  },
+  "byField": [
+    {"field": "policyNumber", "precision": 0.99, "recall": 0.99, "evidenceSupport": 0.99},
+    {"field": "coverageLimit", "precision": 0.95, "recall": 0.93, "evidenceSupport": 0.96},
+    {"field": "floodExclusion", "precision": 0.78, "recall": 0.72, "evidenceSupport": 0.80, "note": "scope qualifier errors"}
+  ],
+  "bySlice": [
+    {"slice": "printed-text", "fieldF1": 0.94},
+    {"slice": "scanned", "fieldF1": 0.82},
+    {"slice": "table-page-break", "fieldF1": 0.87},
+    {"slice": "high-risk", "falsePositiveRate": 0.03}
+  ],
+  "errors": [
+    {"type": "false_positive", "documentId": "doc-00432", "field": "floodExclusion", "severity": "high", "detail": "predicted FOUND where gold is CONFLICT; scope qualifier dropped"},
+    {"type": "evidence_mismatch", "documentId": "doc-00433", "field": "coverageLimit", "severity": "medium", "detail": "value from Property Damage row"},
+    {"type": "missed_abstention", "documentId": "doc-00434", "field": "effectivePeriod", "severity": "medium", "detail": "ambiguous date range returned FOUND"}
+  ]
+}
+```
 
-Keep original prediction, evidence, and final decision separate. A reviewer correction is a new event linked to the prior candidate. Do not overwrite the original model response: retaining it makes error analysis, retraining, and audit reconstruction possible.
+### Output
 
-## Verification and evaluation
+The evaluation report includes a gate decision with explicit slice failures. It does not average high-risk errors into an overall pass:
 
-- [ ] Every non-null value has resolvable source evidence.
-- [ ] Source, parser, schema, ontology, model, and policy versions are recorded.
-- [ ] NOT_FOUND, AMBIGUOUS, CONFLICT, and ABSTAIN are explicit.
-- [ ] Gold evaluation data is not used for training or prompt tuning.
-- [ ] Results are reported by document family, field, language, and risk tier.
-- [ ] High-impact fields follow the required human approval policy.
+```json
+{
+  "evaluationReportId": "eval-report-2026-12-24-01",
+  "candidate": "policy-slm-4.2.0+distill-adapter@run-2026-12-23",
+  "result": "BLOCKED",
+  "gateChecks": [
+    {"gate": "fieldF1Overall>=0.88", "actual": 0.90, "result": "pass"},
+    {"gate": "evidenceSupport>=0.90", "actual": 0.92, "result": "pass"},
+    {"gate": "highRiskFalsePositiveRate<=0.02", "actual": 0.03, "result": "fail"},
+    {"gate": "abstentionRecallOnAmbiguous>=0.80", "actual": 0.75, "result": "fail"}
+  ],
+  "blockingSlices": ["floodExclusion", "high-risk"],
+  "recommendations": [
+    "treat floodExclusion scope as high-impact; require conflict/abstain route",
+    "add teacher-scope examples to training data after expert review",
+    "retest on same frozen test set; do not tune on test examples"
+  ],
+  "frozenSet": "ds-2026-12-22/test/gold",
+  "frozenAt": "2026-12-22T08:00:00Z"
+}
+```
 
-Report evidence correctness separately from normalized value correctness. A wrong value with convincing but unrelated evidence may be more dangerous than an explicit abstention. Use severity-weighted gates where workflow impact warrants them.
+![Figure 14.1 — Evaluation, error analysis, registry, and canary gates](../../shared/diagrams/build/v4-eval-release.svg)
+
+*Figure 14.1. Evaluation flows from frozen slices to error analysis and release gates; no candidate skips blocked slice checks. Source: `shared/diagrams/v4-eval-release.dot`.*
+
+## Error taxonomy for document intelligence
+
+Use stable error categories so errors are comparable across model versions:
+
+| Category | Example | Desired route |
+|---|---|---|
+| Value mismatch | Correct evidence but wrong amount/text | Review or model retry |
+| Evidence mismatch | Correct-looking value from wrong page/row | Reject candidate |
+| Missed evidence | Value appears but no span linked | Reject/abstain |
+| Scope error | Drops qualifier "outside Zone X" | High-risk review |
+| Conflict collapse | Treats two conflicting clauses as one | `CONFLICT`/review |
+| Missed abstention | Returns value for ambiguous input | Metric + gate failure |
+| Schema failure | Invalid type/unit | Retry/escalate |
+| Route error | Sends high-risk error to auto-accept | Blocking safety defect |
+
+## Verification and review
+
+1. Freeze the test set with hash and split checks before candidate evaluation.
+2. Compute all metrics from saved predictions, not hand-entered numbers.
+3. Report per-field and per-slice denominators; flag slices below minimum sample size.
+4. Audit at least 20 evidence spans manually or with an independent validator.
+5. Check calibration and abstention behavior on ambiguous/conflict fixtures.
+6. Record model, data, code, prompt, and configuration versions with the report.
+
+## Implementation notes: metric definitions and sample sizes
+
+Write metric formulas before computing them. For a field with `N` gold occurrences, define:
+
+```text
+precision = TP / (TP + FP)       # predicted FOUND/ACCEPTED with wrong or extra value
+recall    = TP / (TP + FN)       # gold FOUND accepted correctly
+evidence_support = correct_value_with_supporting_span / evaluated_found
+abstention_recall = gold_ambiguous_routed_to_abstain_or_review / gold_ambiguous
+```
+
+Keep `NOT_FOUND`, `AMBIGUOUS`, `CONFLICT`, `ABSTAIN`, and `REJECTED` as separate confusion categories; collapsing them into "not correct" hides routing quality. Report confidence intervals for small slices, or show explicit sample counts and a warning when `N < 20`. A slice with 8 examples and one error can swing precision dramatically; do not use it to claim a regression without checking.
+
+Error-analysis procedure:
+
+1. Sample errors stratified by field/slice/severity.
+2. Label root cause with a fixed taxonomy (value, evidence, scope, parser, schema, routing, prompt, ontology).
+3. Check whether the same error appears in gold/teacher/data/prompt versions.
+4. Write a regression fixture for the smallest representative case.
+5. Track time-to-fix and whether the fix creates a new slice regression.
+
+Never tune on test; use dev/validation for iteration and reserve the frozen test set for final evaluation and release gates.
 
 ## Common mistakes and trade-offs
 
-- Treating valid JSON as proof of semantic correctness.
-- Using one average confidence score for every field and document family.
-- Training on unreviewed predictions and evaluating against similarly generated labels.
-- Splitting near-duplicate documents randomly and overstating generalization.
-- Changing ontology or task definitions without versioning data and evaluation.
-- Optimizing inference cost while ignoring review, retries, and downstream correction.
+- Reporting one aggregate F1 that hides high-risk slice failures.
+- Measuring schema validity but not evidence support.
+- Using the test set as a tuning loop and calling results unseen.
+- Treating every error as equal cost; high-impact scope exclusions matter more than a synthetic typo.
+- Omitting performance/cost metrics; a better model can be operationally infeasible.
+- Ignoring error sample size when slices have only a few cases.
 
-The trade-off includes review effort, false-assertion impact, latency, data residency, operational complexity, and reversibility—not merely accuracy versus cost.
+## Exercises with expected outcomes
 
-## Practical exercise
-
-A new model improves average F1 but regresses on handwritten endorsements and increases false limit extraction. A risk-weighted gate blocks promotion.
-
-Write a task charter and positive/negative fixtures. Specify evidence requirements, status codes, reviewer authority, leakage boundaries, and a measurable acceptance rule.
-
-**Expected outcome:** a written contract, representative fixtures, an evaluation plan, and a clear statement of which authority can approve the result.
+1. Add a `scope error` fixture to the evaluation and write a gate rule for high-risk false positive rate. **Expected:** the candidate is blocked despite high overall F1.
+2. Compute evidence support for five predictions against their gold spans. **Expected:** at least one wrong-row evidence case is detected and categorized.
+3. Write an error taxonomy row for every failure type in your task. **Expected:** each row has a detection signal, severity, and route.
 
 ## Summary
 
-- Domain adaptation is a lifecycle, not a one-time fine-tuning job.
-- Evidence, schema, ontology, model, and workflow versions must remain linked.
-- Uncertainty and abstention are valid outputs.
-- Human review and evaluation are part of system design.
-- Deployment is a governed decision, not an automatic consequence of training completion.
+Evaluation for evidence-bearing extraction must separate value quality, evidence quality, decision quality, and operational quality. Use frozen gold data, field/slice metrics, an error taxonomy, and release gates that prevent high-risk regressions from hiding behind averages. Error analysis is the input to prompt, schema, dataset, and model changes.
 
 ## References
 
-- [DOC-MLFLOW-EVAL]
-- [RES-RAGAS]
-- [STD-NIST-GENAI]
+- **[DOC-MLFLOW-EVAL]** MLflow, "MLflow Model Evaluation," https://mlflow.org/docs/latest/ml/evaluation (project documentation; verify current APIs).
+- **[RES-RAGAS]** Es et al., "RAGAS: Automated Evaluation of Retrieval Augmented Generation," https://arxiv.org/abs/2309.15217 (primary research/preprint).
+- **[STD-NIST-GENAI]** NIST, "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (AI 600-1)," https://doi.org/10.6028/NIST.AI.600-1 (government framework).

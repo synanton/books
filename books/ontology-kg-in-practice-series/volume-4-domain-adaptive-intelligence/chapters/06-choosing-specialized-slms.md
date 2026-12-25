@@ -1,131 +1,165 @@
-# 06. Choosing and Specializing Small Language Models
+# Choosing and Specializing Small Language Models
 
-## Learning objectives
+## Learning objectives and prerequisites
 
-After this chapter, readers should be able to:
+After this chapter, you should be able to:
 
-- Explain the capability and its system boundary.
-- Distinguish source evidence, domain meaning, model behavior, and workflow policy.
-- Select an appropriate schema, method, and validation strategy.
-- Trace a model output to its source and the versions that produced it.
-- Identify failure modes and define observable acceptance criteria.
-- Explain which parts are engineering recommendations rather than normative requirements.
+- decompose a document task into components that may need different model types;
+- build a fair benchmark across encoders, instruction SLMs, document transformers, and OCR-free models;
+- evaluate accuracy, evidence fidelity, latency, memory, licensing, and operational fit together;
+- avoid choosing a model from popularity or a single aggregate score.
 
-**Prerequisites:** basic software engineering, JSON, APIs, and introductory machine-learning concepts.
+Prerequisites are Chapters 1–5 and introductory ML concepts (training/validation/test, metrics, quantization basics).
 
-## Why this matters
+## Why model selection is a task-design problem
 
-Select model family by task and input modality, not popularity. Consider language, context, extraction style, deployment, latency, throughput, and error cost. Some tasks suit encoders or document transformers better than generative models.
+"Which small model is best for insurance documents?" has no useful answer without a task profile. Policy-number extraction, table binding, exclusions reasoning, and full-page classification have different inputs, outputs, error costs, and evidence needs. A token classifier may be ideal for a fixed label set; an instruction SLM may handle variable field descriptions; a layout-aware document transformer may beat both when geometry is essential [RES-LAYOUTLMV3] [RES-DONUT].
 
-A production system must make the boundary between observation and decision explicit. A document contains evidence; a parser creates observations; a model proposes an interpretation; validators test contracts and domain rules; and an authorized workflow accepts or rejects the proposal. Collapsing these stages into a single "AI answer" makes errors difficult to locate and governance difficult to enforce.
+Specialization can mean several things: prompting a small model, choosing an encoder architecture, fine-tuning with LoRA/QLoRA, distilling a larger teacher, or routing only hard cases to a teacher. Choose the smallest intervention that meets the frozen benchmark and operational constraints. Vendor-reported small-model cases are useful hypotheses, not benchmark results for your corpus [RES-DOCUSIGN-SLM] [RES-SLIMDOC].
 
-The examples use a synthetic commercial-insurance domain. Names, policy identifiers, and values are illustrative. Schemas are teaching contracts, not claims about deployed Synanton endpoints.
+## Data trace: a benchmark decision on synthetic Northstar packets
 
-## Core concepts and terminology
+### Input
 
-- **Observation:** source-derived text, bounding box, table cell, or OCR token.
-- **Prediction:** unreviewed model output.
-- **Candidate:** prediction that passed basic parsing and contract validation.
-- **Silver label:** machine-generated supervision not fully adjudicated.
-- **Gold label:** accepted human-reviewed reference.
-- **Accepted assertion:** domain claim that passed evidence and business policy.
-
-Design principles:
-
-1. Keep source evidence immutable and addressable.
-2. Version task contracts, ontology releases, datasets, and models independently.
-3. Preserve disagreement and uncertainty instead of forcing a single answer.
-4. Use the smallest component that meets quality and operational constraints.
-5. Keep inference, learning, evaluation, and approval paths logically separate.
-
-## Methodology
-
-Compare text encoders, token classifiers, instruction SLMs, multimodal document transformers, and OCR-free models on one frozen dataset. Measure task metrics, evidence fidelity, latency, memory, throughput, and complexity.
-
-Make each step observable. Record input and output artifacts, implementation version, configuration digest, execution status, and warnings. A failed stage must not emit a successful result or leave stale evidence from a previous retry. Replays should preserve source identity.
-
-Recommended sequence:
-
-1. Define the task and decision boundary.
-2. Pin source, schema, ontology, and implementation versions.
-3. Produce a candidate with provenance and explicit status.
-4. Validate syntax, evidence, semantics, and policy separately.
-5. Record review or adjudication when required.
-6. Evaluate against a frozen set before changing production behavior.
-
-## Schema and data contract
-
-The following JSON is a conceptual teaching example, not a vendor API.
+A task profile and a frozen evaluation set with 64 synthetic packets and 5 fields per packet (320 field decisions). The benchmark includes scanned pages, tables spanning pages, endorsement conflicts, and an intentional slice of low-quality OCR:
 
 ```json
 {
-  "modelCandidate": "domain-parser-small-v1",
-  "taskFamily": "field-extraction",
-  "inputModalities": [
-    "text",
-    "layout"
-  ],
-  "deployment": {
-    "runtime": "gpu-or-cpu",
-    "quantization": "int8"
+  "taskProfile": {
+    "task": "policy-field-extraction@2.1.0",
+    "fields": ["policyNumber", "insuredName", "effectivePeriod", "coverageLimit", "endorsementSummary"],
+    "inputModalities": ["text", "layout", "table"],
+    "evidenceRequired": true,
+    "languages": ["en"],
+    "goldSet": {"version": "gold-2026-12-20", "packets": 64, "fieldDecisions": 320},
+    "operational": {"p95LatencyMs": 1500, "maxMemoryGb": 8, "deployment": "single-tenant-cpu-or-small-gpu"}
   },
-  "evaluation": {
-    "fieldF1": 0.93,
-    "evidencePrecision": 0.98,
-    "p95LatencyMs": 420
-  },
-  "decision": "PILOT"
+  "candidateFamilies": [
+    {"id": "token-classifier", "modalities": ["text", "layout"], "note": "fast, fixed labels"},
+    {"id": "instruction-slm-small", "modalities": ["text"], "note": "flexible fields, promptable"},
+    {"id": "document-transformer", "modalities": ["text", "layout", "image"], "note": "geometry-aware"},
+    {"id": "ocr-free-doc-model", "modalities": ["image"], "note": "page-to-structure"}
+  ]
 }
 ```
 
-The schema validates shape; semantic validators enforce domain invariants. Examples include date ordering, currency presence, source-span resolution against the exact document version, and required approval for high-impact fields. Unknown or ambiguous values should have explicit status codes rather than plausible guesses.
+### Intermediate
 
-## Worked example
+The benchmark measures per-slice metrics, not only an aggregate score. The synthetic numbers below are illustrative teaching data, not vendor benchmarks:
 
-A token classifier handles policy numbers; an instruction SLM interprets exclusions; a layout-aware model binds table values to headers. One model need not do every task.
+```json
+[
+  {"model": "token-classifier", "fieldF1": 0.84, "evidenceSupport": 0.90, "p95LatencyMs": 220, "memoryGb": 1.2, "license": "verify", "strongSlices": ["printed-policy-number"], "weakSlices": ["endorsement-conflict", "scanned-seepage"]},
+  {"model": "instruction-slm-small", "fieldF1": 0.89, "evidenceSupport": 0.86, "p95LatencyMs": 780, "memoryGb": 4.5, "license": "verify", "strongSlices": ["flexible-fields"], "weakSlices": ["table-binding", "low-ocr-confidence"]},
+  {"model": "document-transformer", "fieldF1": 0.92, "evidenceSupport": 0.95, "p95LatencyMs": 1250, "memoryGb": 6.8, "license": "verify", "strongSlices": ["table-binding", "layout"], "weakSlices": ["context-heavy-exclusions"]},
+  {"model": "ocr-free-doc-model", "fieldF1": 0.81, "evidenceSupport": 0.72, "p95LatencyMs": 980, "memoryGb": 5.1, "license": "verify", "strongSlices": ["clean-scans"], "weakSlices": ["evidence-bbox", "long-documents"]}
+]
+```
 
-Keep original prediction, evidence, and final decision separate. A reviewer correction is a new event linked to the prior candidate. Do not overwrite the original model response: retaining it makes error analysis, retraining, and audit reconstruction possible.
+The evidence-support column is calculated separately: a field is marked `FOUND` only when its cited span resolves to the exact value and page. A model with high field F1 but low evidence support can be unacceptable for high-impact fields. A slice table is also required:
 
-## Verification and evaluation
+| Model | Printed fields | Table binding | Scanned low-confidence page | Conflict routing |
+|---|---:|---:|---:|---:|
+| Token classifier | 0.96 | 0.72 | 0.74 | 0.68 |
+| Instruction SLM | 0.94 | 0.83 | 0.79 | 0.85 |
+| Document transformer | 0.95 | 0.95 | 0.82 | 0.88 |
+| OCR-free model | 0.88 | 0.88 | 0.80 | 0.75 |
 
-- [ ] Every non-null value has resolvable source evidence.
-- [ ] Source, parser, schema, ontology, model, and policy versions are recorded.
-- [ ] NOT_FOUND, AMBIGUOUS, CONFLICT, and ABSTAIN are explicit.
-- [ ] Gold evaluation data is not used for training or prompt tuning.
-- [ ] Results are reported by document family, field, language, and risk tier.
-- [ ] High-impact fields follow the required human approval policy.
+(Values are synthetic examples.) The chosen model is not simply the one with highest overall score. If the task requires evidence spans and table binding, the document transformer leads on table and evidence slices, but memory/latency may require quantization or batching; if deployment is strictly CPU and latency-sensitive, a routed architecture may be better.
 
-Report evidence correctness separately from normalized value correctness. A wrong value with convincing but unrelated evidence may be more dangerous than an explicit abstention. Use severity-weighted gates where workflow impact warrants them.
+### Output
+
+A model-selection decision record captures rejected candidates, slice thresholds, and fallback behavior:
+
+```json
+{
+  "decisionId": "msel-2026-12-21-01",
+  "task": "policy-field-extraction@2.1.0",
+  "selected": {
+    "model": "document-transformer-candidate-3",
+    "taskScore": {"fieldF1": 0.92, "evidenceSupport": 0.95, "tableSlice": 0.95},
+    "constraints": {"p95LatencyMs": 1250, "memoryGb": 6.8, "quantized": "int8"},
+    "fallback": {"escalateWhen": ["low-ocr-confidence", "conflict", "evidenceSpanFail"], "routeTo": "teacher-or-human"},
+    "license": {"status": "verify-commercial-use"}
+  },
+  "rejected": [
+    {"model": "instruction-slm-small", "reason": "table-binding slice below 0.90 and evidence support 0.86"},
+    {"model": "token-classifier", "reason": "cannot represent variable field contract and conflict routing"}
+  ],
+  "evaluationSetVersion": "gold-2026-12-20",
+  "frozenAt": "2026-12-21"
+}
+```
+
+![Figure 6.1 — Model selection from task profile to benchmark gates and pilot](../../shared/diagrams/build/v4-slm-selection.svg)
+
+*Figure 6.1. Select by frozen task slices and operational constraints, not aggregate leaderboard rank. Source: `shared/diagrams/v4-slm-selection.dot`.*
+
+## Evaluation rules that keep selection honest
+
+- Freeze the evaluation set and record its version; do not tune on the test split.
+- Report precision, recall, F1, exact/normalized match, evidence support, and abstention separately.
+- Evaluate by document family, page quality, field criticality, language, and table complexity.
+- Report p50/p95 latency, memory, batch size, hardware, and cost per document and per accepted field.
+- Compare prompt-only, specialized model, teacher, and routed combinations under matched conditions.
+- Verify licensing, redistribution, training-data rights, and model/API terms before a pilot.
+
+## Verification and review
+
+Run a selection review with:
+
+1. a frozen 60+ document synthetic set and per-slice expectations;
+2. all candidate models run on the same source versions and parser output;
+3. an evidence audit for sample accepted fields;
+4. cost/latency measurement on the target deployment type;
+5. a written fallback rule for uncertainty and high-risk fields.
+
+Expected outcome: a reproducible model card showing why each candidate passed or failed, with no dependency on an informal demo.
+
+## Implementation notes: model-card and benchmark fixture
+
+A model card should travel with the candidate and expose constraints that a demo hides:
+
+```json
+{
+  "modelId": "document-transformer-candidate-3",
+  "taskFamily": "policy-field-extraction",
+  "inputs": ["text", "layout", "page-image"],
+  "maxPages": 8,
+  "languages": ["en"],
+  "evidenceSpansSupported": true,
+  "evaluationSet": "gold-2026-12-20",
+  "slices": {"printed": 0.95, "table": 0.95, "scanned": 0.82, "conflict": 0.88},
+  "runtime": {"precision": "int8", "p95LatencyMs": 1250, "peakMemoryGb": 6.8},
+  "license": {"status": "verify-commercial-use", "redistribution": "verify"},
+  "limitations": ["no handwriting evaluation", "context window 2048 tokens"]
+}
+```
+
+Before running a benchmark, fix the parser version, input modifications, prompt/template, and max output tokens. Run each candidate twice with the same seed where supported; report variance across runs. A single run with a stochastic decoder can mis-rank models by a percentage point. Keep a small per-slice fixture table with expected values so a candidate that improves average score by hurting the scanned slice is visibly rejected. Add an explicit rule for ties: prefer lower memory/latency, simpler license, or existing approved family. Record all candidate cards, not only the winner, so a future data shift can justify revisiting a rejected model.
 
 ## Common mistakes and trade-offs
 
-- Treating valid JSON as proof of semantic correctness.
-- Using one average confidence score for every field and document family.
-- Training on unreviewed predictions and evaluating against similarly generated labels.
-- Splitting near-duplicate documents randomly and overstating generalization.
-- Changing ontology or task definitions without versioning data and evaluation.
-- Optimizing inference cost while ignoring review, retries, and downstream correction.
+- Comparing models on different prompts, parsers, or test sets.
+- Letting a high aggregate F1 hide a collapsed evidence or table slice.
+- Ignoring tokenizer/language mismatch or OCR-free evidence limitations.
+- Choosing a model before defining routing and fallback, then discovering it cannot abstain.
+- Assuming small means cheap: quantization, retries, teacher escalation, and review can change total cost.
+- Ignoring license data or deployment constraints until after training.
 
-The trade-off includes review effort, false-assertion impact, latency, data residency, operational complexity, and reversibility—not merely accuracy versus cost.
+## Exercises with expected outcomes
 
-## Practical exercise
-
-A token classifier handles policy numbers; an instruction SLM interprets exclusions; a layout-aware model binds table values to headers. One model need not do every task.
-
-Write a task charter and positive/negative fixtures. Specify evidence requirements, status codes, reviewer authority, leakage boundaries, and a measurable acceptance rule.
-
-**Expected outcome:** a written contract, representative fixtures, an evaluation plan, and a clear statement of which authority can approve the result.
+1. Build a synthetic benchmark table with per-slice metrics and decide whether any candidate meets all gates. **Expected:** a written accept/reject/route decision rather than a single score comparison.
+2. Add evidence-support and latency constraints and re-evaluate the table. **Expected:** at least one high-accuracy candidate is rejected or routed to fallback.
+3. Design a two-model router where the fast model handles printed fields and a second model handles scanned pages. **Expected:** routing rule, threshold, and evaluation slices are explicit.
 
 ## Summary
 
-- Domain adaptation is a lifecycle, not a one-time fine-tuning job.
-- Evidence, schema, ontology, model, and workflow versions must remain linked.
-- Uncertainty and abstention are valid outputs.
-- Human review and evaluation are part of system design.
-- Deployment is a governed decision, not an automatic consequence of training completion.
+Model selection is an empirical, task-specific decision: decompose the task, freeze an evidence-bearing benchmark, evaluate per slice and constraint, and record fallback behavior. Specialized SLMs and document transformers can outperform large-gen model calls on cost/latency, but only when their accuracy, evidence fidelity, deployment, and licensing meet the task contract.
 
 ## References
 
-- [RES-SLIMDOC]
-- [RES-LAYOUTLMV3]
-- [RES-DONUT]
+- **[RES-DOCUSIGN-SLM]** DocuSign, "How a Small Model Learned to Do a Large Model's Job at DocuSign's Scale," vendor engineering case study, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (retrieved 2026-12-24; vendor-reported).
+- **[RES-DONUT]** Kim et al., "OCR-free Document Understanding Transformer," https://arxiv.org/abs/2111.15664 (primary research/preprint; verify publication status).
+- **[RES-LAYOUTLMV3]** Huang et al., "LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking," https://arxiv.org/abs/2204.08387 (primary research/preprint; verify publication status).
+- **[RES-SLIMDOC]** SlimDoc, "SlimDoc: lightweight distillation of document transformer models," International Journal on Document Analysis and Recognition, https://link.springer.com/article/10.1007/s10032-025-00542-w (retrieved 2026-12-24; primary research).

@@ -1,121 +1,239 @@
-# 01. Domain Adaptive Intelligence: A Systems View
+# Domain Adaptive Intelligence: A Systems View
 
-## Learning objectives
+## Learning objectives and prerequisites
 
-After this chapter, readers should be able to:
+After this chapter, you should be able to:
 
-- Explain the capability and its system boundary.
-- Distinguish source evidence, domain meaning, model behavior, and workflow policy.
-- Select an appropriate schema, method, and validation strategy.
-- Trace a model output to its source and the versions that produced it.
-- Identify failure modes and define observable acceptance criteria.
-- Explain which parts are engineering recommendations rather than normative requirements.
+- describe domain-adaptive document intelligence as a governed lifecycle rather than a single fine-tuning job;
+- distinguish source evidence, parsed observations, model candidates, validated assertions, silver labels, and gold labels;
+- trace one synthetic insurance document from immutable input through candidate generation and human review to an accepted result;
+- decide which artifacts must be versioned and which evidence must accompany every output.
 
-**Prerequisites:** basic software engineering, JSON, APIs, and introductory machine-learning concepts.
+Prerequisites are basic software engineering, JSON, APIs, and introductory machine-learning concepts. The examples use the synthetic commercial-insurance packet `doc-00421` reused throughout this volume; none of its data is real.
 
-## Why this matters
+## Why a lifecycle view matters
 
-Bound the workflow, task, decision, and authority before selecting models. Domain adaptation combines source controls, domain semantics, specialized inference, expert feedback, evaluation, and governed release; it is not synonymous with fine-tuning.
+A team that equates domain adaptation with "fine-tune a model on our documents" usually discovers too late that it has no stable evidence, no review record, no leakage-safe test set, and no way to compare a new model with the old one. The hard part of document intelligence is not the training command. It is keeping the path from an immutable source page to an accepted business assertion observable and reversible.
 
-A production system must make the boundary between observation and decision explicit. A document contains evidence; a parser creates observations; a model proposes an interpretation; validators test contracts and domain rules; and an authorized workflow accepts or rejects the proposal. Collapsing these stages into a single "AI answer" makes errors difficult to locate and governance difficult to enforce.
+Consider a synthetic commercial-insurance request. The input is a three-page policy packet; the desired output is a small set of typed fields with source evidence, explicit uncertainty, and an audit trail. The pipeline has at least six distinct responsibilities:
 
-The examples use a synthetic commercial-insurance domain. Names, policy identifiers, and values are illustrative. Schemas are teaching contracts, not claims about deployed Synanton endpoints.
+1. preserve the original bytes and their version;
+2. parse pages, tables, checkboxes, and layout without discarding coordinates;
+3. define what the requested fields mean with an ontology and task contract;
+4. produce candidates with evidence rather than free prose;
+5. validate schema, evidence, domain invariants, and policy separately;
+6. route accepted, ambiguous, conflicting, and high-impact results to different actions.
 
-## Core concepts and terminology
+The same separation prepares the learning loop: unreviewed predictions are not training truth, teacher outputs are not gold labels, and a deployed model change is an experiment that must beat a frozen baseline on evidence-backed metrics.
 
-- **Observation:** source-derived text, bounding box, table cell, or OCR token.
-- **Prediction:** unreviewed model output.
-- **Candidate:** prediction that passed basic parsing and contract validation.
-- **Silver label:** machine-generated supervision not fully adjudicated.
-- **Gold label:** accepted human-reviewed reference.
-- **Accepted assertion:** domain claim that passed evidence and business policy.
+## Data trace: one packet from input to accepted result
 
-Design principles:
+### Input
 
-1. Keep source evidence immutable and addressable.
-2. Version task contracts, ontology releases, datasets, and models independently.
-3. Preserve disagreement and uncertainty instead of forcing a single answer.
-4. Use the smallest component that meets quality and operational constraints.
-5. Keep inference, learning, evaluation, and approval paths logically separate.
+`doc-00421` is a three-page synthetic policy packet for Northstar Manufacturing GmbH. A reduced version of the source packet is:
 
-## Methodology
+```text
+doc-00421 / policy_packet.pdf / sha256: 9b1e...c72a / version: 2026-01-08T10:00:00Z
+Page 1 — POLICY SCHEDULE
+  Policy Number: PL-2048
+  Insured: Northstar Manufacturing GmbH
+  Policy Period: 2026-01-01 to 2026-12-31
+  Commercial General Liability Limit: USD 2,500,000
+Page 2 — ENDORSEMENTS
+  Endorsement END-7: Flood damage is excluded for locations outside Zone X.
+Page 3 — EXCLUSIONS AND CONDITIONS
+  Water damage caused by seepage is excluded unless caused by a sudden pipe burst.
+```
 
-Map document families, target decisions, fields, downstream consumers, failure impact, and human authority. Baseline rules or a general model, then decompose classification, segmentation, extraction, normalization, resolution, and validation where error modes differ.
-
-Make each step observable. Record input and output artifacts, implementation version, configuration digest, execution status, and warnings. A failed stage must not emit a successful result or leave stale evidence from a previous retry. Replays should preserve source identity.
-
-Recommended sequence:
-
-1. Define the task and decision boundary.
-2. Pin source, schema, ontology, and implementation versions.
-3. Produce a candidate with provenance and explicit status.
-4. Validate syntax, evidence, semantics, and policy separately.
-5. Record review or adjudication when required.
-6. Evaluate against a frozen set before changing production behavior.
-
-## Schema and data contract
-
-The following JSON is a conceptual teaching example, not a vendor API.
+The task request is a small contract, not a prompt alone:
 
 ```json
 {
-  "domain": "commercial-insurance",
+  "requestId": "req-2026-01-08-001",
+  "documentId": "doc-00421",
   "task": "policy-field-extraction",
   "taskVersion": "2.1.0",
   "ontologyRelease": "insurance-core:2026-04",
+  "fields": ["policyNumber", "insuredName", "effectivePeriod", "coverageLimit"],
   "evidenceRequired": true,
   "abstentionAllowed": true
 }
 ```
 
-The schema validates shape; semantic validators enforce domain invariants. Examples include date ordering, currency presence, source-span resolution against the exact document version, and required approval for high-impact fields. Unknown or ambiguous values should have explicit status codes rather than plausible guesses.
+### Intermediate
 
-## Worked example
+A parser produces page-level evidence before any model runs. A reduced intermediate record shows page, offsets, bounding box, and text; the exact coordinate convention must be stored with the parser version:
 
-A policy schedule is classified and parsed into evidence-backed candidates. Validators check ontology and business rules. Only accepted assertions reach downstream systems; ambiguous exclusions go to an authorized reviewer.
+```json
+{
+  "documentId": "doc-00421",
+  "sourceSha256": "9b1e...c72a",
+  "parser": {"name": "pdf-layout", "version": "1.4.2"},
+  "pages": [
+    {
+      "page": 1,
+      "blocks": [
+        {"kind": "heading", "text": "POLICY SCHEDULE", "bbox": [72, 80, 540, 112]},
+        {"kind": "field", "label": "Policy Number", "text": "PL-2048", "bbox": [72, 160, 300, 184]},
+        {"kind": "field", "label": "Policy Period", "text": "2026-01-01 to 2026-12-31", "bbox": [72, 232, 420, 256]}
+      ]
+    }
+  ]
+}
+```
 
-Keep original prediction, evidence, and final decision separate. A reviewer correction is a new event linked to the prior candidate. Do not overwrite the original model response: retaining it makes error analysis, retraining, and audit reconstruction possible.
+The extraction stage turns evidence into typed candidates. It must preserve the original predicted value, span, and status even when later validation changes the disposition:
 
-## Verification and evaluation
+```json
+{
+  "candidateId": "cand-00421-policyNumber",
+  "documentId": "doc-00421",
+  "field": "policyNumber",
+  "value": "PL-2048",
+  "status": "FOUND",
+  "evidence": [{"page": 1, "quote": "Policy Number: PL-2048", "bbox": [72, 160, 300, 184]}],
+  "model": {"name": "policy-slm-4.2.0", "taskVersion": "2.1.0", "ontologyRelease": "insurance-core:2026-04"}
+}
+```
 
-- [ ] Every non-null value has resolvable source evidence.
-- [ ] Source, parser, schema, ontology, model, and policy versions are recorded.
-- [ ] NOT_FOUND, AMBIGUOUS, CONFLICT, and ABSTAIN are explicit.
-- [ ] Gold evaluation data is not used for training or prompt tuning.
-- [ ] Results are reported by document family, field, language, and risk tier.
-- [ ] High-impact fields follow the required human approval policy.
+An ambiguous field is a success of the system, not a failure to hide:
 
-Report evidence correctness separately from normalized value correctness. A wrong value with convincing but unrelated evidence may be more dangerous than an explicit abstention. Use severity-weighted gates where workflow impact warrants them.
+```json
+{
+  "candidateId": "cand-00421-waterDamage",
+  "field": "waterDamageCoverage",
+  "value": null,
+  "status": "CONFLICT",
+  "evidence": [
+    {"page": 2, "quote": "Endorsement END-7: Flood damage is excluded for locations outside Zone X."},
+    {"page": 3, "quote": "Water damage caused by seepage is excluded unless caused by a sudden pipe burst."}
+  ],
+  "reason": "Endorsement scope depends on location zone not present in the packet",
+  "route": "HUMAN_REVIEW"
+}
+```
+
+### Output
+
+A validated assertion is the only artifact that should flow to a downstream business system:
+
+```json
+{
+  "assertionId": "as-00421-001",
+  "documentId": "doc-00421",
+  "sourceSha256": "9b1e...c72a",
+  "subject": "policy:PL-2048",
+  "predicate": "insurance:effectivePeriod",
+  "value": {"start": "2026-01-01", "end": "2026-12-31"},
+  "status": "ACCEPTED",
+  "evidence": [{"page": 1, "quote": "Policy Period: 2026-01-01 to 2026-12-31"}],
+  "validators": {
+    "schema": "pass",
+    "evidenceSpan": "pass",
+    "dateOrder": "pass",
+    "policyAuthority": "pass"
+  },
+  "versions": {"task": "2.1.0", "ontology": "insurance-core:2026-04", "model": "policy-slm-4.2.0"}
+}
+```
+
+For the same packet, the system produces a compact outcome summary rather than a single accuracy number:
+
+```text
+Document doc-00421: 4 requested fields
+- FOUND + accepted: policyNumber, insuredName, effectivePeriod, coverageLimit (4)
+- AMBIGUOUS/CONFLICT routed to review: waterDamageCoverage (1)
+- evidence spans resolved against page 1-3: 5/5
+- model version: policy-slm-4.2.0; parser: pdf-layout 1.4.2
+- downstream writes: accepted assertions only; review item queued
+```
+
+![Figure 1.1 — The domain-adaptive intelligence lifecycle](../../shared/diagrams/build/v4-adaptive-lifecycle.svg)
+
+*Figure 1.1. Source evidence, parsing, contracts, inference, review, dataset engineering, training, registry, production routing, and drift form one governed lifecycle. Source: `shared/diagrams/v4-adaptive-lifecycle.dot`.*
+
+## Domain adaptation is not one training run
+
+The lifecycle has four feedback loops that are often confused:
+
+- **Prompt/task loop:** improve instructions or task contracts from review and error analysis.
+- **Data loop:** convert reviewed examples into versioned gold or governed silver datasets.
+- **Model loop:** fine-tune or distill a smaller model against a frozen baseline, evaluate on held-out gold data, and register the result.
+- **Operations loop:** route production traffic, detect drift, escalate uncertain cases, and feed new reviewed examples back into the data loop.
+
+A small model may be the right final serving component, but the system around it is what makes its behavior trustworthy. DocuSign's vendor-reported case and Snorkel's programmatic-labeling material are useful examples of that systems view; they are not universal evidence that fine-tuning works for every document mixture [RES-DOCUSIGN-SLM] [RES-SNORKEL-DISTILL]. NIST AI 600-1 supplies a risk-management vocabulary for deciding which controls, documentation, and human oversight obligations belong around the system [STD-NIST-GENAI].
+
+## Evidence and authority boundaries
+
+Record your evidence class beside claims in a design review:
+
+| Claim or artifact | Example evidence label | What it does not prove |
+|---|---|---|
+| Public research method | Primary research | Your document distribution or accuracy |
+| Vendor case study | Vendor-reported | Reproducibility on your corpus |
+| Internal experiment | Recorded or tested result | Generalization beyond its frozen split |
+| Proposed task contract | Design-only | Implemented extraction behavior |
+| Accepted business assertion | Needs validator + reviewer trace | That every field in the packet is correct |
+
+## Verification and review
+
+Before moving a packet pipeline beyond a prototype, inspect one complete packet and answer:
+
+- Does every non-null field resolve to a quote on the exact source page and bbox?
+- Are parser, task, ontology, model, and policy versions recorded together?
+- Are `FOUND`, `NOT_FOUND`, `AMBIGUOUS`, `CONFLICT`, and `ABSTAIN` distinct outcomes with distinct routing?
+- Is a reviewer correction stored as a new event instead of overwriting the original candidate?
+- Are gold evaluation packets excluded from training and prompt tuning?
+
+Expected outcome: a reviewer can reconstruct why each field was accepted, rejected, or sent to review without rerunning the model.
+
+## Implementation notes and failure drill
+
+A minimal repository layout for the lifecycle is small enough to build before choosing a model:
+
+```text
+domain-adaptive-insurance/
+  data/source/doc-00421.pdf
+  data/parsed/doc-00421.json
+  contracts/ontology/insurance-core.ttl
+  contracts/tasks/policy-field-extraction@2.1.0.yaml
+  candidates/doc-00421.jsonl
+  reviews/rev-00421-008.json
+  datasets/ds-2026-12-22/dataset-card.json
+  models/policy-slm/4.2.0/model-card.json
+  tests/golden-questions.json
+```
+
+Run this failure drill on the first vertical slice:
+
+1. Replace `coverageLimit` evidence with the Property Damage row. Expected: `evidence_does_not_match_requested_coverage_type`, review route, original candidate retained.
+2. Change page 3 `Seepage` token confidence to 0.40. Expected: the exclusion candidate becomes `AMBIGUOUS` or enters review, not `FOUND`.
+3. Delete the ontology/task version from a candidate. Expected: validator rejects `missingVersionPin`; candidate never reaches production routing.
+4. Submit a reviewer correction without evidence. Expected: event rejected because review events must point to evidence used.
+5. Change task version from `2.1.0` to `2.2.0` without re-evaluating. Expected: deployment/routing rejects the stale candidate as version-mismatched.
+
+Record the result of each drill in a small test report: input fixture, expected status, actual status, artifact path. The report is the evidence that the lifecycle is implemented rather than described.
 
 ## Common mistakes and trade-offs
 
-- Treating valid JSON as proof of semantic correctness.
-- Using one average confidence score for every field and document family.
-- Training on unreviewed predictions and evaluating against similarly generated labels.
-- Splitting near-duplicate documents randomly and overstating generalization.
-- Changing ontology or task definitions without versioning data and evaluation.
-- Optimizing inference cost while ignoring review, retries, and downstream correction.
+- Treating valid JSON as semantic truth: a schema-passing field can still cite the wrong page or wrong definition.
+- Training on raw model outputs: unreviewed predictions amplify existing errors and make evaluation meaningless.
+- Hiding uncertainty in a single confidence score: `CONFLICT` and `AMBIGUOUS` need different reviewer actions.
+- Mixing versions: a late ontology change can invalidate both the dataset and the evaluation history.
+- Confusing cost per inference with cost per accepted assertion: review, retries, and downstream correction belong in the calculation.
 
-The trade-off includes review effort, false-assertion impact, latency, data residency, operational complexity, and reversibility—not merely accuracy versus cost.
+## Exercises with expected outcomes
 
-## Practical exercise
-
-A policy schedule is classified and parsed into evidence-backed candidates. Validators check ontology and business rules. Only accepted assertions reach downstream systems; ambiguous exclusions go to an authorized reviewer.
-
-Write a task charter and positive/negative fixtures. Specify evidence requirements, status codes, reviewer authority, leakage boundaries, and a measurable acceptance rule.
-
-**Expected outcome:** a written contract, representative fixtures, an evaluation plan, and a clear statement of which authority can approve the result.
+1. Write a one-page task charter for `doc-00421` covering fields, evidence rules, status codes, reviewer authority, and acceptance gates. **Expected:** each field has an owner, evidence requirement, and route for failure.
+2. Convert the three-page synthetic packet into a candidate table with one intentionally `CONFLICT` field. **Expected:** conflict evidence points to both conflicting spans and never overwrites the first candidate.
+3. Draw the four feedback loops on the lifecycle figure and state which artifacts each loop changes. **Expected:** prompt/task, dataset, model, and operational loops are visibly distinct.
 
 ## Summary
 
-- Domain adaptation is a lifecycle, not a one-time fine-tuning job.
-- Evidence, schema, ontology, model, and workflow versions must remain linked.
-- Uncertainty and abstention are valid outputs.
-- Human review and evaluation are part of system design.
-- Deployment is a governed decision, not an automatic consequence of training completion.
+Domain-adaptive document intelligence is a closed, governed lifecycle: immutable source evidence, structured parsing, explicit ontology and task contracts, evidence-bearing candidates, separate validators, human authority, versioned datasets, measured adaptation, and controlled production routing. The next chapters make each stage concrete while using the same synthetic insurance packet and identifier scheme.
 
 ## References
 
-- [RES-DOCUSIGN-SLM]
-- [RES-SNORKEL-DISTILL]
-- [STD-NIST-GENAI]
+- **[RES-DOCUSIGN-SLM]** DocuSign, "How a Small Model Learned to Do a Large Model's Job at DocuSign's Scale," vendor engineering case study, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (retrieved 2026-12-24; vendor-reported).
+- **[RES-SNORKEL-DISTILL]** Snorkel AI, "Two approaches to distill LLMs for better enterprise value," vendor research case study, https://snorkel.ai/blog/two-approaches-to-distilling-llms-for-better-enterprise-value/ (retrieved 2026-12-24; vendor-reported).
+- **[STD-NIST-GENAI]** NIST, "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (AI 600-1)," https://doi.org/10.6028/NIST.AI.600-1 (government framework).

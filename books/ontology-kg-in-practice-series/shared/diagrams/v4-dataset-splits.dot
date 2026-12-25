@@ -1,0 +1,20 @@
+digraph dataset_splits {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.24", ranksep="0.28", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+  source [label="Reviewed source corpus\npolicy packets · endorsements", fillcolor="#E8F3F1", color="#0F766E"];
+  normalize [label="Normalize + dedupe\nfamily groups · policy clusters", fillcolor="#EAF2FB", color="#1D4ED8"];
+  split [label="Leakage-safe splits\nfamily · policy · time holdout", fillcolor="#EAF5EA", color="#2F6B3A"];
+  train [label="Training set\ngold + governed silver", fillcolor="#EEF0F3", color="#334E68"];
+  dev [label="Validation set\nhyperparameter + prompt tuning", fillcolor="#EEF0F3", color="#334E68"];
+  gold [label="Frozen test set\nnever used for training", fillcolor="#FDECEC", color="#B42318"];
+  lineage [label="Dataset card + lineage\nversion · inclusion · license", fillcolor="#E8EDF5", color="#174A7E"];
+
+  source -> normalize -> split;
+  split -> train;
+  split -> dev;
+  split -> gold;
+  train -> lineage;
+  dev -> lineage;
+  gold -> lineage;
+}

@@ -1,125 +1,184 @@
-# 11. Synthetic Data and Controlled Augmentation
+# Synthetic Data and Controlled Augmentation
 
-## Learning objectives
+## Learning objectives and prerequisites
 
-After this chapter, readers should be able to:
+After this chapter, you should be able to:
 
-- Explain the capability and its system boundary.
-- Distinguish source evidence, domain meaning, model behavior, and workflow policy.
-- Select an appropriate schema, method, and validation strategy.
-- Trace a model output to its source and the versions that produced it.
-- Identify failure modes and define observable acceptance criteria.
-- Explain which parts are engineering recommendations rather than normative requirements.
+- define synthetic augmentation from a measured coverage gap rather than from a generator prompt;
+- preserve provenance and domain constraints for generated documents and labels;
+- evaluate realism, diversity, leakage, and privacy risk before using synthetic data;
+- restrict synthetic examples to appropriate training/evaluation roles and versions.
 
-**Prerequisites:** basic software engineering, JSON, APIs, and introductory machine-learning concepts.
+Prerequisites are Chapters 1–10 and basic data-generation/testing experience.
 
-## Why this matters
+## Why synthetic data needs controls
 
-Synthetic examples expand rare document types and edge cases, but cannot replace real-world evaluation. Generated examples must preserve domain constraints and be reviewed for realism, privacy leakage, and generator artifacts.
+Synthetic examples can expand rare document layouts, low-resource languages, edge-case wording, or scanned-page variations when real examples are scarce. They cannot manufacture real-world validity. A generator can introduce impossible policy wording, inconsistent dates, wrong table geometry, private-data leakage, or a stylistic artifact that a model learns instead of the intended domain rule [RES-DATASHEETS] [RES-DONUT].
 
-A production system must make the boundary between observation and decision explicit. A document contains evidence; a parser creates observations; a model proposes an interpretation; validators test contracts and domain rules; and an authorized workflow accepts or rejects the proposal. Collapsing these stages into a single "AI answer" makes errors difficult to locate and governance difficult to enforce.
+Use synthetic data when a measured coverage gap justifies it:
 
-The examples use a synthetic commercial-insurance domain. Names, policy identifiers, and values are illustrative. Schemas are teaching contracts, not claims about deployed Synanton endpoints.
+- a rare endorsement pattern has too few gold examples;
+- scanned/rotated/low-quality pages are underrepresented;
+- a new document template needs stress tests before real examples arrive;
+- a known model failure mode (e.g., folded table header) needs controlled fixtures.
 
-## Core concepts and terminology
+Do not use synthetic data to inflate a test score or avoid collecting representative real data. The generator, prompt, template, seed, constraints, and review status must be versioned.
 
-- **Observation:** source-derived text, bounding box, table cell, or OCR token.
-- **Prediction:** unreviewed model output.
-- **Candidate:** prediction that passed basic parsing and contract validation.
-- **Silver label:** machine-generated supervision not fully adjudicated.
-- **Gold label:** accepted human-reviewed reference.
-- **Accepted assertion:** domain claim that passed evidence and business policy.
+## Data trace: augmenting a rare endorsement with a synthetic variant
 
-Design principles:
+### Input
 
-1. Keep source evidence immutable and addressable.
-2. Version task contracts, ontology releases, datasets, and models independently.
-3. Preserve disagreement and uncertainty instead of forcing a single answer.
-4. Use the smallest component that meets quality and operational constraints.
-5. Keep inference, learning, evaluation, and approval paths logically separate.
-
-## Methodology
-
-Identify a measured coverage gap. Specify layout, wording variation, ontology constraints, and negative examples. Generate candidates with provenance and seeds. Validate schema and semantics, then review a sample. Compare with and without augmentation on a real holdout.
-
-Make each step observable. Record input and output artifacts, implementation version, configuration digest, execution status, and warnings. A failed stage must not emit a successful result or leave stale evidence from a previous retry. Replays should preserve source identity.
-
-Recommended sequence:
-
-1. Define the task and decision boundary.
-2. Pin source, schema, ontology, and implementation versions.
-3. Produce a candidate with provenance and explicit status.
-4. Validate syntax, evidence, semantics, and policy separately.
-5. Record review or adjudication when required.
-6. Evaluate against a frozen set before changing production behavior.
-
-## Schema and data contract
-
-The following JSON is a conceptual teaching example, not a vendor API.
+A coverage analysis shows the `END-7` flood endorsement appears in only 2 of 120 synthetic packets. A gap record defines what is missing and what invariants must hold:
 
 ```json
 {
-  "syntheticBatch": {
-    "batchId": "syn-2026-014",
-    "generator": "policy-schedule-generator",
-    "generatorVersion": "0.4.1",
-    "seed": 4129,
-    "targetSlice": "multi-location-limits",
-    "examples": 250,
-    "reviewSampleRate": 0.2,
-    "goldSetEligible": false
-  }
+  "gapId": "gap-2026-12-20-end7",
+  "observed": {"task": "policy-field-extraction@2.1.0", "field": "floodExclusion", "realExamples": 2, "target": 20, "missingSlices": ["location-zone", "page-2-endorsement", "scanned-page"]},
+  "constraints": {
+    "domain": "commercial-insurance",
+    "ontologyRelease": "insurance-core:2026-04",
+    "mustPreserve": ["policyNumber pattern", "date interval validity", "table header hierarchy", "endorsement scope wording"],
+    "mustNotContain": ["real personal names", "real company names", "valid policy identifiers from non-synthetic data"],
+    "layoutVariants": ["clean-text", "scanned-rotated", "table-page-break"]
+  },
+  "generator": {"name": "packet-synth-template", "version": "2.4", "seed": 17},
+  "requestedCounts": {"train": 18, "validation": 0, "test": 0}
 }
 ```
 
-The schema validates shape; semantic validators enforce domain invariants. Examples include date ordering, currency presence, source-span resolution against the exact document version, and required approval for high-impact fields. Unknown or ambiguous values should have explicit status codes rather than plausible guesses.
+### Intermediate
 
-## Worked example
+Each generated packet records its template, source gaps, transformations, and validation checks. A synthetic packet is just as auditable as a parsed real packet:
 
-A gold set lacks schedules with separate per-location and aggregate limits. Synthetic examples add layout diversity; success is measured on unseen real schedules, not synthetic validation.
+```json
+{
+  "syntheticId": "syn-2026-12-20-end7-001",
+  "sourceGap": "gap-2026-12-20-end7",
+  "generator": {"name": "packet-synth-template", "version": "2.4", "seed": 17},
+  "targetSplit": "train",
+  "layoutVariant": "scanned-rotated",
+  "document": {
+    "documentId": "syn-doc-2048-001",
+    "sha256": "f3aa...9c01",
+    "pages": 2,
+    "template": "policy-schedule-2025-C",
+    "synthetic": true
+  },
+  "contentChecks": [
+    {"rule": "policyNumber regex PL-\d{4}", "result": "pass"},
+    {"rule": "period end >= start", "result": "pass"},
+    {"rule": "endorsement references covered policy", "result": "pass"},
+    {"rule": "no real entity lookup match", "result": "pass"}
+  ],
+  "label": {"field": "floodExclusion", "value": "EXCLUDED_OUTSIDE_ZONE_X", "labelStatus": "SYNTHETIC", "evidence": [{"page": 2, "quote": "Endorsement END-7: Flood damage is excluded for locations outside Zone X."}]}
+}
+```
 
-Keep original prediction, evidence, and final decision separate. A reviewer correction is a new event linked to the prior candidate. Do not overwrite the original model response: retaining it makes error analysis, retraining, and audit reconstruction possible.
+Quality checks operate at document and dataset level:
 
-## Verification and evaluation
+```json
+{
+  "batchId": "synth-batch-2026-12-20-01",
+  "requested": 18,
+  "generated": 18,
+  "constraintPass": 18,
+  "leakageChecks": {"realEntityNameOverlap": 0, "exactDuplicateOfReal": 0},
+  "templateCoverage": {"clean-text": 6, "scanned-rotated": 6, "table-page-break": 6},
+  "warnings": ["3 generated pages simulate OCR noise; review scanner realism"]
+}
+```
 
-- [ ] Every non-null value has resolvable source evidence.
-- [ ] Source, parser, schema, ontology, model, and policy versions are recorded.
-- [ ] NOT_FOUND, AMBIGUOUS, CONFLICT, and ABSTAIN are explicit.
-- [ ] Gold evaluation data is not used for training or prompt tuning.
-- [ ] Results are reported by document family, field, language, and risk tier.
-- [ ] High-impact fields follow the required human approval policy.
+### Output
 
-Report evidence correctness separately from normalized value correctness. A wrong value with convincing but unrelated evidence may be more dangerous than an explicit abstention. Use severity-weighted gates where workflow impact warrants them.
+The synthetic records join a versioned dataset update with a restricted eligibility policy. They are train-only unless a separate synthetic stress test is explicitly labelled:
+
+```json
+{
+  "datasetUpdate": {
+    "baseDataset": "ds-2026-12-22",
+    "newDatasetVersion": "ds-2026-12-23",
+    "added": {"synthetic": 18, "gold": 0, "silver": 0},
+    "eligibility": {
+      "train": true,
+      "validation": false,
+      "test": false,
+      "rationale": "augment rare endorsement pattern; synthetic variants cannot estimate real-world generalization"
+    },
+    "labelStatus": "SYNTHETIC",
+    "generatorLineage": {"name": "packet-synth-template", "version": "2.4", "seed": 17, "gap": "gap-2026-12-20-end7"}
+  },
+  "limitations": [
+    "synthetic wording may be cleaner than real endorsements",
+    "location-zone variation is simulated, not sampled from real policies",
+    "must be re-evaluated on real gold after deployment"
+  ]
+}
+```
+
+![Figure 11.1 — Synthetic augmentation is attached to dataset lineage and split policy](../../shared/diagrams/build/v4-dataset-splits.svg)
+
+*Figure 11.1. Synthetic variants are versioned, constraint-checked, and assigned to train-only roles unless a stress-test usage is explicit. Source: `shared/diagrams/v4-dataset-splits.dot`.*
+
+## Synthetic-data quality gates
+
+- **Domain constraints:** dates, currency, IDs, ontology classes, relations, and evidence references must obey the task contract.
+- **Label consistency:** the generated answer must be derivable from generated evidence; no label without a matching span.
+- **Realism/diversity:** vary layout, OCR quality, table structure, language, and template families; measure coverage against the gap.
+- **Privacy:** never copy real sensitive values into generator prompts or seeds; test for entity/name overlap and memorization risk.
+- **Deduplication:** reject exact duplicates and cluster near-duplicates so synthetic variants do not leak across splits.
+- **Role restriction:** synthetic data is train-only by default; any separate synthetic stress set must not replace real gold evaluation.
+- **Provenance:** record generator version, prompt/template version, seed, source gap, transformations, and validation version.
+
+## Verification and review
+
+1. Generate one synthetic variant from `syn-2026-12-20-end7-001` and verify every content constraint.
+2. Mutate the date to violate order and confirm the generator rejects or flags it.
+3. Inject a real-looking personal name from a prohibited list and verify the privacy check catches it.
+4. Place a synthetic variant in test and verify leakage policy rejects the assignment.
+5. Compare model performance on real gold vs synthetic variants; document the gap.
+
+## Implementation notes: generator manifest and realism review
+
+A synthetic generator should produce a manifest per document and a validation report per batch. Include a template variable grammar and explicitly list fields that may vary:
+
+```json
+{
+  "generator": "packet-synth-template@2.4",
+  "template": "policy-schedule-2025-C",
+  "variables": {
+    "policyNumber": {"pattern": "PL-\d{4}", "range": "synthetic-only"},
+    "periodStart": {"range": ["2025-01-01", "2027-01-01"], "constraint": "end=start+1year"},
+    "coverageRows": {"min": 2, "max": 4, "mustInclude": ["Commercial General Liability"]}
+  },
+  "layoutTransforms": ["clean", "rotate-3deg", "scan-200dpi", "page-break-table"],
+  "forbidden": ["real insured names", "real policy numbers"]
+}
+```
+
+Validation should include both rule-based checks and a human realism review sample. Ask a domain expert to rate a sample for plausibility of wording, table structure, and coverage/endorsement relationships; a generator can pass JSON constraints while producing legally nonsensical clauses. Track realism ratings and rejection reasons as part of generator evaluation.
+
+Version generators with the synthetic dataset so a later bug fix does not silently change prior training data. If a synthetic variant fails privacy or realism checks, delete it from the candidate dataset and record exclusion; do not mask the issue by keeping it in a separate unlabelled folder. Synthetic test fixtures for parser stress testing can live in a separate `stress-tests/` namespace so they are never confused with gold evaluation data.
 
 ## Common mistakes and trade-offs
 
-- Treating valid JSON as proof of semantic correctness.
-- Using one average confidence score for every field and document family.
-- Training on unreviewed predictions and evaluating against similarly generated labels.
-- Splitting near-duplicate documents randomly and overstating generalization.
-- Changing ontology or task definitions without versioning data and evaluation.
-- Optimizing inference cost while ignoring review, retries, and downstream correction.
+- Generating synthetic data before measuring a real coverage gap.
+- Treating generated evidence as a citation to a real-world policy.
+- Using synthetic examples in the gold test set.
+- Letting near-duplicate synthetic templates cross train and test splits.
+- Ignoring generator/style artifacts that a model learns instead of domain rules.
+- Sending real customer data into an external generator without privacy review.
 
-The trade-off includes review effort, false-assertion impact, latency, data residency, operational complexity, and reversibility—not merely accuracy versus cost.
+## Exercises with expected outcomes
 
-## Practical exercise
-
-A gold set lacks schedules with separate per-location and aggregate limits. Synthetic examples add layout diversity; success is measured on unseen real schedules, not synthetic validation.
-
-Write a task charter and positive/negative fixtures. Specify evidence requirements, status codes, reviewer authority, leakage boundaries, and a measurable acceptance rule.
-
-**Expected outcome:** a written contract, representative fixtures, an evaluation plan, and a clear statement of which authority can approve the result.
+1. Write a gap record with constraints and requested split counts for a rare policy endorsement. **Expected:** each constraint is testable by an automated check.
+2. Generate one valid and one constraint-violating synthetic packet. **Expected:** valid packet has label evidence and lineage; invalid packet is rejected with a rule ID.
+3. Define eligibility rules for synthetic data. **Expected:** train only by default; any stress-test uses are labelled separately and never mixed into gold test.
 
 ## Summary
 
-- Domain adaptation is a lifecycle, not a one-time fine-tuning job.
-- Evidence, schema, ontology, model, and workflow versions must remain linked.
-- Uncertainty and abstention are valid outputs.
-- Human review and evaluation are part of system design.
-- Deployment is a governed decision, not an automatic consequence of training completion.
+Synthetic augmentation is useful when attached to a measured gap, versioned generator, domain constraints, privacy checks, and role restrictions. It can expand coverage for rare templates and edge cases, but it cannot replace real-world evaluation. Keep synthetic labels explicitly marked and excluded from the gold test path.
 
 ## References
 
-- [RES-DONUT]
-- [RES-SLIMDOC]
-- [RES-DATASHEETS]
+- **[RES-DATASHEETS]** Gebru et al., "Datasheets for Datasets," https://arxiv.org/abs/1803.09010 (primary research).
+- **[RES-DONUT]** Kim et al., "OCR-free Document Understanding Transformer," https://arxiv.org/abs/2111.15664 (primary research/preprint; verify publication status).

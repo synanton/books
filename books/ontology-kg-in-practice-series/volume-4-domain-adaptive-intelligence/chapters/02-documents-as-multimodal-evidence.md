@@ -1,138 +1,221 @@
-# 02. Documents as Multimodal Evidence
+# Documents as Multimodal Evidence
 
-## Learning objectives
+## Learning objectives and prerequisites
 
-After this chapter, readers should be able to:
+After this chapter, you should be able to:
 
-- Explain the capability and its system boundary.
-- Distinguish source evidence, domain meaning, model behavior, and workflow policy.
-- Select an appropriate schema, method, and validation strategy.
-- Trace a model output to its source and the versions that produced it.
-- Identify failure modes and define observable acceptance criteria.
-- Explain which parts are engineering recommendations rather than normative requirements.
+- explain why document evidence is not just flattened text;
+- preserve page geometry, reading order, tables, checkboxes, signatures, and attachment relationships as addressable evidence;
+- define evidence spans that can be validated against the exact source version;
+- recognize failures caused by early flattening and design a reviewable evidence model.
 
-**Prerequisites:** basic software engineering, JSON, APIs, and introductory machine-learning concepts.
+Prerequisites are Chapter 1 and basic JSON/data modeling. No prior OCR or layout-model experience is required.
 
-## Why this matters
+## Why multimodal evidence matters
 
-Meaning can depend on page geometry, tables, headers, footnotes, checkboxes, signatures, handwriting, stamps, visual grouping, and attachment relationships. Flattening too early destroys evidence.
+A page's meaning often lives in structure. "2,500,000" is not a coverage limit until it is paired with "Commercial General Liability Limit" on the same schedule; "excluded" may apply only to the row beside it; a checkbox, initials box, or stamp can change the legal scope. Flattening a page into plain text early in the pipeline destroys the geometry needed to interpret and audit those relations [RES-LAYOUTLMV3].
 
-A production system must make the boundary between observation and decision explicit. A document contains evidence; a parser creates observations; a model proposes an interpretation; validators test contracts and domain rules; and an authorized workflow accepts or rejects the proposal. Collapsing these stages into a single "AI answer" makes errors difficult to locate and governance difficult to enforce.
+Domain-adaptive systems therefore preserve original bytes, page renders, text-layer tokens, layout blocks, table structure, and reading order as separate, versioned evidence. A model may read a page image, an OCR stream, or a parsed table, but the pipeline should always be able to point back to the page and region that supported a field.
 
-The examples use a synthetic commercial-insurance domain. Names, policy identifiers, and values are illustrative. Schemas are teaching contracts, not claims about deployed Synanton endpoints.
+## Data trace: evidence representation for one page
 
-## Core concepts and terminology
+### Input
 
-- **Observation:** source-derived text, bounding box, table cell, or OCR token.
-- **Prediction:** unreviewed model output.
-- **Candidate:** prediction that passed basic parsing and contract validation.
-- **Silver label:** machine-generated supervision not fully adjudicated.
-- **Gold label:** accepted human-reviewed reference.
-- **Accepted assertion:** domain claim that passed evidence and business policy.
+A synthetic page from `doc-00421` has a text layer plus a table:
 
-Design principles:
+```text
+page 1
+text layer (low-level):
+  POLICY SCHEDULE
+  Policy Number: PL-2048
+  Policy Period: 2026-01-01 to 2026-12-31
+  COVERAGE LIMITS
+  Commercial General Liability | USD 2,500,000
+  Property Damage | USD 500,000
+layout metadata:
+  page size: 612 x 792 pt
+  page rotation: 0
+  scan: false
+  textLayer: present
+```
 
-1. Keep source evidence immutable and addressable.
-2. Version task contracts, ontology releases, datasets, and models independently.
-3. Preserve disagreement and uncertainty instead of forcing a single answer.
-4. Use the smallest component that meets quality and operational constraints.
-5. Keep inference, learning, evaluation, and approval paths logically separate.
+A naive extractor that stores only `"POLICY SCHEDULE PL-2048 2026-01-01..."` loses which value belongs to which column and cannot prove that a limit is not accidentally taken from the Property Damage row.
 
-## Methodology
+### Intermediate
 
-Hash and preserve original bytes. Render pages immutably. Store OCR spans, layout blocks, coordinates, reading order, tables, and page images as versioned observations. Normalize while retaining mappings to source offsets and coordinates.
-
-Make each step observable. Record input and output artifacts, implementation version, configuration digest, execution status, and warnings. A failed stage must not emit a successful result or leave stale evidence from a previous retry. Replays should preserve source identity.
-
-Recommended sequence:
-
-1. Define the task and decision boundary.
-2. Pin source, schema, ontology, and implementation versions.
-3. Produce a candidate with provenance and explicit status.
-4. Validate syntax, evidence, semantics, and policy separately.
-5. Record review or adjudication when required.
-6. Evaluate against a frozen set before changing production behavior.
-
-## Schema and data contract
-
-The following JSON is a conceptual teaching example, not a vendor API.
+Represent the page as addressable blocks with bounding boxes and reading order. Use one documented coordinate system and record it on the page:
 
 ```json
 {
-  "documentId": "doc-00421",
-  "contentSha256": "sha256:example",
-  "mediaType": "application/pdf",
-  "pages": [
-    {
-      "page": 2,
-      "blocks": [
-        {
-          "blockId": "p2-b17",
-          "kind": "table_cell",
-          "text": "Each occurrence",
-          "bbox": [
-            0.11,
-            0.42,
-            0.31,
-            0.47
-          ],
-          "readingOrder": 17,
-          "ocrConfidence": 0.98
-        }
-      ]
-    }
+  "page": 1,
+  "source": {"documentId": "doc-00421", "sourceSha256": "9b1e...c72a", "pageSize": [612, 792], "rotation": 0},
+  "coordinateSystem": {"origin": "top-left", "unit": "pt", "xAxis": "right", "yAxis": "down"},
+  "blocks": [
+    {"id": "p1-b1", "kind": "heading", "readingOrder": 0, "text": "POLICY SCHEDULE", "bbox": [72, 78, 540, 108]},
+    {"id": "p1-b2", "kind": "field", "readingOrder": 1, "label": "Policy Number", "text": "PL-2048", "bbox": [72, 146, 420, 170]},
+    {"id": "p1-b3", "kind": "field", "readingOrder": 2, "label": "Policy Period", "text": "2026-01-01 to 2026-12-31", "bbox": [72, 190, 520, 214]},
+    {"id": "p1-b4", "kind": "table", "readingOrder": 3, "bbox": [72, 260, 540, 390]}
   ]
 }
 ```
 
-The schema validates shape; semantic validators enforce domain invariants. Examples include date ordering, currency presence, source-span resolution against the exact document version, and required approval for high-impact fields. Unknown or ambiguous values should have explicit status codes rather than plausible guesses.
+The table is a separate evidence object, not a string. Preserve caption, header hierarchy, row/column positions, and merged cells:
 
-## Worked example
+```json
+{
+  "tableId": "p1-t1",
+  "caption": "COVERAGE LIMITS",
+  "columns": [
+    {"key": "coverage", "header": "Coverage", "bbox": [72, 260, 300, 286]},
+    {"key": "limit", "header": "Limit", "bbox": [300, 260, 540, 286]}
+  ],
+  "rows": [
+    {"row": 0, "cells": {"coverage": "Commercial General Liability", "limit": "USD 2,500,000"}},
+    {"row": 1, "cells": {"coverage": "Property Damage", "limit": "USD 500,000"}}
+  ],
+  "provenance": {"parser": "pdf-layout", "parserVersion": "1.4.2", "page": 1}
+}
+```
 
-A declarations page lists a limit under 'Each occurrence'. Flattening leaves a number without its qualifier. A structure-aware representation preserves the header-to-cell relationship.
+An evidence span now points to a page and region, with both text and data coordinates:
 
-Keep original prediction, evidence, and final decision separate. A reviewer correction is a new event linked to the prior candidate. Do not overwrite the original model response: retaining it makes error analysis, retraining, and audit reconstruction possible.
+```json
+{
+  "evidenceId": "ev-00421-001",
+  "documentId": "doc-00421",
+  "sourceSha256": "9b1e...c72a",
+  "page": 1,
+  "blockId": "p1-t1",
+  "tableCell": {"row": 0, "column": "limit"},
+  "bbox": [300, 292, 540, 316],
+  "pageText": "USD 2,500,000",
+  "normalizedValue": {"amount": 2500000, "currency": "USD"},
+  "quote": "Commercial General Liability | USD 2,500,000"
+}
+```
 
-## Verification and evaluation
+### Output
 
-- [ ] Every non-null value has resolvable source evidence.
-- [ ] Source, parser, schema, ontology, model, and policy versions are recorded.
-- [ ] NOT_FOUND, AMBIGUOUS, CONFLICT, and ABSTAIN are explicit.
-- [ ] Gold evaluation data is not used for training or prompt tuning.
-- [ ] Results are reported by document family, field, language, and risk tier.
-- [ ] High-impact fields follow the required human approval policy.
+The extraction candidate carries the evidence object, so downstream validation can verify that the quote and page still match the pinned source:
 
-Report evidence correctness separately from normalized value correctness. A wrong value with convincing but unrelated evidence may be more dangerous than an explicit abstention. Use severity-weighted gates where workflow impact warrants them.
+```json
+{
+  "candidateId": "cand-00421-coverageLimit",
+  "field": "coverageLimit",
+  "value": {"amount": 2500000, "currency": "USD"},
+  "status": "FOUND",
+  "evidence": ["ev-00421-001"],
+  "evidenceChecks": {
+    "sourceVersionMatches": true,
+    "pageResolves": true,
+    "quoteMatchesSpan": true,
+    "tableHeaderMatches": true
+  }
+}
+```
+
+A negative example demonstrates why geometry matters. If a candidate claims `coverageLimit = USD 500,000` with quote `"Property Damage | USD 500,000"`, the value is syntactically valid but contradicts the task field definition (`Commercial General Liability Limit`). The expected output is:
+
+```json
+{
+  "status": "REJECTED",
+  "reason": "evidence_does_not_match_requested_coverage_type",
+  "candidateValue": 500000,
+  "evidence": {"page": 1, "tableRow": 1, "quote": "Property Damage | USD 500,000"},
+  "requiredCoverageType": "Commercial General Liability"
+}
+```
+
+![Figure 2.1 — Multimodal document evidence pipeline](../../shared/diagrams/build/v4-evidence-pipeline.svg)
+
+*Figure 2.1. Preserve page, layout, span, table, and candidate evidence separately so validation can check each link. Source: `shared/diagrams/v4-evidence-pipeline.dot`.*
+
+## Evidence model rules for a new implementation
+
+- **Immutable source:** hash bytes, record MIME, page count, and source version; never overwrite a page render used by an assertion.
+- **Coordinate contract:** document origin, units, rotation handling, and page-size normalization. Store both original and normalized coordinates if you rescale images.
+- **Reading order:** preserve block order and relationships; do not infer that reading order equals geometric top-to-bottom when multi-column layouts exist.
+- **Tables:** preserve caption, header hierarchy, cell coordinates, and merged-cell semantics. A row without its header is not evidence.
+- **OCR uncertainty:** store token-level confidence and alternative text when OCR is used; low-confidence tokens should affect routing, not be silently repaired.
+- **Attachments and pages:** record page-to-document and endorsement-to-policy relationships; a field on an endorsement page may override a schedule page and needs explicit precedence rules.
+- **Version pin:** every evidence pointer names the document digest and parser/model versions that produced it.
+
+Layout-aware models such as LayoutLMv3 combine text and page geometry [RES-LAYOUTLMV3], while OCR-free models such as Donut learn page-to-structure mappings directly [RES-DONUT]. Neither model makes evidence governance optional: a model prediction still needs a page/bbox/offset link that a reviewer can inspect. Distillation work such as SlimDoc is relevant when reducing document transformers for deployment [RES-SLIMDOC], but model compression changes evidence fidelity and must be evaluated on document-family slices.
+
+## Verification and review
+
+Run this evidence-integrity test on a synthetic page:
+
+1. Change one digit in the page quote; the evidence validator must reject or flag `quoteMismatch`.
+2. Change the pinned document hash; all old evidence spans must become stale.
+3. Reorder columns in a table fixture; the parser should preserve row/header mapping or flag structural uncertainty.
+4. Add a footnote that changes an exclusion's meaning; check that the candidate links the footnote and page block, not only the main sentence.
+5. Run a scanned page with low OCR confidence; confirm the candidate is `AMBIGUOUS` or sent to review when the value depends on uncertain glyphs.
+
+Expected outcome: evidence validation catches every injected mismatch and route decisions distinguish source failure from model failure.
+
+## Implementation notes: coordinates and table fixtures
+
+Store a page contract alongside every parsed page so evidence consumers do not invent their own coordinate assumptions:
+
+```json
+{
+  "pageContractVersion": "1.0",
+  "page": {"number": 1, "widthPt": 612, "heightPt": 792, "rotationDegrees": 0},
+  "coordinateSystem": {"origin": "top-left", "unit": "pt", "x": "right", "y": "down"},
+  "normalization": {"scaleApplied": 1.0, "cropBox": [0, 0, 612, 792]},
+  "ocr": {"used": false, "engine": null},
+  "parser": {"name": "pdf-layout", "version": "1.4.2"}
+}
+```
+
+For a source span, require a validator that recomputes the normalized text slice from `[start, end)` offsets and compares it with the stored quote. Keep both source-page and normalized-text offsets when scaling: a 200 DPI render is `(w*200/72)` pixels wide, while the contract above uses PDF points. If a consumer compares pixel coordinates to point coordinates, every evidence check fails or, worse, points at a neighboring field.
+
+A compact table fixture makes header/row binding testable without a model:
+
+```json
+{
+  "table": {
+    "caption": "COVERAGE LIMITS",
+    "headerRows": 1,
+    "columns": ["coverage", "limit"],
+    "rows": [
+      ["Commercial General Liability", "USD 2,500,000"],
+      ["Property Damage", "USD 500,000"]
+    ],
+    "pageBreaks": [],
+    "mergedCells": []
+  },
+  "assertions": [
+    {"query": {"coverage": "Commercial General Liability"}, "expectedLimit": "USD 2,500,000"},
+    {"query": {"coverage": "Property Damage"}, "expectedLimit": "USD 500,000"}
+  ]
+}
+```
+
+When a table crosses a page break, duplicate caption and header into the continuation evidence object rather than leaving a bare row. A reviewer or model seeing `"USD 2,500,000"` without `"Commercial General Liability"` cannot tell whether it is the requested liability limit, a deductible, or a policy aggregate. Evidence tests should fail closed if the header link is missing.
 
 ## Common mistakes and trade-offs
 
-- Treating valid JSON as proof of semantic correctness.
-- Using one average confidence score for every field and document family.
-- Training on unreviewed predictions and evaluating against similarly generated labels.
-- Splitting near-duplicate documents randomly and overstating generalization.
-- Changing ontology or task definitions without versioning data and evaluation.
-- Optimizing inference cost while ignoring review, retries, and downstream correction.
+- Storing only extracted text: it makes a wrong table lookup impossible to audit.
+- Using character offsets without a canonical text version: offsets become meaningless after line-ending or OCR normalization.
+- Recording a quote without page/bbox evidence: a reviewer cannot verify table or footnote interpretation.
+- Normalizing before preserving originals: unit conversion or whitespace cleanup destroys the ability to compare with the source.
+- Trusting an OCR-free parser without evidence coordinates: it may be accurate on average while unusable for high-impact fields.
+- Treating attachments as independent documents when endorsement precedence matters.
 
-The trade-off includes review effort, false-assertion impact, latency, data residency, operational complexity, and reversibility—not merely accuracy versus cost.
+## Exercises with expected outcomes
 
-## Practical exercise
-
-A declarations page lists a limit under 'Each occurrence'. Flattening leaves a number without its qualifier. A structure-aware representation preserves the header-to-cell relationship.
-
-Write a task charter and positive/negative fixtures. Specify evidence requirements, status codes, reviewer authority, leakage boundaries, and a measurable acceptance rule.
-
-**Expected outcome:** a written contract, representative fixtures, an evaluation plan, and a clear statement of which authority can approve the result.
+1. Model the page 1 table as JSON with header cells, row cells, and bbox coordinates. **Expected:** a `Commercial General Liability` limit candidate resolves to row 0 and includes the header in its quote.
+2. Define an evidence validator that rejects a candidate whose quote text does not occur in the pinned page text. **Expected:** injected digit change produces a `quoteMismatch` rejection.
+3. Add a page 2 endorsement that changes the flood exclusion for one location. **Expected:** the output records both the schedule evidence and endorsement evidence with an explicit precedence rule or `CONFLICT`.
 
 ## Summary
 
-- Domain adaptation is a lifecycle, not a one-time fine-tuning job.
-- Evidence, schema, ontology, model, and workflow versions must remain linked.
-- Uncertainty and abstention are valid outputs.
-- Human review and evaluation are part of system design.
-- Deployment is a governed decision, not an automatic consequence of training completion.
+Documents are structured evidence, not bags of words. Page geometry, reading order, tables, attachments, OCR uncertainty, and immutable source versions must survive parsing so every candidate can point back to the exact source region. Layout-aware and OCR-free models can improve extraction, but their outputs remain candidates until evidence integrity and domain precedence rules pass.
 
 ## References
 
-- [RES-LAYOUTLMV3]
-- [RES-DONUT]
-- [RES-SLIMDOC]
+- **[RES-DONUT]** Kim et al., "OCR-free Document Understanding Transformer," https://arxiv.org/abs/2111.15664 (primary research/preprint; verify publication status).
+- **[RES-LAYOUTLMV3]** Huang et al., "LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking," https://arxiv.org/abs/2204.08387 (primary research/preprint; verify publication status).
+- **[RES-SLIMDOC]** SlimDoc, "SlimDoc: lightweight distillation of document transformer models," International Journal on Document Analysis and Recognition, https://link.springer.com/article/10.1007/s10032-025-00542-w (retrieved 2026-12-24; primary research).

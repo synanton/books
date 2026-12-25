@@ -1,0 +1,19 @@
+{
+  "evaluationReportId": "eval-report-2027-01-20-01",
+  "candidate": "policy-slm@4.3.0-rc1",
+  "baseline": "policy-slm@4.2.0",
+  "testSet": "ds-2026-12-22/test/gold",
+  "results": [
+    {"metric": "fieldF1", "baseline": 0.90, "candidate": 0.915},
+    {"metric": "evidenceSupport", "baseline": 0.92, "candidate": 0.93},
+    {"metric": "highRiskFalsePositiveRate", "baseline": 0.03, "candidate": 0.015},
+    {"metric": "newTemplateFieldF1", "baseline": 0.73, "candidate": 0.89}
+  ],
+  "gates": [
+    {"gate": "overallF1>=baseline", "result": "pass"},
+    {"gate": "highRiskFalsePositiveRate<=0.02", "result": "pass"},
+    {"gate": "newTemplate>=0.85", "result": "pass"},
+    {"gate": "evidenceSupport>=0.90", "result": "pass"}
+  ],
+  "decision": "ELIGIBLE_FOR_CANARY"
+}

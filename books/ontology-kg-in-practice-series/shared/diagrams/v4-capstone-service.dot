@@ -1,0 +1,21 @@
+digraph capstone_service {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.24", ranksep="0.28", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+  docs [label="Synthetic insurance packet\npolicy schedule + endorsement\n+ exclusion page", fillcolor="#E8F3F1", color="#0F766E"];
+  parse [label="Parse + evidence\npage/bbox spans + tables", fillcolor="#E8F3F1", color="#0F766E"];
+  slm [label="Policy-field SLM\npolicyNumber · period · limit", fillcolor="#EAF2FB", color="#1D4ED8"];
+  teacher [label="Teacher escalation\ncomplex endorsement", fillcolor="#F3F0FA", color="#6B4FA0"];
+  review [label="Expert review\ncorrect coverage meaning", fillcolor="#FFF4E6", color="#B45309"];
+  dataset [label="Candidate dataset\nversioned + split-safe", fillcolor="#EEF0F3", color="#334E68"];
+  train [label="Adapter fine-tune\n+ evaluation vs baseline", fillcolor="#EAF5EA", color="#2F6B3A"];
+  registry [label="Registry + canary\nmodel policy-slm-4.2.0", fillcolor="#E8EDF5", color="#174A7E"];
+  prod [label="Production response\naccepted assertion + evidence", fillcolor="#E6F6FA", color="#0E7490"];
+  drift [label="Drift + retrain loop\nreview next active batch", fillcolor="#FDECEC", color="#B42318"];
+
+  docs -> parse -> slm;
+  parse -> teacher -> review -> dataset -> train -> registry -> prod -> drift;
+  slm -> prod [label="fast path", style=dashed];
+  slm -> teacher [label="uncertain", style=dotted];
+  drift -> review [label="new examples", style=dotted];
+}

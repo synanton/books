@@ -1,127 +1,183 @@
-# 05. Schema-Guided Extraction
+# Schema-Guided Extraction
 
-## Learning objectives
+## Learning objectives and prerequisites
 
-After this chapter, readers should be able to:
+After this chapter, you should be able to:
 
-- Explain the capability and its system boundary.
-- Distinguish source evidence, domain meaning, model behavior, and workflow policy.
-- Select an appropriate schema, method, and validation strategy.
-- Trace a model output to its source and the versions that produced it.
-- Identify failure modes and define observable acceptance criteria.
-- Explain which parts are engineering recommendations rather than normative requirements.
+- turn a task contract and ontology into a schema-guided extraction request;
+- keep candidate values, statuses, and evidence separate from final acceptance;
+- implement separate schema, evidence, semantic, and policy validators;
+- route accepted, missing, ambiguous, conflicting, and unsupported candidates correctly.
 
-**Prerequisites:** basic software engineering, JSON, APIs, and introductory machine-learning concepts.
+Prerequisites are Chapters 1–4. Familiarity with JSON Schema and basic Python-like pseudocode is sufficient.
 
-## Why this matters
+## Why schema-guided extraction is safer than free-form answering
 
-Constrain open-ended generation into typed candidates, evidence, and explicit status. Do not emit prose that downstream code must reinterpret. Keep extraction, normalization, entity resolution, and acceptance separate.
+A general model asked "extract the insurance details from this packet" will produce plausible prose or JSON, but the output may omit uncertainty, invent a field, merge two coverage rows, or cite no evidence. Schema-guided extraction constrains the output space:
 
-A production system must make the boundary between observation and decision explicit. A document contains evidence; a parser creates observations; a model proposes an interpretation; validators test contracts and domain rules; and an authorized workflow accepts or rejects the proposal. Collapsing these stages into a single "AI answer" makes errors difficult to locate and governance difficult to enforce.
+1. define the requested fields and their ontology concepts;
+2. supply only the relevant evidence segments/fields;
+3. require a status and evidence list for each candidate;
+4. validate structure, evidence spans, semantics, and authority independently;
+5. never let a model's self-reported confidence decide acceptance.
 
-The examples use a synthetic commercial-insurance domain. Names, policy identifiers, and values are illustrative. Schemas are teaching contracts, not claims about deployed Synanton endpoints.
+The model is a candidate generator, not the acceptance gate. This separation follows the extract–define–canonicalize pattern in knowledge graph construction: extraction is followed by explicit definition and canonicalization rather than trusting a single generated string [RES-EDC-2024]. The wire contract can be documented with OpenAPI-style schemas where a service exposes the task [STD-OPENAPI].
 
-## Core concepts and terminology
+## Data trace: extracting policy fields with evidence
 
-- **Observation:** source-derived text, bounding box, table cell, or OCR token.
-- **Prediction:** unreviewed model output.
-- **Candidate:** prediction that passed basic parsing and contract validation.
-- **Silver label:** machine-generated supervision not fully adjudicated.
-- **Gold label:** accepted human-reviewed reference.
-- **Accepted assertion:** domain claim that passed evidence and business policy.
+### Input
 
-Design principles:
-
-1. Keep source evidence immutable and addressable.
-2. Version task contracts, ontology releases, datasets, and models independently.
-3. Preserve disagreement and uncertainty instead of forcing a single answer.
-4. Use the smallest component that meets quality and operational constraints.
-5. Keep inference, learning, evaluation, and approval paths logically separate.
-
-## Methodology
-
-Define a task contract from ontology concepts. Supply relevant segments and field definitions. Require source spans or bounding boxes. Validate JSON, resolve evidence against the exact artifact, then apply deterministic normalization and semantic rules.
-
-Make each step observable. Record input and output artifacts, implementation version, configuration digest, execution status, and warnings. A failed stage must not emit a successful result or leave stale evidence from a previous retry. Replays should preserve source identity.
-
-Recommended sequence:
-
-1. Define the task and decision boundary.
-2. Pin source, schema, ontology, and implementation versions.
-3. Produce a candidate with provenance and explicit status.
-4. Validate syntax, evidence, semantics, and policy separately.
-5. Record review or adjudication when required.
-6. Evaluate against a frozen set before changing production behavior.
-
-## Schema and data contract
-
-The following JSON is a conceptual teaching example, not a vendor API.
+The task contract from Chapter 3 and the parsed segments from Chapter 4 are supplied as structured input. The extraction request contains only relevant snippets plus the schema; full-document context can include page/table metadata:
 
 ```json
 {
-  "field": "policyNumber",
-  "value": "PL-2048",
-  "status": "FOUND",
-  "confidence": 0.97,
-  "evidence": [
-    {
-      "page": 1,
-      "start": 112,
-      "end": 120,
-      "quote": "Policy No: PL-2048"
-    }
-  ]
+  "requestId": "extract-00421-001",
+  "task": "policy-field-extraction@2.1.0",
+  "ontologyRelease": "insurance-core:2026-04",
+  "document": {"documentId": "doc-00421", "sourceSha256": "9b1e...c72a", "parserVersion": "pdf-layout-1.4.2"},
+  "segments": [
+    {"segmentId": "seg-00421-p1", "page": 1, "text": "POLICY SCHEDULE\nPolicy Number: PL-2048\nPolicy Period: 2026-01-01 to 2026-12-31\nCOVERAGE LIMITS\nCommercial General Liability | USD 2,500,000\nProperty Damage | USD 500,000"},
+    {"segmentId": "seg-00421-p2", "page": 2, "text": "ENDORSEMENTS\nEndorsement END-7: Flood damage is excluded for locations outside Zone X."},
+    {"segmentId": "seg-00421-p3", "page": 3, "text": "EXCLUSIONS AND CONDITIONS\nWater damage caused by seepage is excluded unless caused by a sudden pipe burst."}
+  ],
+  "fields": [
+    {"name": "policyNumber", "type": "string", "required": true},
+    {"name": "effectivePeriod", "type": "dateInterval", "required": true},
+    {"name": "coverageLimit", "type": "money", "required": true, "selection": "commercialGeneralLiability"},
+    {"name": "waterDamageCoverage", "type": "coverageScope", "required": false}
+  ],
+  "evidenceRequired": true,
+  "allowedStatuses": ["FOUND", "NOT_FOUND", "AMBIGUOUS", "CONFLICT", "ABSTAIN"]
 }
 ```
 
-The schema validates shape; semantic validators enforce domain invariants. Examples include date ordering, currency presence, source-span resolution against the exact document version, and required approval for high-impact fields. Unknown or ambiguous values should have explicit status codes rather than plausible guesses.
+### Intermediate
 
-## Worked example
+A model returns one candidate per field. In this synthetic example the output is deliberately imperfect:
 
-A model returns a policy number with an exact quote and offsets. The verifier checks the quote at the declared location and rejects a matching string found only in an instruction paragraph.
+```jsonl
+{"field":"policyNumber","value":"PL-2048","status":"FOUND","evidence":[{"page":1,"quote":"Policy Number: PL-2048"}]}
+{"field":"effectivePeriod","value":{"start":"2026-01-01","end":"2026-12-31"},"status":"FOUND","evidence":[{"page":1,"quote":"Policy Period: 2026-01-01 to 2026-12-31"}]}
+{"field":"coverageLimit","value":{"amount":500000,"currency":"USD"},"status":"FOUND","evidence":[{"page":1,"quote":"Property Damage | USD 500,000"}]}
+{"field":"waterDamageCoverage","value":"EXCLUDED","status":"FOUND","evidence":[{"page":2,"quote":"Flood damage is excluded for locations outside Zone X."}]}
+```
 
-Keep original prediction, evidence, and final decision separate. A reviewer correction is a new event linked to the prior candidate. Do not overwrite the original model response: retaining it makes error analysis, retraining, and audit reconstruction possible.
+The validators inspect each candidate independently:
 
-## Verification and evaluation
+```json
+[
+  {"field": "policyNumber", "schema": "pass", "evidenceSpan": "pass", "semantic": "pass", "route": "ACCEPT"},
+  {"field": "effectivePeriod", "schema": "pass", "evidenceSpan": "pass", "semantic": "pass", "rules": [{"name": "endNotBeforeStart", "result": "pass"}], "route": "ACCEPT"},
+  {"field": "coverageLimit", "schema": "pass", "evidenceSpan": "pass", "semantic": "fail", "reason": "evidence row is Property Damage, task requested Commercial General Liability", "route": "REVIEW"},
+  {"field": "waterDamageCoverage", "schema": "pass", "evidenceSpan": "pass", "semantic": "conflict", "reason": "page 2 Flood exclusion uses location zone not present; page 3 seepage exception is separate", "route": "HUMAN_REVIEW"}
+]
+```
 
-- [ ] Every non-null value has resolvable source evidence.
-- [ ] Source, parser, schema, ontology, model, and policy versions are recorded.
-- [ ] NOT_FOUND, AMBIGUOUS, CONFLICT, and ABSTAIN are explicit.
-- [ ] Gold evaluation data is not used for training or prompt tuning.
-- [ ] Results are reported by document family, field, language, and risk tier.
-- [ ] High-impact fields follow the required human approval policy.
+A schema failure is also separate from an evidence failure. If the model emits `"coverageLimit": "2.5 million dollars"` or omits `status`, schema validation rejects the candidate before any semantic logic:
 
-Report evidence correctness separately from normalized value correctness. A wrong value with convincing but unrelated evidence may be more dangerous than an explicit abstention. Use severity-weighted gates where workflow impact warrants them.
+```json
+{"field": "coverageLimit", "rawValue": "2.5 million dollars", "schema": "fail", "errors": ["type must be object(money)", "status is required"], "route": "RETRY_OR_ESCALATE"}
+```
+
+### Output
+
+The validated result splits accepted fields from review items and retains the rejected candidate for error analysis:
+
+```json
+{
+  "documentId": "doc-00421",
+  "taskVersion": "2.1.0",
+  "accepted": [
+    {"field": "policyNumber", "value": "PL-2048", "evidence": ["seg-00421-p1#policy-number"]},
+    {"field": "effectivePeriod", "value": {"start": "2026-01-01", "end": "2026-12-31"}, "evidence": ["seg-00421-p1#policy-period"]}
+  ],
+  "reviewQueue": [
+    {"field": "coverageLimit", "candidateValue": 500000, "reason": "wrong_coverage_row", "evidence": ["seg-00421-p1#table-row-1"], "expectedSelection": "commercialGeneralLiability"},
+    {"field": "waterDamageCoverage", "status": "CONFLICT", "evidence": ["seg-00421-p2#end-7", "seg-00421-p3#seepage"], "reason": "missing_location_zone"}
+  ],
+  "summary": {"accepted": 2, "review": 2, "schemaFailures": 0}
+}
+```
+
+![Figure 5.1 — Contract and validation stack used for schema-guided extraction](../../shared/diagrams/build/v4-contract-stack.svg)
+
+*Figure 5.1. Candidate values pass through independent schema, evidence, semantic, and policy validators; the rejected candidate remains available for analysis. Source: `shared/diagrams/v4-contract-stack.dot`.*
+
+## Designing the extraction schema
+
+Practical rules that prevent expensive failures:
+
+- **Limit candidate types:** use small enums/objects; avoid free-text values where a typed object is expected.
+- **Require evidence per non-null field:** even when extraction is high-confidence, a candidate without a span should not be accepted.
+- **Represent null explicitly:** `NOT_FOUND`/`ABSTAIN` is different from `null` due to a parse error.
+- **Keep selection rules visible:** "Commercial General Liability" selection belongs in the task contract, not in a hidden prompt phrase.
+- **Separate model output from normalized value:** "2,500,000" → `{amount: 2500000, currency: "USD"}` is a normalization step with its own evidence.
+- **Version schema and prompt together:** a schema change can invalidate old model behavior even if the weights did not change.
+
+## Verification and review
+
+Use a small fixture matrix and assert each route:
+
+| Fixture | Expected validator result |
+|---|---|
+| Valid field with matching quote and page | Schema/evidence/semantic pass → `ACCEPT` |
+| Coverage limit from wrong table row | Semantic fail → `REVIEW` |
+| Missing required status | Schema fail → `RETRY_OR_ESCALATE` |
+| End date before start date | Semantic fail → `REVIEW` |
+| Conflicting endorsement/exclusion scopes | `CONFLICT` → `HUMAN_REVIEW` |
+| Quote exists on wrong page | Evidence fail → `REVIEW` |
+
+Do not measure only "JSON parse rate" or exact-match accuracy on fields; include route correctness and evidence correctness.
+
+## Implementation notes: tight output contracts and retries
+
+Prefer a schema with explicit candidate objects per field rather than a single wide JSON object. That allows one field to fail validation without discarding the other fields in the same document. A compact schema fragment:
+
+```json
+{
+  "type": "object",
+  "required": ["documentId", "taskVersion", "candidates"],
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field", "status", "evidence"],
+        "properties": {
+          "field": {"type": "string"},
+          "status": {"enum": ["FOUND", "NOT_FOUND", "AMBIGUOUS", "CONFLICT", "ABSTAIN"]},
+          "value": {},
+          "evidence": {"type": "array"},
+          "reason": {"type": "string"}
+        }
+      }
+    }
+  }
+}
+```
+
+Use bounded retry policy: retry once on schema/format failure with the validator error included; do not retry semantic failures blindly because the same evidence usually yields the same wrong answer. For semantic failures, route to a different model, teacher, or review. Capture the raw model completion before validation so a parser bug and a model error remain distinguishable. Normalize numeric/date/currency values through deterministic functions with their own tests, e.g. `"2.5 million"`→`2500000` only when a task rule permits that notation. If the source quote is ambiguous or inconsistent, return `AMBIGUOUS` instead of forcing a number.
 
 ## Common mistakes and trade-offs
 
-- Treating valid JSON as proof of semantic correctness.
-- Using one average confidence score for every field and document family.
-- Training on unreviewed predictions and evaluating against similarly generated labels.
-- Splitting near-duplicate documents randomly and overstating generalization.
-- Changing ontology or task definitions without versioning data and evaluation.
-- Optimizing inference cost while ignoring review, retries, and downstream correction.
+- Letting a model self-report confidence and auto-accepting above a threshold.
+- Flattening all fields into one object so one malformed field drops the whole document.
+- Treating `CONFLICT` as `AMBIGUOUS`; conflicts need both evidence spans and explicit adjudication.
+- Retrying schema failures indefinitely without noticing a prompt or schema incompatibility.
+- Normalizing values before recording raw model output; analysis of systematic errors becomes impossible.
+- Allowing free-form units/currency that later break comparisons.
 
-The trade-off includes review effort, false-assertion impact, latency, data residency, operational complexity, and reversibility—not merely accuracy versus cost.
+## Exercises with expected outcomes
 
-## Practical exercise
-
-A model returns a policy number with an exact quote and offsets. The verifier checks the quote at the declared location and rejects a matching string found only in an instruction paragraph.
-
-Write a task charter and positive/negative fixtures. Specify evidence requirements, status codes, reviewer authority, leakage boundaries, and a measurable acceptance rule.
-
-**Expected outcome:** a written contract, representative fixtures, an evaluation plan, and a clear statement of which authority can approve the result.
+1. Add a `coverageType` field whose allowed values come from the ontology. **Expected:** an unknown value fails schema or semantic validation with a stable reason code.
+2. Write a fixture where the model returns the Property Damage row for the requested liability coverage. **Expected:** the candidate is preserved, marked `REVIEW`, and carries the wrong row evidence span.
+3. Add a validator that checks every non-null candidate has at least one evidence span. **Expected:** a candidate with `value` but empty evidence fails with `missingEvidence`.
 
 ## Summary
 
-- Domain adaptation is a lifecycle, not a one-time fine-tuning job.
-- Evidence, schema, ontology, model, and workflow versions must remain linked.
-- Uncertainty and abstention are valid outputs.
-- Human review and evaluation are part of system design.
-- Deployment is a governed decision, not an automatic consequence of training completion.
+Schema-guided extraction converts an open generation problem into a bounded candidate-generation task. The schema constrains shape; validators test evidence, semantics, and policy; routing decides what is accepted, retried, escalated, or reviewed. The model remains replaceable because its output is a structured, evidence-bearing candidate rather than an unverified answer.
 
 ## References
 
-- [RES-DOCUSIGN-SLM]
-- [RES-SNORKEL-DISTILL]
-- [STD-OPENAPI]
+- **[RES-EDC-2024]** Zhang et al., "Extract, Define, Canonicalize: An LLM-based Framework for Knowledge Graph Construction," https://aclanthology.org/2024.emnlp-main.548/ (primary research).
+- **[STD-OPENAPI]** OpenAPI Initiative, "OpenAPI Specification," https://spec.openapis.org/oas/latest.html (interface specification).

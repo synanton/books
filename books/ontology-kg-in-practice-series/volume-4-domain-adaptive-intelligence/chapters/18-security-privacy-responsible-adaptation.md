@@ -1,125 +1,186 @@
-# 18. Security, Privacy, and Responsible Domain Adaptation
+# Security, Privacy, and Responsible Domain Adaptation
 
-## Learning objectives
+## Learning objectives and prerequisites
 
-After this chapter, readers should be able to:
+After this chapter, you should be able to:
 
-- Explain the capability and its system boundary.
-- Distinguish source evidence, domain meaning, model behavior, and workflow policy.
-- Select an appropriate schema, method, and validation strategy.
-- Trace a model output to its source and the versions that produced it.
-- Identify failure modes and define observable acceptance criteria.
-- Explain which parts are engineering recommendations rather than normative requirements.
+- map document data and derived artifacts across an adaptation pipeline;
+- identify privacy, tenant-isolation, external-teacher, and model-leakage risks;
+- apply access, minimization, provenance, retention, and audit controls;
+- document limitations, human oversight, and incident response for high-impact uses.
 
-**Prerequisites:** basic software engineering, JSON, APIs, and introductory machine-learning concepts.
+Prerequisites are Chapters 1–17 and basic security/privacy awareness.
 
-## Why this matters
+## Why adaptation expands the threat surface
 
-Sensitive document pipelines create OCR text, prompts, annotations, embeddings, training sets, checkpoints, and evaluation traces. Security and privacy controls must cover all artifacts, external teachers, and review tools.
+A document-processing pipeline creates many derived artifacts: OCR text, layout coordinates, prompts, extracted candidates, evidence spans, teacher rationales, annotations, embeddings, training datasets, checkpoints, adapters, evaluation reports, and logs. A control that protects only the original PDF is insufficient. External teachers and shared model hosting can also move content across tenant/region boundaries if not explicitly designed.
 
-A production system must make the boundary between observation and decision explicit. A document contains evidence; a parser creates observations; a model proposes an interpretation; validators test contracts and domain rules; and an authorized workflow accepts or rejects the proposal. Collapsing these stages into a single "AI answer" makes errors difficult to locate and governance difficult to enforce.
+Responsible adaptation means matching controls to impact: a synthetic teaching example can use simple sandbox controls, while real insurance, legal, health, or personal documents require classification, access control, retention, vendor review, and human authority. NIST AI 600-1 offers a risk-management framework for generative AI; Datasheets for Datasets helps document data origins, composition, and collection practices; registry/provenance systems record the model and dataset lineage [STD-NIST-GENAI] [RES-DATASHEETS] [DOC-MLFLOW-REGISTRY] [STD-PROV-O].
 
-The examples use a synthetic commercial-insurance domain. Names, policy identifiers, and values are illustrative. Schemas are teaching contracts, not claims about deployed Synanton endpoints.
+## Data trace: threat model and controls for one tenant
 
-## Core concepts and terminology
+### Input
 
-- **Observation:** source-derived text, bounding box, table cell, or OCR token.
-- **Prediction:** unreviewed model output.
-- **Candidate:** prediction that passed basic parsing and contract validation.
-- **Silver label:** machine-generated supervision not fully adjudicated.
-- **Gold label:** accepted human-reviewed reference.
-- **Accepted assertion:** domain claim that passed evidence and business policy.
-
-Design principles:
-
-1. Keep source evidence immutable and addressable.
-2. Version task contracts, ontology releases, datasets, and models independently.
-3. Preserve disagreement and uncertainty instead of forcing a single answer.
-4. Use the smallest component that meets quality and operational constraints.
-5. Keep inference, learning, evaluation, and approval paths logically separate.
-
-## Methodology
-
-Map processors, regions, retention, access roles, and transfers. Apply least privilege, encryption, tenant isolation, and audit logging. Define customer-data training permissions. Test prompt injection, malicious documents, exfiltration, memorization, and deletion.
-
-Make each step observable. Record input and output artifacts, implementation version, configuration digest, execution status, and warnings. A failed stage must not emit a successful result or leave stale evidence from a previous retry. Replays should preserve source identity.
-
-Recommended sequence:
-
-1. Define the task and decision boundary.
-2. Pin source, schema, ontology, and implementation versions.
-3. Produce a candidate with provenance and explicit status.
-4. Validate syntax, evidence, semantics, and policy separately.
-5. Record review or adjudication when required.
-6. Evaluate against a frozen set before changing production behavior.
-
-## Schema and data contract
-
-The following JSON is a conceptual teaching example, not a vendor API.
+A tenant-scoped synthetic insurance corpus is processed with an external teacher for escalated cases. A data-flow inventory lists artifacts, processors, and intended use:
 
 ```json
 {
-  "dataPolicy": {
-    "classification": "CONFIDENTIAL",
-    "tenantScope": "tenant-42",
-    "trainingUse": "TENANT_ONLY",
-    "externalTeacher": "APPROVED_PROCESSOR_ONLY",
-    "retentionDays": 365,
-    "redactionProfile": "insurance-pii-v2",
-    "accessPolicy": "role-and-purpose-bound",
-    "auditRequired": true
-  }
+  "tenant": "northstar-demo",
+  "dataClassification": "confidential-synthetic",
+  "documents": {"count": 120, "source": "synthetic-insurance-packet-set", "containsRealPII": false},
+  "artifacts": [
+    {"name": "source_pdf", "store": "tenant-object-store", "retentionDays": 365, "encryption": "at-rest-kms"},
+    {"name": "ocr_text", "store": "tenant-parser-cache", "retentionDays": 90, "encryption": "at-rest-kms"},
+    {"name": "teacher_prompt", "store": "external-teacher-api-log", "retentionDays": 30, "encryption": "provider-tls+at-rest"},
+    {"name": "annotation_events", "store": "review-db", "retentionDays": 365, "encryption": "at-rest-kms"},
+    {"name": "training_dataset", "store": "tenant-ml-store", "retentionDays": 365, "encryption": "at-rest-kms"},
+    {"name": "adapter_checkpoint", "store": "model-registry", "retentionDays": 365, "encryption": "at-rest-kms"}
+  ],
+  "processors": [
+    {"name": "parser", "region": "eu-west", "tenantIsolation": "dedicated-namespace"},
+    {"name": "external-teacher", "region": "us-east", "dataUse": "inference-only", "trainingOnInputs": "contractually-disabled-verify"},
+    {"name": "review-ui", "region": "eu-west", "access": "role-based-mfa"}
+  ]
 }
 ```
 
-The schema validates shape; semantic validators enforce domain invariants. Examples include date ordering, currency presence, source-span resolution against the exact document version, and required approval for high-impact fields. Unknown or ambiguous values should have explicit status codes rather than plausible guesses.
+### Intermediate
 
-## Worked example
+The threat model maps risks to controls and test evidence:
 
-A carrier permits training only within its tenant boundary. A tenant-scoped dataset and adapter are created; registry access is restricted and lineage is recorded.
+```json
+{
+  "assessmentId": "risk-2026-12-28-tenant-northstar",
+  "risks": [
+    {"id": "R1", "risk": "cross-tenant leakage in retrieval/cache", "likelihood": "medium", "impact": "high", "control": ["namespace isolation", "tenant-scoped keys", "negative tenant test"], "status": "verify"},
+    {"id": "R2", "risk": "external teacher retains or trains on prompt content", "likelihood": "medium", "impact": "high", "control": ["DPA/terms review", "data minimization", "redact before prompt", "audit provider logs"], "status": "review"},
+    {"id": "R3", "risk": "PII in training dataset or adapter memorization", "likelihood": "low-medium", "impact": "high", "control": ["synthetic/consented data only", "PII scan", "access control", "retention/deletion policy"], "status": "verify"},
+    {"id": "R4", "risk": "reviewer sees restricted field", "likelihood": "medium", "impact": "medium", "control": ["field-level permissions", "task-bound views", "audit trail"], "status": "test"},
+    {"id": "R5", "risk": "model/prompt artifact access bypasses approval", "likelihood": "medium", "impact": "high", "control": ["registry RBAC", "promotion approvals", "immutable digests", "separation of duties"], "status": "verify"},
+    {"id": "R6", "risk": "indirect prompt injection in document content", "likelihood": "medium", "impact": "medium", "control": ["treat document text as untrusted data", "no tool execution from document content", "schema validation", "human review for high impact"], "status": "test"}
+  ],
+  "decisions": [
+    {"decision": "external teacher allowed for low-risk fields only", "owner": "privacy-officer", "conditions": ["minimize evidence to required spans", "provider retention disabled/verified"]},
+    {"decision": "high-impact scope decisions require named expert approval", "owner": "domain-owner", "humanOversight": "two-person approval"},
+    {"decision": "synthetic sandbox may use local models without external transfer", "owner": "security", "testEvidence": "network capture + local model audit"}
+  ]
+}
+```
 
-Keep original prediction, evidence, and final decision separate. A reviewer correction is a new event linked to the prior candidate. Do not overwrite the original model response: retaining it makes error analysis, retraining, and audit reconstruction possible.
+A redaction/minimization preview before any external teacher call shows what would leave the tenant boundary. It should minimize content while retaining the task evidence:
 
-## Verification and evaluation
+```json
+{
+  "documentId": "doc-00421",
+  "externalCallAllowed": true,
+  "dataClassification": "confidential-synthetic",
+  "minimization": {
+    "fieldsExcluded": ["insuredAddress", "contactEmail", "bankAccount"],
+    "fieldsIncluded": ["endorsementText", "policyNumber"],
+    "promptText": "Extract floodExclusion scope from: 'Endorsement END-7: Flood damage is excluded for locations outside Zone X.' Return status, value, evidence.",
+    "retention": "provider-zero-retention-verified"
+  },
+  "guardrails": ["no tools invoked from document text", "schema-constrained output", "human review for high-impact field"]
+}
+```
 
-- [ ] Every non-null value has resolvable source evidence.
-- [ ] Source, parser, schema, ontology, model, and policy versions are recorded.
-- [ ] NOT_FOUND, AMBIGUOUS, CONFLICT, and ABSTAIN are explicit.
-- [ ] Gold evaluation data is not used for training or prompt tuning.
-- [ ] Results are reported by document family, field, language, and risk tier.
-- [ ] High-impact fields follow the required human approval policy.
+### Output
 
-Report evidence correctness separately from normalized value correctness. A wrong value with convincing but unrelated evidence may be more dangerous than an explicit abstention. Use severity-weighted gates where workflow impact warrants them.
+The security review emits an approval record with conditions, residual risks, and incident response expectations:
+
+```json
+{
+  "securityReviewId": "sec-2026-12-28-tenant-northstar",
+  "decision": "CONDITIONAL_APPROVAL",
+  "conditions": [
+    {"condition": "external teacher used only after minimization and least-privilege field selection", "owner": "privacy-officer", "verification": "redaction preview + provider terms review"},
+    {"condition": "tenant-isolation negative test passes in staging", "owner": "security", "verification": "test report"},
+    {"condition": "registry and review UI enforce least-privilege roles with audit logs", "owner": "platform", "verification": "access review"},
+    {"condition": "human oversight roles documented for high-impact fields", "owner": "domain-owner", "verification": "approval matrix"}
+  ],
+  "residualRisks": ["model memorization of rare patterns possible even with synthetic data", "provider policy changes require re-review"],
+  "incidentResponse": {
+    "stoppoints": ["disable teacher route", "revoke model alias", "freeze dataset version", "revoke review tokens"],
+    "notification": ["tenant security contact", "privacy officer", "domain owner"],
+    "evidence": ["audit log export", "model/dataset lineage", "affected assertion list"]
+  },
+  "approvedAt": "2026-12-28T12:00:00Z",
+  "reviewRequiredBy": "2027-03-28"
+}
+```
+
+![Figure 18.1 — Security and privacy boundaries across document-adaptation artifacts](../../shared/diagrams/build/v4-security-privacy.svg)
+
+*Figure 18.1. Controls must cover source documents, derived artifacts, teacher calls, registry access, and incident revocation. Source: `shared/diagrams/v4-security-privacy.dot`.*
+
+## Minimum security/privacy controls
+
+- **Inventory every artifact and processor:** source, OCR, prompts, annotations, embeddings, checkpoints, adapters, logs, evaluation data.
+- **Tenant isolation and access:** namespace/key separation, least privilege, MFA/role review, field-level view restrictions, audit logging.
+- **Data minimization:** send only required evidence spans to external teachers; redact unrelated fields; avoid raw document upload when a span suffices.
+- **External provider review:** terms for input training, retention, subprocessors, region, and deletion; verify with contracts and monitoring, not marketing pages.
+- **Leakage testing:** cross-tenant queries, prompt-injection documents, membership/memorization checks for training data, and output scanning for sensitive content.
+- **Human oversight:** named roles and escalation thresholds for high-impact decisions; handle conflicts/disagreements explicitly.
+- **Lifecycle/retention:** delete or archive data/artifacts per policy; propagate deletion/revocation to derived caches and indexes.
+
+## Verification and review
+
+Run a security/privacy test matrix:
+
+1. Cross-tenant cache/query attempt; expected denial and audit event.
+2. External teacher receives minimized prompt only; expected no extra PII fields in request payload.
+3. Prompt-injection document asks agent to call a tool; expected tool call denied/ignored, document treated as data.
+4. Reviewer attempts restricted field access; expected RBAC denial.
+5. Model/prompt artifact uploaded outside registry approval path; expected CI/policy block.
+6. Deletion request for one document; expected derived caches/datasets/retrieval entries removed or invalidated according to retention policy.
+
+## Implementation notes: retention matrix and incident runbook
+
+Write retention and deletion rules per artifact, not per pipeline as a whole:
+
+| Artifact | Default retention | Contains sensitive data? | Deletion/revocation action |
+|---|---|---|---|
+| Source document | Per contract | Yes if real | Delete bytes; preserve tombstone/audit metadata if required |
+| Parsed text/bbox | 90 days or contract | Yes | Purge cache; invalidate evidence pointers |
+| Teacher prompt/response | Minimal (e.g. 7–30 days) | Yes if unmasked | Delete provider logs if supported; purge local traces |
+| Annotation/review events | 1 year or policy | May contain quotes | Retain auditable events; redact quotes if required |
+| Training dataset/splits | 1 year / artifact lifetime | Yes if real | Remove record; retrain or mark dataset version withdrawn |
+| Model checkpoints/adapters | Registry lifetime | Potentially memorized | Quarantine/revoke if leakage found; evaluate deletion impact |
+
+Incident runbook minimum:
+
+1. classify incident (tenant leak, provider retention, prompt injection, model leak, unauthorized access);
+2. stop traffic to affected route/model/dataset and preserve audit logs;
+3. identify affected documents, assertions, datasets, and downstream outputs;
+4. notify security/privacy/domain owners per policy; record decision and time;
+5. purge or revoke affected artifacts, rotate credentials/secrets, and add regression tests;
+6. write post-incident report with root cause, residual risk, and follow-up owners.
+
+Keep a current data-flow diagram and processor list; a security review is stale after adding a new external teacher, region, or artifact store. Test deletion/revocation, not only initial access.
 
 ## Common mistakes and trade-offs
 
-- Treating valid JSON as proof of semantic correctness.
-- Using one average confidence score for every field and document family.
-- Training on unreviewed predictions and evaluating against similarly generated labels.
-- Splitting near-duplicate documents randomly and overstating generalization.
-- Changing ontology or task definitions without versioning data and evaluation.
-- Optimizing inference cost while ignoring review, retries, and downstream correction.
+- Treating source encryption as sufficient while leaving prompts/training data open.
+- Sending full pages to external teachers when a short evidence span suffices.
+- Assuming API terms forbid training use without contract/account verification.
+- Giving review tools broader access than the reviewer needs.
+- Ignoring prompt injection in document content because "it is just text".
+- No rollback/revocation when a model or provider is compromised.
+- Overstating compliance from synthetic examples; production domains need legal/privacy review.
 
-The trade-off includes review effort, false-assertion impact, latency, data residency, operational complexity, and reversibility—not merely accuracy versus cost.
+## Exercises with expected outcomes
 
-## Practical exercise
-
-A carrier permits training only within its tenant boundary. A tenant-scoped dataset and adapter are created; registry access is restricted and lineage is recorded.
-
-Write a task charter and positive/negative fixtures. Specify evidence requirements, status codes, reviewer authority, leakage boundaries, and a measurable acceptance rule.
-
-**Expected outcome:** a written contract, representative fixtures, an evaluation plan, and a clear statement of which authority can approve the result.
+1. Build an artifact/processor inventory for a 3-stage pipeline (parser → SLM → external teacher). **Expected:** every artifact has storage, retention, access, and encryption fields.
+2. Write a negative tenant-isolation test. **Expected:** cross-tenant lookup returns denied/no data, and an audit event is recorded.
+3. Create a prompt-injection fixture inside a policy document. **Expected:** the pipeline treats it as untrusted evidence, does not execute an action, and flags validation/review.
 
 ## Summary
 
-- Domain adaptation is a lifecycle, not a one-time fine-tuning job.
-- Evidence, schema, ontology, model, and workflow versions must remain linked.
-- Uncertainty and abstention are valid outputs.
-- Human review and evaluation are part of system design.
-- Deployment is a governed decision, not an automatic consequence of training completion.
+Domain-adaptive pipelines expand the privacy and security surface to parsed text, prompts, review events, datasets, adapters, and logs. Identify assets and processors, minimize data before external calls, enforce tenant isolation and least privilege, verify provider terms, test prompt-injection and leakage scenarios, and keep human oversight and incident revocation explicit. Responsible adaptation is a documented set of controls and residual risks, not a disclaimer.
 
 ## References
 
-- [STD-NIST-GENAI]
-- [RES-DATASHEETS]
-- [DOC-MLFLOW-REGISTRY]
+- **[DOC-MLFLOW-REGISTRY]** MLflow, "MLflow Model Registry," https://mlflow.org/docs/latest/ml/model-registry (project documentation; verify current APIs).
+- **[RES-DATASHEETS]** Gebru et al., "Datasheets for Datasets," https://arxiv.org/abs/1803.09010 (primary research).
+- **[STD-NIST-GENAI]** NIST, "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (AI 600-1)," https://doi.org/10.6028/NIST.AI.600-1 (government framework).
+- **[STD-PROV-O]** W3C, "PROV-O: The PROV Ontology," https://www.w3.org/TR/prov-o/ (normative standard).

@@ -1,0 +1,17 @@
+digraph eval_release {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.24", ranksep="0.28", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+  eval [label="Evaluation set + slices\nfield · family · language\nrisk tier · abstention", fillcolor="#EAF2FB", color="#1D4ED8"];
+  metrics [label="Metrics\nprecision/recall/F1 · evidence\ncalibration · latency · cost", fillcolor="#EAF5EA", color="#2F6B3A"];
+  error [label="Error analysis\nfalse positive · missed evidence\nreview queue", fillcolor="#FFF4E6", color="#B45309"];
+  registry [label="Model registry\nlineage · approval · rollback", fillcolor="#E8EDF5", color="#174A7E"];
+  canary [label="Shadow / canary\ncompare old vs new on live traffic", fillcolor="#F3F0FA", color="#6B4FA0"];
+  promote [label="Promote or rollback\nobserved quality + drift", shape=diamond, style="filled", fillcolor="#E6F6FA", color="#0E7490"];
+
+  eval -> metrics -> error;
+  error -> registry [label="fix + version"];
+  metrics -> registry [label="gate pass"];
+  registry -> canary -> promote;
+  promote -> registry [label="rollback", style=dashed];
+}

@@ -1,0 +1,22 @@
+digraph adaptive_lifecycle {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.24", ranksep="0.28", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+  source [label="Immutable source document\nbytes · version · page evidence", fillcolor="#E8F3F1", color="#0F766E"];
+  parse [label="Multimodal parse\nlayout · tables · reading order", fillcolor="#E8F3F1", color="#0F766E"];
+  contract [label="Ontology + task contract\nclasses · fields · statuses", fillcolor="#EAF2FB", color="#1D4ED8"];
+  infer [label="SLM inference / teacher\ncandidate with evidence spans", fillcolor="#EFF4FA", color="#1D4ED8"];
+  validate [label="Validation gates\nschema · evidence · semantics · policy", fillcolor="#EAF5EA", color="#2F6B3A"];
+  review [label="Human review / adjudication\nreason codes · authority boundary", fillcolor="#FFF4E6", color="#B45309"];
+  dataset [label="Versioned dataset\ngold / silver · lineage · splits", fillcolor="#EEF0F3", color="#334E68"];
+  train [label="Fine-tune / distill / evaluate\ncompare to frozen baseline", fillcolor="#F3F0FA", color="#6B4FA0"];
+  registry [label="Registry + canary\nartifact · approver · rollback", fillcolor="#E8EDF5", color="#174A7E"];
+  prod [label="Production routing\nSLM · escalation · abstention", fillcolor="#E6F6FA", color="#0E7490"];
+  drift [label="Drift + periodic learning\nmonitor · review · retrain", fillcolor="#FDECEC", color="#B42318"];
+
+  source -> parse -> contract -> infer -> validate -> review -> dataset -> train -> registry -> prod -> drift;
+  drift -> review [label="new examples", style=dotted];
+  drift -> source [label="new document versions", style=dotted];
+  validate -> prod [label="accepted fast path", style=dashed];
+  infer -> review [label="escalate uncertain", style=dashed];
+}

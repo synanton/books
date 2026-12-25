@@ -1,0 +1,13 @@
+{
+  "escalationId": "esc-00421-003",
+  "field": "floodExclusion",
+  "teacher": {"model": "synthetic-teacher", "promptVersion": "extract-with-ontology@3.2"},
+  "response": {
+    "field": "floodExclusion",
+    "status": "AMBIGUOUS",
+    "value": null,
+    "evidence": [{"page": 2, "quote": "Endorsement END-7: Flood damage is excluded for locations outside Zone X."}],
+    "reason": "missing location zone"
+  },
+  "validation": {"schema": "pass", "evidence": "pass", "disposition": "SILVER_REVIEW"}
+}

@@ -43,7 +43,7 @@ RELEASE_VERSION = (
     or ""
 ).strip()
 DISPLAY_DATE = f"Release {RELEASE_VERSION} · {TODAY}" if RELEASE_VERSION else TODAY
-MIN_DIAGRAMS = {1: 10, 2: 15, 3: 25, 4: 0}
+MIN_DIAGRAMS = {1: 10, 2: 15, 3: 25, 4: 12}
 
 REQUIRED_SECTIONS = (
     "learning objectives",

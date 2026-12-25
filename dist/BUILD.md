@@ -1,6 +1,6 @@
 # Book Build Report
 
-**Generated:** 2026-12-21  
+**Generated:** 2026-12-25  
 **Status:** Technical draft; human approval pending  
 **Series:** Ontology and Knowledge Graph Engineering in Practice
 
@@ -16,10 +16,10 @@
 
 | Format | File | Size | SHA-256 |
 |---|---|---:|---|
-| MARKDOWN | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md` | 307,640 B | `aeef110b2a6c7552aa68f146e8c00634a0cd8c860b446fd5f84ad5e776b05f3e` |
-| HTML | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html` | 615,103 B | `d5d1957703420ef71d2438ae3c9808aa5760e4c18e940fce19c977e686cd83b3` |
-| EPUB | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub` | 196,624 B | `42c5fb1a92a2b94adb1d21af4e0f598dbec114709da86d03a1d3fe0ad2de5310` |
-| PDF | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf` | 722,091 B | `d20bd8b259ab29af42aa25e0d761a7709dcc0b0f53dba8f8c3318923ab606df6` |
+| MARKDOWN | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md` | 307,640 B | `e3c87c4e02ccc8ff3d1d4f66a0320d34d226b7ebf8f3b4169590a845bbed1cf2` |
+| HTML | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html` | 615,103 B | `f6f701d2664e60d35f61cee7ed3a41b2ac6e8b8fe548426a2040488bf62f02b6` |
+| EPUB | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub` | 196,625 B | `598b7583965137fd13b6cd3b2c1a760b7d1f921221763e366519a150e96ca500` |
+| PDF | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf` | 722,096 B | `946ec569b4ffccebcb73d596285d9ea756f838d7dbf1dbbae36f664ddb39d999` |
 
 Commands:
 
@@ -43,10 +43,10 @@ pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc
 
 | Format | File | Size | SHA-256 |
 |---|---|---:|---|
-| MARKDOWN | `dist/volume-2-from-documents-to-trusted-knowledge.md` | 394,657 B | `0c9878502541f65ec4f741d4a369baa64ce681fd6046f64ce18cb942b01f6b5e` |
-| HTML | `dist/volume-2-from-documents-to-trusted-knowledge.html` | 802,216 B | `b7c4fa592983b6d73dd496d6f6e77c649d8a2aa86c2924d0e731dbbad442c2a6` |
-| EPUB | `dist/volume-2-from-documents-to-trusted-knowledge.epub` | 253,686 B | `f3c8c4fdb550eb17648608a9ff21821bfd2d6112284b11e6abbcebfaf2eabfa0` |
-| PDF | `dist/volume-2-from-documents-to-trusted-knowledge.pdf` | 952,308 B | `9c270616dbebdc65c591011d8a49b65e85fcac929a6ceee786aeaa660df01c8c` |
+| MARKDOWN | `dist/volume-2-from-documents-to-trusted-knowledge.md` | 394,657 B | `13e309370f7fb7f6b8457c05c5414f505b6ebf741bdd85ce3a2eb96cb84adfad` |
+| HTML | `dist/volume-2-from-documents-to-trusted-knowledge.html` | 802,216 B | `4d534611527f66caef9cf8e83494603b97bee892460c31cbdea958b5321934ce` |
+| EPUB | `dist/volume-2-from-documents-to-trusted-knowledge.epub` | 253,688 B | `c7f4616402be7832498606335c255e82d9da26d4279e42eca199084146d04e40` |
+| PDF | `dist/volume-2-from-documents-to-trusted-knowledge.pdf` | 952,307 B | `4c7f1a51cbfbee1400783ba8ed252d33de30fc9996dfacc683df4c1274cbd758` |
 
 Commands:
 
@@ -70,10 +70,10 @@ pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc
 
 | Format | File | Size | SHA-256 |
 |---|---|---:|---|
-| MARKDOWN | `dist/volume-3-enterprise-context-ecosystem.md` | 411,296 B | `44721eddb02ee3d4cb3375a585ec3a01d7266e36252423c13fb2e596c0092b09` |
-| HTML | `dist/volume-3-enterprise-context-ecosystem.html` | 1,105,105 B | `f7acd11c484b461998fb255f3c17e29647e6861335a91a5f2cb5902171aa5c36` |
-| EPUB | `dist/volume-3-enterprise-context-ecosystem.epub` | 305,149 B | `f4579f0ad45ac70d0c2e1586611016855122d1568624a9ed4c3adde181fb4449` |
-| PDF | `dist/volume-3-enterprise-context-ecosystem.pdf` | 1,013,135 B | `c31b6039e2d22eb4a31a56d82fa45497f3d050b381b493ee9f7c7dc681a31e39` |
+| MARKDOWN | `dist/volume-3-enterprise-context-ecosystem.md` | 411,296 B | `5239ceb290465a501ec0c176ac92baea204349ccf688cc0e58fba6d2b3eea72c` |
+| HTML | `dist/volume-3-enterprise-context-ecosystem.html` | 1,105,105 B | `90e049d1c6d333296f92d265744d6797b9587441aa63738f70c0b2185a1fb6c6` |
+| EPUB | `dist/volume-3-enterprise-context-ecosystem.epub` | 305,151 B | `afe4803d117286d3b2c452a8888a3cd185e1b6536961e67beaa3431cefb51a5b` |
+| PDF | `dist/volume-3-enterprise-context-ecosystem.pdf` | 1,013,143 B | `a78887fa712624174fc00b6e6af45704553dce7ac1a9625a7d35ba7d8e42acbf` |
 
 Commands:
 
@@ -87,6 +87,33 @@ pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc
 pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.pdf /home/aminin/workspace/synanton/books/dist/volume-3-enterprise-context-ecosystem.md
 ```
 
+### Volume 4: Domain Adaptive Intelligence
+
+- Chapters: 19
+- Diagrams: 19
+- Markdown words: 26,437
+- PDF engine: pandoc+xelatex
+- PDF pages: 108
+
+| Format | File | Size | SHA-256 |
+|---|---|---:|---|
+| MARKDOWN | `dist/volume-4-domain-adaptive-intelligence.md` | 221,214 B | `7b13d6f4041b54103ed67114e626854c118dcfea231b34b50ab0273d76efc136` |
+| HTML | `dist/volume-4-domain-adaptive-intelligence.html` | 918,793 B | `ada13d4b5cbee12d2b181a1e2760fd7a59306d140c91cc0f37c189afb6f4f87a` |
+| EPUB | `dist/volume-4-domain-adaptive-intelligence.epub` | 192,321 B | `bd628c22d4e6dfc38fc99b4d07d3bf542cfdcc8d61e4e08e14e2588348f81f12` |
+| PDF | `dist/volume-4-domain-adaptive-intelligence.pdf` | 602,074 B | `3af8240de83031817798801f73a324d041ebfde3f4da20d7faf93bd6fc753b89` |
+
+Commands:
+
+```bash
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.html /home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.md
+```
+```bash
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --epub-chapter-level=1 --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.epub /home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.md
+```
+```bash
+pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --top-level-division=chapter --pdf-engine=xelatex -Vdocumentclass=report -Vclassoption=oneside -Vgeometry:a4paper -Vgeometry:margin=20mm -Vmainfont=DejaVu Serif -Vmonofont=DejaVu Sans Mono -Vfontsize=10pt -Vcolorlinks=true -Vlinkcolor=blue -Vurlcolor=blue --include-in-header=/home/aminin/workspace/synanton/books/publishers/pdf-figures.tex --output=/home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.pdf /home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.md
+```
+
 ## Validation
 
 The build rendered every Graphviz source in SVG, PDF, and PNG; validated chapter counts, required section headings, balanced code fences, source-ID resolution, local links, diagram assets, assembled chapter numbering, embedded HTML/EPUB images, and PDF page/text/image extraction.
@@ -95,5 +122,5 @@ The build rendered every Graphviz source in SVG, PDF, and PNG; validated chapter
 
 - EPUBCheck is not installed. EPUB validation is structural (ZIP, package, navigation, metadata, XHTML presence), not full conformance.
 - PDF verification checks page count and extractable text with pdfinfo/pdftotext; it does not establish visual perfection.
-- All three volumes remain technical drafts until independent human editorial and technical approval.
+- All four volumes remain technical drafts until independent human editorial and technical approval.
 - Volume III product status and quick starts are date-scoped documentation reviews; no cloud tenant walkthrough is claimed as independently executed, while the vendor-neutral Northstar labs are tested in the repository.

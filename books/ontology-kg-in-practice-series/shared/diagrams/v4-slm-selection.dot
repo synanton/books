@@ -1,0 +1,16 @@
+digraph slm_selection {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.24", ranksep="0.28", size="6.0,9.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+  task [label="Task profile\nfield extraction · table binding\nclassification · verification", fillcolor="#EAF2FB", color="#1D4ED8"];
+  candidates [label="Candidate model families\nencoder · instruction SLM\ndocument transformer · OCR-free", fillcolor="#E8EDF5", color="#174A7E"];
+  benchmark [label="Frozen benchmark\nfield F1 · evidence accuracy\nlatency · memory · cost", fillcolor="#EAF5EA", color="#2F6B3A"];
+  choose [label="Decision\nchoose smallest adequate model", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#B45309"];
+  reject [label="Rejected candidate\nreason + slice failures", fillcolor="#FDECEC", color="#B42318"];
+  pilot [label="Pilot model card\nlicense · limits · fallback", fillcolor="#F3F0FA", color="#6B4FA0"];
+
+  task -> candidates -> benchmark -> choose;
+  choose -> pilot [label="meets gates"];
+  choose -> reject [label="fails gate", color="#B42318", fontcolor="#B42318", style=dashed];
+  reject -> candidates [label="retry with constraints", style=dotted];
+}

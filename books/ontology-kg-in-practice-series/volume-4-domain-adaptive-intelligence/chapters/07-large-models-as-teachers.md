@@ -1,130 +1,188 @@
-# 07. Large Models as Teachers
+# Large Models as Teachers
 
-## Learning objectives
+## Learning objectives and prerequisites
 
-After this chapter, readers should be able to:
+After this chapter, you should be able to:
 
-- Explain the capability and its system boundary.
-- Distinguish source evidence, domain meaning, model behavior, and workflow policy.
-- Select an appropriate schema, method, and validation strategy.
-- Trace a model output to its source and the versions that produced it.
-- Identify failure modes and define observable acceptance criteria.
-- Explain which parts are engineering recommendations rather than normative requirements.
+- use a large model as a candidate supervisor rather than ground truth;
+- structure teacher prompts with ontology, evidence, status, and explicit abstention rules;
+- validate teacher output for schema, evidence, and domain consistency;
+- decide which teacher outputs become silver labels, which go to review, and which are rejected.
 
-**Prerequisites:** basic software engineering, JSON, APIs, and introductory machine-learning concepts.
+Prerequisites are Chapters 3–6 and basic prompt/api experience.
 
-## Why this matters
+## Why teacher models are useful but not authoritative
 
-A large model can bootstrap labels and interpret difficult examples, but its outputs are candidate supervision, not ground truth. Teacher quality depends on task definition, prompt, context, model revision, and evidence rules.
+Large models can recognize patterns, explain ambiguous fields, and generate candidate extractions or rationales for long-tail documents. Those outputs can accelerate supervision when expert labeling is scarce. They are not truth: teacher quality depends on prompt, context window, model revision, retrieval/evidence, and domain definitions. A teacher can be confidently wrong, cite a plausible sentence that does not support the value, or invent a coverage rule not present in the document [RES-DOCUSIGN-SLM] [RES-SNORKEL-DISTILL].
 
-A production system must make the boundary between observation and decision explicit. A document contains evidence; a parser creates observations; a model proposes an interpretation; validators test contracts and domain rules; and an authorized workflow accepts or rejects the proposal. Collapsing these stages into a single "AI answer" makes errors difficult to locate and governance difficult to enforce.
+Use teachers in a controlled loop:
 
-The examples use a synthetic commercial-insurance domain. Names, policy identifiers, and values are illustrative. Schemas are teaching contracts, not claims about deployed Synanton endpoints.
+1. route only selected cases (uncertain, novel, low-confidence, new template);
+2. supply exact evidence segments and ontology subset;
+3. require structured output with status and quotes;
+4. validate schema/evidence/domain rules;
+5. store teacher outputs as silver labels with model/prompt versions;
+6. send high-impact or conflicting outputs to expert review.
 
-## Core concepts and terminology
+## Data trace: teacher escalation on an endorsement
 
-- **Observation:** source-derived text, bounding box, table cell, or OCR token.
-- **Prediction:** unreviewed model output.
-- **Candidate:** prediction that passed basic parsing and contract validation.
-- **Silver label:** machine-generated supervision not fully adjudicated.
-- **Gold label:** accepted human-reviewed reference.
-- **Accepted assertion:** domain claim that passed evidence and business policy.
+### Input
 
-Design principles:
-
-1. Keep source evidence immutable and addressable.
-2. Version task contracts, ontology releases, datasets, and models independently.
-3. Preserve disagreement and uncertainty instead of forcing a single answer.
-4. Use the smallest component that meets quality and operational constraints.
-5. Keep inference, learning, evaluation, and approval paths logically separate.
-
-## Methodology
-
-Create task-specific instructions with ontology definitions, constraints, abstention rules, and counterexamples. Store raw responses, prompt digests, model versions, evidence, and parsing errors. Route disagreements and unsupported evidence to experts.
-
-Make each step observable. Record input and output artifacts, implementation version, configuration digest, execution status, and warnings. A failed stage must not emit a successful result or leave stale evidence from a previous retry. Replays should preserve source identity.
-
-Recommended sequence:
-
-1. Define the task and decision boundary.
-2. Pin source, schema, ontology, and implementation versions.
-3. Produce a candidate with provenance and explicit status.
-4. Validate syntax, evidence, semantics, and policy separately.
-5. Record review or adjudication when required.
-6. Evaluate against a frozen set before changing production behavior.
-
-## Schema and data contract
-
-The following JSON is a conceptual teaching example, not a vendor API.
+The small model abstains on a complex endorsement. The escalation request includes the task contract, relevant evidence, and why the fast path failed:
 
 ```json
 {
-  "teacherModel": "frontier-model-id",
-  "promptDigest": "sha256:...",
-  "sourceDocument": "doc-00421",
-  "candidate": {
-    "field": "policyNumber",
-    "value": "PL-2048"
+  "escalationId": "esc-00421-003",
+  "documentId": "doc-00421",
+  "reason": "small-model returned UNSUPPORTED on endorsement END-7; location zone absent",
+  "task": "policy-field-extraction@2.1.0",
+  "ontologySubset": {
+    "classes": ["Policy", "Coverage", "Endorsement", "Exclusion"],
+    "properties": ["hasEndorsement", "appliesToCoverage", "exclusionScope"]
   },
-  "evidence": [
-    {
-      "page": 1,
-      "quote": "Policy No: PL-2048"
-    }
+  "evidenceSegments": [
+    {"segmentId": "seg-00421-p2", "page": 2, "text": "ENDORSEMENTS\nEndorsement END-7: Flood damage is excluded for locations outside Zone X."},
+    {"segmentId": "seg-00421-p3", "page": 3, "text": "EXCLUSIONS AND CONDITIONS\nWater damage caused by seepage is excluded unless caused by a sudden pipe burst."}
   ],
-  "labelClass": "SILVER",
-  "reviewRequired": true
+  "instructions": {
+    "format": "JSONL one object per field",
+    "requireEvidence": true,
+    "allowedStatuses": ["FOUND", "NOT_FOUND", "AMBIGUOUS", "CONFLICT", "ABSTAIN"],
+    "doNotInvent": true
+  }
 }
 ```
 
-The schema validates shape; semantic validators enforce domain invariants. Examples include date ordering, currency presence, source-span resolution against the exact document version, and required approval for high-impact fields. Unknown or ambiguous values should have explicit status codes rather than plausible guesses.
+### Intermediate
 
-## Worked example
+A teacher returns candidates plus a short rationale. The raw response is retained for audit:
 
-A teacher labels a clause as an exclusion but cites an exception restoring coverage. The expert corrects it; the rejected teacher label remains silver provenance and the correction becomes gold.
+```jsonl
+{"field":"floodExclusion","value":"EXCLUDED_OUTSIDE_ZONE_X","status":"AMBIGUOUS","evidence":[{"page":2,"quote":"Flood damage is excluded for locations outside Zone X."}],"rationale":"Scope depends on location zone; packet does not provide insured locations."}
+{"field":"waterDamageSeepage","value":"EXCLUDED_UNLESS_SUDDEN_BURST","status":"FOUND","evidence":[{"page":3,"quote":"Water damage caused by seepage is excluded unless caused by a sudden pipe burst."}]}
+{"field":"floodExclusion","value":"EXCLUDED","status":"FOUND","evidence":[{"page":2,"quote":"Flood damage is excluded for locations outside Zone X."}],"rationale":"Treats all flood as excluded"}
+```
 
-Keep original prediction, evidence, and final decision separate. A reviewer correction is a new event linked to the prior candidate. Do not overwrite the original model response: retaining it makes error analysis, retraining, and audit reconstruction possible.
+Validation catches the duplicated conflicting candidate and the unsupported simplification:
 
-## Verification and evaluation
+```json
+{
+  "teacherValidation": [
+    {"field": "floodExclusion", "candidate": 1, "schema": "pass", "evidenceSpan": "pass", "semantic": "pass", "disposition": "SILVER_REVIEW_REQUIRED", "reason": "scope depends on missing location zone"},
+    {"field": "waterDamageSeepage", "candidate": 2, "schema": "pass", "evidenceSpan": "pass", "semantic": "pass", "disposition": "SILVER_REVIEW_REQUIRED", "reason": "exception wording needs legal scope review"},
+    {"field": "floodExclusion", "candidate": 3, "schema": "pass", "evidenceSpan": "pass", "semantic": "fail", "disposition": "REJECTED", "reason": "drops locations outside Zone X qualifier; contradicts ontology scope rule"}
+  ]
+}
+```
 
-- [ ] Every non-null value has resolvable source evidence.
-- [ ] Source, parser, schema, ontology, model, and policy versions are recorded.
-- [ ] NOT_FOUND, AMBIGUOUS, CONFLICT, and ABSTAIN are explicit.
-- [ ] Gold evaluation data is not used for training or prompt tuning.
-- [ ] Results are reported by document family, field, language, and risk tier.
-- [ ] High-impact fields follow the required human approval policy.
+The teacher model can also be used to propose synthetic edge cases or candidate labeling functions, but those are proposals too; they must be tested against reviewed fixtures and never enter gold data unmarked.
 
-Report evidence correctness separately from normalized value correctness. A wrong value with convincing but unrelated evidence may be more dangerous than an explicit abstention. Use severity-weighted gates where workflow impact warrants them.
+### Output
+
+The system emits a teacher run record and silver-label artifacts:
+
+```json
+{
+  "teacherRunId": "teacher-2026-01-08-004",
+  "model": {"provider": "example", "name": "large-model-x", "revision": "2026-01-01"},
+  "prompt": {"id": "extract-with-ontology", "version": "3.2", "temperature": 0},
+  "requestId": "esc-00421-003",
+  "results": {
+    "silverCandidates": [
+      {"field": "floodExclusion", "status": "CONFLICT", "value": null, "evidencePages": [2, 3], "reviewReason": "missing_location_zone"}
+    ],
+    "rejected": [
+      {"field": "floodExclusion", "reason": "semantic_scope_loss", "rawEvidencePage": 2}
+    ]
+  },
+  "cost": {"inputTokens": 1840, "outputTokens": 310, "latencyMs": 2140},
+  "silverLabelPolicy": {"requiresReview": true, "eligibleForTraining": false}
+}
+```
+
+A human review event, when completed, marks the accepted label as gold and records the reviewer, reason, and evidence:
+
+```json
+{
+  "reviewEventId": "rev-00421-008",
+  "candidateId": "teacher-2026-01-08-004/esc-00421-003",
+  "decision": "GOLD_ACCEPT",
+  "reviewer": "expert-07",
+  "value": {"floodExclusion": "EXCLUDED_OUTSIDE_ZONE_X", "locationZone": null},
+  "reasonCode": "SCOPE_REQUIRES_LOCATION",
+  "timestamp": "2026-01-09T09:15:00Z"
+}
+```
+
+![Figure 7.1 — Teacher escalation and validation loop](../../shared/diagrams/build/v4-teacher-supervision.svg)
+
+*Figure 7.1. Teacher outputs pass through independent validation and remain silver labels until expert review. Source: `shared/diagrams/v4-teacher-supervision.dot`.*
+
+## Prompt and audit contract for teachers
+
+- Include the ontology subset, field definitions, date/currency rules, and exact evidence segments.
+- Require `status`, `value`, `evidence` (page/quote/bbox if available), and rationale when abstaining.
+- Ask for `ABSTAIN`/`NOT_FOUND` instead of forcing a value; reject invented spans.
+- Use deterministic settings where possible and record model revision, prompt version, temperature, and retrieved context.
+- Keep teacher outputs in a separate silver layer with model metadata; never promote automatically to gold.
+- Evaluate teacher on a frozen gold sample by field and slice before trusting it as a source of supervision.
+
+## Verification and review
+
+Test a teacher run with three fixtures:
+
+1. **Well-supported field:** teacher output passes validators, enters silver queue, and remains ineligible for gold until review.
+2. **Unsupported assertion:** teacher cites a quote that does not contain the value or drops a qualifier; validation rejects it and records the reason.
+3. **Ambiguous scope:** teacher must return `AMBIGUOUS`/`CONFLICT`, not force a value; route to review.
+
+Also record token/latency cost and compare teacher-plus-review cost with the small-model fast path. If teacher calls are unreliable or expensive, escalation routing must be revised rather than hiding cost in averages.
+
+## Implementation notes: teacher prompt and validation fixtures
+
+A teacher prompt should be generated from the task contract, not kept as an unversioned manual string. Render the ontology subset and field table into a template and hash the resulting prompt template plus input segment IDs. A reduced teacher prompt structure:
+
+```text
+System: You extract evidence-backed fields for a synthetic insurance task.
+Do not use outside knowledge. Do not invent quotes or page numbers.
+Return JSONL, one object per field with keys:
+  field, status (FOUND|NOT_FOUND|AMBIGUOUS|CONFLICT|ABSTAIN),
+  value, evidence[{page, quote}], rationale.
+Use ABSTAIN when no span supports the value.
+Fields: policyNumber, coverageLimit, floodExclusion.
+Ontology subset: Endorsement, Exclusion, Coverage, appliesToCoverage.
+Evidence segments: {{segments}}
+```
+
+Add teacher validation fixtures:
+
+- **Correct field:** quote contains exact value and page; passes evidence validator, stays silver.
+- **Missing quote:** value present without evidence; rejected `missingEvidence`.
+- **Wrong page:** quote appears in a different page segment; rejected `spanMismatch`.
+- **Qualifier drop:** teacher returns `EXCLUDED` while quote says `outside Zone X`; rejected `scopeLoss`.
+- **Hallucinated tool action:** teacher output includes a command; schema rejects it and no tool executes.
+
+Compare teacher labels on a frozen gold sample before scaling. If teacher precision differs sharply by field or template, restrict it to fields/slices where it meets thresholds and keep other cases in human review or gold collection. Record token cost and latency per successful silver label; a teacher that is cheap per call but mostly rejected is expensive per useful label.
 
 ## Common mistakes and trade-offs
 
-- Treating valid JSON as proof of semantic correctness.
-- Using one average confidence score for every field and document family.
-- Training on unreviewed predictions and evaluating against similarly generated labels.
-- Splitting near-duplicate documents randomly and overstating generalization.
-- Changing ontology or task definitions without versioning data and evaluation.
-- Optimizing inference cost while ignoring review, retries, and downstream correction.
+- Calling teacher output "gold" because it came from a larger model.
+- Letting the teacher see the entire noisy packet without segment/page anchors; evidence validation becomes impossible.
+- Prompting for "best guess" without an abstention path.
+- Training a student on teacher outputs that were never filtered by validators or reviewed samples.
+- Ignoring model/prompt version drift: a new teacher revision can change silver-label distribution overnight.
+- Using teacher rationales as evidence; the evidence is the source span, not the model's explanation.
 
-The trade-off includes review effort, false-assertion impact, latency, data residency, operational complexity, and reversibility—not merely accuracy versus cost.
+## Exercises with expected outcomes
 
-## Practical exercise
-
-A teacher labels a clause as an exclusion but cites an exception restoring coverage. The expert corrects it; the rejected teacher label remains silver provenance and the correction becomes gold.
-
-Write a task charter and positive/negative fixtures. Specify evidence requirements, status codes, reviewer authority, leakage boundaries, and a measurable acceptance rule.
-
-**Expected outcome:** a written contract, representative fixtures, an evaluation plan, and a clear statement of which authority can approve the result.
+1. Write a teacher prompt schema that requires status, value, evidence, and abstention reason. **Expected:** malformed or unsupported output fails validation with a stable reason.
+2. Take the `END-7` escalation and create one valid silver candidate and one rejected candidate. **Expected:** rejected candidate retains evidence and reason; silver candidate is marked `requiresReview: true`.
+3. Add a cost record to the teacher run and compute cost per accepted gold example after review. **Expected:** cost includes teacher tokens plus expert review time.
 
 ## Summary
 
-- Domain adaptation is a lifecycle, not a one-time fine-tuning job.
-- Evidence, schema, ontology, model, and workflow versions must remain linked.
-- Uncertainty and abstention are valid outputs.
-- Human review and evaluation are part of system design.
-- Deployment is a governed decision, not an automatic consequence of training completion.
+Large models are valuable teacher candidates for long-tail and ambiguous document cases, but they are not ground truth. Use them behind evidence validation, explicit statuses, versioned prompts/models, and a silver-layer governance boundary. Teacher output becomes training data only through filtering and, for high-risk cases, human adjudication.
 
 ## References
 
-- [RES-DOCUSIGN-SLM]
-- [RES-SNORKEL-DISTILL]
-- [RES-SNORKEL-PROGRAMMATIC]
+- **[RES-DOCUSIGN-SLM]** DocuSign, "How a Small Model Learned to Do a Large Model's Job at DocuSign's Scale," vendor engineering case study, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (retrieved 2026-12-24; vendor-reported).
+- **[RES-SNORKEL-DISTILL]** Snorkel AI, "Two approaches to distill LLMs for better enterprise value," vendor research case study, https://snorkel.ai/blog/two-approaches-to-distilling-llms-for-better-enterprise-value/ (retrieved 2026-12-24; vendor-reported).

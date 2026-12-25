@@ -1,133 +1,159 @@
-# 13. Knowledge Distillation and Student Training
+# Knowledge Distillation and Student Training
 
-## Learning objectives
+## Learning objectives and prerequisites
 
-After this chapter, readers should be able to:
+After this chapter, you should be able to:
 
-- Explain the capability and its system boundary.
-- Distinguish source evidence, domain meaning, model behavior, and workflow policy.
-- Select an appropriate schema, method, and validation strategy.
-- Trace a model output to its source and the versions that produced it.
-- Identify failure modes and define observable acceptance criteria.
-- Explain which parts are engineering recommendations rather than normative requirements.
+- distinguish hard-label pseudo-labeling, soft-logit distillation, and structured teacher/student transfer;
+- build a filtered distillation dataset from teacher candidates with evidence and version lineage;
+- evaluate a student against baseline and teacher on quality, evidence, latency, and cost;
+- recognize where distillation helps and where it silently copies teacher errors.
 
-**Prerequisites:** basic software engineering, JSON, APIs, and introductory machine-learning concepts.
+Prerequisites are Chapters 6–12 and basic model-training experience.
 
-## Why this matters
+## Three meanings of "distillation" that are often mixed
 
-Distillation transfers useful behavior from a stronger teacher to a smaller student. Transfer can use hard labels, soft distributions, intermediate representations, or structured responses. Pseudo-labeling is not classical logit distillation.
+The word "distillation" covers several different techniques:
 
-A production system must make the boundary between observation and decision explicit. A document contains evidence; a parser creates observations; a model proposes an interpretation; validators test contracts and domain rules; and an authorized workflow accepts or rejects the proposal. Collapsing these stages into a single "AI answer" makes errors difficult to locate and governance difficult to enforce.
+1. **Hard-label pseudo-labeling:** a teacher produces labels/structured outputs for unlabeled inputs; a student trains on them. For document extraction, the teacher may produce field candidates and evidence spans.
+2. **Soft-logit distillation:** a student matches a teacher's probability distribution over classes/tokens. This requires access to teacher logits or a compatible training interface.
+3. **Task/structured distillation:** a teacher produces rationales, schema-guided outputs, or intermediate representations, and the student learns to reproduce the useful behavior, often with evidence constraints.
 
-The examples use a synthetic commercial-insurance domain. Names, policy identifiers, and values are illustrative. Schemas are teaching contracts, not claims about deployed Synanton endpoints.
+Snorkel's vendor research explicitly discusses different approaches to distilling LLMs for enterprise value [RES-SNORKEL-DISTILL]. DocuSign's vendor case describes training a smaller model for document understanding tasks at scale [RES-DOCUSIGN-SLM]. SlimDoc reports a lightweight distillation approach for document transformer models [RES-SLIMDOC]. None of these reports guarantees that your teacher's errors will not be copied. Treat them as method patterns to test on your frozen evaluation set.
 
-## Core concepts and terminology
+## Data trace: a filtered teacher-to-student distillation run
 
-- **Observation:** source-derived text, bounding box, table cell, or OCR token.
-- **Prediction:** unreviewed model output.
-- **Candidate:** prediction that passed basic parsing and contract validation.
-- **Silver label:** machine-generated supervision not fully adjudicated.
-- **Gold label:** accepted human-reviewed reference.
-- **Accepted assertion:** domain claim that passed evidence and business policy.
+### Input
 
-Design principles:
-
-1. Keep source evidence immutable and addressable.
-2. Version task contracts, ontology releases, datasets, and models independently.
-3. Preserve disagreement and uncertainty instead of forcing a single answer.
-4. Use the smallest component that meets quality and operational constraints.
-5. Keep inference, learning, evaluation, and approval paths logically separate.
-
-## Methodology
-
-Choose teacher and student interfaces. Generate candidate labels with evidence. Validate and filter. Train using supervised fine-tuning or task-specific losses. Where architectures permit, align logits, hidden states, or attention. Evaluate against independent gold.
-
-Make each step observable. Record input and output artifacts, implementation version, configuration digest, execution status, and warnings. A failed stage must not emit a successful result or leave stale evidence from a previous retry. Replays should preserve source identity.
-
-Recommended sequence:
-
-1. Define the task and decision boundary.
-2. Pin source, schema, ontology, and implementation versions.
-3. Produce a candidate with provenance and explicit status.
-4. Validate syntax, evidence, semantics, and policy separately.
-5. Record review or adjudication when required.
-6. Evaluate against a frozen set before changing production behavior.
-
-## Schema and data contract
-
-The following JSON is a conceptual teaching example, not a vendor API.
+The teacher corpus contains outputs from the validated teacher escalation pipeline in Chapter 7. Each item retains prompt/model/version and validation status; only validated silver candidates enter the distillation pool:
 
 ```json
 {
-  "distillationRun": {
-    "teacher": {
-      "id": "frontier-teacher",
-      "revision": "2026-12"
-    },
-    "student": {
-      "id": "policy-slm",
-      "revision": "base-0"
-    },
-    "transfer": [
-      "validated-hard-labels"
-    ],
-    "labelDataset": "teacher-silver-2026.12",
-    "goldEvaluation": "policy-gold-v3",
-    "acceptance": {
-      "minEvidencePrecision": 0.98
-    }
-  }
+  "distillationRun": "distill-2026-12-23-01",
+  "teacher": {"model": "large-model-x", "revision": "2026-01-01", "prompt": "extract-with-ontology@3.2"},
+  "studentCandidate": {"baseModel": "small-instruct-2", "revision": "abc123", "method": "LoRA-r16"},
+  "corpus": [
+    {"inputId": "doc-00421", "field": "waterDamageCoverage", "teacherCandidate": "EXCLUDED_UNLESS_SUDDEN_BURST", "teacherStatus": "FOUND", "evidence": [{"page": 3, "quote": "Water damage caused by seepage is excluded unless caused by a sudden pipe burst."}], "validation": "pass", "reviewStatus": "not-reviewed"},
+    {"inputId": "doc-00421", "field": "floodExclusion", "teacherCandidate": "EXCLUDED", "teacherStatus": "FOUND", "evidence": [{"page": 2, "quote": "Flood damage is excluded for locations outside Zone X."}], "validation": "fail", "reason": "scope loss", "reviewStatus": "not-reviewed"},
+    {"inputId": "doc-00422", "field": "policyNumber", "teacherCandidate": "PL-2049", "teacherStatus": "FOUND", "evidence": [{"page": 1, "quote": "Policy Number: PL-2049"}], "validation": "pass", "reviewStatus": "gold-reviewed"}
+  ]
 }
 ```
 
-The schema validates shape; semantic validators enforce domain invariants. Examples include date ordering, currency presence, source-span resolution against the exact document version, and required approval for high-impact fields. Unknown or ambiguous values should have explicit status codes rather than plausible guesses.
+### Intermediate
 
-## Worked example
+The distillation builder filters and weights examples. It must record exclusions and never train on unvalidated or scope-lost teacher outputs:
 
-A teacher interprets complex exclusions. Expert-reviewed examples fine-tune a smaller model, tested on unseen policy forms and rare clause variants. Teacher agreement is diagnostic, not truth.
+```json
+{
+  "distillationDataset": "ds-distill-2026-12-23",
+  "sourceCorpus": "teacher-2026-01-08-004",
+  "items": [
+    {"inputId": "doc-00421", "field": "waterDamageCoverage", "label": "EXCLUDED_UNLESS_SUDDEN_BURST", "labelKind": "teacher-silver", "evidenceRequired": true, "eligibility": "train", "weight": 0.7, "validation": "pass"},
+    {"inputId": "doc-00422", "field": "policyNumber", "label": "PL-2049", "labelKind": "teacher-silver-reviewed", "evidenceRequired": true, "eligibility": "train", "weight": 1.0, "validation": "pass"}
+  ],
+  "filteredOut": [
+    {"inputId": "doc-00421", "field": "floodExclusion", "reason": "teacher validation failed: scope loss"},
+    {"inputId": "doc-00421", "field": "floodExclusion", "reason": "duplicate conflicting teacher candidate; routed to review"}
+  ],
+  "mix": {"teacherSilver": 410, "goldReviewed": 320, "ratio": {"teacherSilver": 0.56, "goldReviewed": 0.44}}
+}
+```
 
-Keep original prediction, evidence, and final decision separate. A reviewer correction is a new event linked to the prior candidate. Do not overwrite the original model response: retaining it makes error analysis, retraining, and audit reconstruction possible.
+Training compares three students under matched settings: prompt-only baseline, gold-only fine-tune, and gold+filtered-teacher distillation. Synthetic example results:
 
-## Verification and evaluation
+```json
+{
+  "experimentId": "distill-2026-12-23-01",
+  "testSet": "ds-2026-12-22/test/gold",
+  "results": [
+    {"student": "prompt-only-baseline", "fieldF1": 0.84, "evidenceSupport": 0.82, "conflictRouting": 0.70, "p95LatencyMs": 780},
+    {"student": "gold-only-lora", "fieldF1": 0.88, "evidenceSupport": 0.87, "conflictRouting": 0.76, "p95LatencyMs": 790},
+    {"student": "gold+teacher-distill-lora", "fieldF1": 0.90, "evidenceSupport": 0.89, "conflictRouting": 0.79, "p95LatencyMs": 795}
+  ],
+  "teacherComparison": {"teacherFieldF1": 0.92, "teacherCostPerDoc": "0.19 USD", "studentCostPerDoc": "0.004 USD"},
+  "errorInheritance": [
+    {"slice": "floodExclusion", "teacherError": "scope loss on 2/10", "studentError": "scope loss on 3/10", "note": "distillation amplified an over-simplified teacher label"}
+  ]
+}
+```
 
-- [ ] Every non-null value has resolvable source evidence.
-- [ ] Source, parser, schema, ontology, model, and policy versions are recorded.
-- [ ] NOT_FOUND, AMBIGUOUS, CONFLICT, and ABSTAIN are explicit.
-- [ ] Gold evaluation data is not used for training or prompt tuning.
-- [ ] Results are reported by document family, field, language, and risk tier.
-- [ ] High-impact fields follow the required human approval policy.
+### Output
 
-Report evidence correctness separately from normalized value correctness. A wrong value with convincing but unrelated evidence may be more dangerous than an explicit abstention. Use severity-weighted gates where workflow impact warrants them.
+The output is a student candidate plus a distillation report that makes error inheritance visible:
+
+```json
+{
+  "distillationReportId": "dr-2026-12-23-01",
+  "studentArtifact": {"baseModel": "small-instruct-2@abc123", "adapter": "runs/distill-lora-r16/adapter", "method": "LoRA", "dataset": "ds-distill-2026-12-23"},
+  "decision": "CANDIDATE_FOR_CANARY",
+  "accepted": ["fieldF1 +0.06 over baseline", "evidenceSupport +0.07", "cost reduced vs teacher"],
+  "conditions": [
+    "add teacher-scope review examples to gold training set",
+    "monitor floodExclusion slice in canary",
+    "exclude teacher outputs with failed validation by policy"
+  ],
+  "teacherLicense": "verify-enterprise-terms",
+  "limitations": ["hard-label pseudo-labeling can copy teacher scope errors", "teacher distribution differs from student runtime"]
+}
+```
+
+![Figure 13.1 — Distillation data flows from validated teacher candidates to student evaluation](../../shared/diagrams/build/v4-training-distillation.svg)
+
+*Figure 13.1. Distillation is filtered by evidence/validation and judged on frozen slices; teacher errors can propagate to the student. Source: `shared/diagrams/v4-training-distillation.dot`.*
+
+## Designing distillation that improves the right thing
+
+- **Filter before training:** drop teacher outputs failing schema/evidence/semantic validation; quarantine conflicts for review.
+- **Preserve lineage:** each training item links to source document, teacher prompt/model, validation result, and review event if any.
+- **Mix with gold:** pure teacher labels can inherit systematic errors; mixing gold anchors the student.
+- **Match the target task:** a teacher explanation may be useful for review but not a valid training target if the student cannot cite evidence; train the student on the output contract.
+- **Weight cautiously:** high weight on silver labels can amplify teacher bias; document weighting policy.
+- **Compare against gold-only baseline:** distillation must add value beyond fine-tuning on existing gold.
+- **Evaluate error inheritance:** compare student error slices with teacher error slices to find copied or amplified failures.
+
+## Verification and review
+
+- Recompute the filtered dataset counts and ensure all excluded items have reason codes.
+- Verify every student training example has a source/teacher/version/evidence lineage record.
+- Evaluate student and teacher on the same frozen test set and report both quality and cost.
+- Run a student-vs-teacher error comparison on high-risk slices (`floodExclusion`, ambiguous dates, tables).
+- Confirm teacher terms/licensing permit training use and output redistribution; some vendor APIs restrict using outputs to train models.
+
+## Implementation notes: filtering ledger and student data contract
+
+Maintain a filtering ledger for every teacher candidate. A compact CSV-like view is easy to audit:
+
+```text
+input_id,field,teacher_model,teacher_prompt,validation,review_status,eligible,reason
+doc-00421,waterDamageCoverage,large-model-x,extract-with-ontology@3.2,pass,not-reviewed,yes,
+doc-00421,floodExclusion,large-model-x,extract-with-ontology@3.2,fail,not-reviewed,no,scope_loss
+doc-00422,policyNumber,large-model-x,extract-with-ontology@3.2,pass,gold-reviewed,yes,
+```
+
+The student's training target must match its runtime output contract. If the student emits `field`, `status`, `value`, and `evidence` JSONL, train/evaluate on that structure—not on a long free-form teacher rationale. If you use soft-logit distillation, record teacher logits/probability availability and the loss temperature; if using hard-label pseudo-labeling, say so in the report and do not claim logit-level transfer. Evaluate evidence support separately because a student can imitate a teacher's value while failing to copy its evidence span. Add a teacher-cost vs student-cost comparison and a slice error-inheritance table to the report; these are the facts a deployment owner needs to decide whether distillation is worth the risk.
 
 ## Common mistakes and trade-offs
 
-- Treating valid JSON as proof of semantic correctness.
-- Using one average confidence score for every field and document family.
-- Training on unreviewed predictions and evaluating against similarly generated labels.
-- Splitting near-duplicate documents randomly and overstating generalization.
-- Changing ontology or task definitions without versioning data and evaluation.
-- Optimizing inference cost while ignoring review, retries, and downstream correction.
+- Calling pseudo-labeling "distillation" and expecting logit-level benefits without logits.
+- Using teacher outputs that failed validators.
+- Training a student on rationales rather than the required typed output and evidence contract.
+- Evaluating distillation only against prompt-only baseline and not gold-only fine-tuning.
+- Ignoring teacher API terms that restrict downstream model training.
+- Hiding a slice regression in an aggregate gain.
 
-The trade-off includes review effort, false-assertion impact, latency, data residency, operational complexity, and reversibility—not merely accuracy versus cost.
+## Exercises with expected outcomes
 
-## Practical exercise
-
-A teacher interprets complex exclusions. Expert-reviewed examples fine-tune a smaller model, tested on unseen policy forms and rare clause variants. Teacher agreement is diagnostic, not truth.
-
-Write a task charter and positive/negative fixtures. Specify evidence requirements, status codes, reviewer authority, leakage boundaries, and a measurable acceptance rule.
-
-**Expected outcome:** a written contract, representative fixtures, an evaluation plan, and a clear statement of which authority can approve the result.
+1. Build a tiny filtered distillation dataset from five teacher outputs, including one rejected for missing evidence. **Expected:** rejected item excluded with reason; accepted items carry teacher/prompt/version lineage.
+2. Compare gold-only vs gold+teacher distillation on a synthetic slice table. **Expected:** report states a candidate decision and at least one limitation/error-inheritance check.
+3. Add a teacher-license field to the distillation run. **Expected:** pipeline blocks deployment if license status is `unknown` or `not-permitted`.
 
 ## Summary
 
-- Domain adaptation is a lifecycle, not a one-time fine-tuning job.
-- Evidence, schema, ontology, model, and workflow versions must remain linked.
-- Uncertainty and abstention are valid outputs.
-- Human review and evaluation are part of system design.
-- Deployment is a governed decision, not an automatic consequence of training completion.
+Distillation can transfer useful behavior from a large teacher to a smaller student, but document extraction requires evidence-aware filtering, versioned provenance, and slice-based evaluation. Hard-label pseudo-labeling, soft-logit distillation, and structured task distillation are different techniques; do not let a single word blur their requirements. Always compare against a gold-only baseline and monitor teacher error inheritance.
 
 ## References
 
-- [RES-DOCUSIGN-SLM]
-- [RES-SNORKEL-DISTILL]
-- [RES-SLIMDOC]
+- **[RES-DOCUSIGN-SLM]** DocuSign, "How a Small Model Learned to Do a Large Model's Job at DocuSign's Scale," vendor engineering case study, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (retrieved 2026-12-24; vendor-reported).
+- **[RES-SLIMDOC]** SlimDoc, "SlimDoc: lightweight distillation of document transformer models," International Journal on Document Analysis and Recognition, https://link.springer.com/article/10.1007/s10032-025-00542-w (retrieved 2026-12-24; primary research).
+- **[RES-SNORKEL-DISTILL]** Snorkel AI, "Two approaches to distill LLMs for better enterprise value," vendor research case study, https://snorkel.ai/blog/two-approaches-to-distilling-llms-for-better-enterprise-value/ (retrieved 2026-12-24; vendor-reported).

@@ -75,6 +75,11 @@ Immutable source -> multimodal parsing -> ontology + task contract
 - **Document engineers:** Chapters 2–5, 9, 14, and 18.
 - **Domain experts:** Chapters 1, 3, 7–11, 14, and 17–18.
 
+
+## Companion fixtures
+
+The offline synthetic capstone fixtures for this volume live in [`examples/domain-adaptive-insurance/`](../../../examples/domain-adaptive-insurance/README.md). They cover the `doc-00421` packet, evidence resolution, high-impact conflict routing, silver/gold teacher-review separation, dataset leakage checks, evaluation gates, and registry rollback.
+
 ## Editorial and evidence notes
 
 Research findings are not generalized beyond their reported datasets and settings. Vendor cases are identified as vendor-reported. Schemas are conceptual teaching examples unless explicitly identified as normative standards. This volume does not claim the capstone is deployed or that benchmark results transfer unchanged to another domain.
