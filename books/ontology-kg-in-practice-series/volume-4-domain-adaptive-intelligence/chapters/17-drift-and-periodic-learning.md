@@ -171,6 +171,10 @@ DRIFT_ALERTS = [
 
 Unseen template hashes can be counted using normalized layout signatures without storing text. Store slice-level counts and reason-code distributions, not raw document content. When an alert fires, create a drift incident with owner, hypothesis, impact, and required action; if hypothesis is parser/layout, fix parser before training. For periodic learning, require a written learning-cycle record: drift report ID, new reviewed data counts, dataset version, training config/eval report, and decision (monitor, retrain, contract change, security fix). Schedule next review date and retention expiry for temporary artifacts.
 
+## Feedback, re-runs, and production learning signals
+
+Drift in document systems appears in several different places: new templates, parser/OCR changes, vocabulary changes, user correction patterns and model updates. DocuSign describes user-feedback and error-pattern signals in its sampling pipeline [RES-DOCUSIGN-SLM], and its custom-extraction work uses acceptance/revision telemetry and active-learning-style improvement for custom fields [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. Octus describes per-document processing jobs with observable state and idempotent re-runs as extraction improves [RES-OCTUS-DOC-PIPELINE]. TDS recommends keeping query logs, raw outputs and versioned evaluation records so failures can be grouped by failure mode and replayed [RES-TDS-DOC-INTEL]. A periodic learning cycle should therefore be triggered by diagnosed evidence—new template/parser failure, review reason distribution, acceptance/revision drift—and the re-processing plan should distinguish re-parsing, re-indexing, prompt/schema changes, and model retraining. The vendor reports are not evidence that every drift signal requires retraining; they illustrate the value of measurable feedback loops.
+
 ## Common mistakes and trade-offs
 
 - Retraining on every drift alert; learning recent errors and template artifacts.
@@ -194,3 +198,7 @@ Drift detection is diagnostic, not an automatic training trigger. Monitor input,
 
 - **[DOC-MLFLOW-REGISTRY]** MLflow, "MLflow Model Registry," https://mlflow.org/docs/latest/ml/model-registry (project documentation; verify current APIs).
 - **[STD-NIST-GENAI]** NIST, "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (AI 600-1)," https://doi.org/10.6028/NIST.AI.600-1 (government framework).
+- **[RES-DOCUSIGN-SLM]** DocuSign AI Team, "How a Small Model Learned to Do a Large Model's Job at Docusign's Scale," vendor engineering blog, 2026, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (vendor-reported).
+- **[RES-DOCUSIGN-CUSTOM-EXTRACTIONS]** DocuSign AI Team, "Turning a Loose Field Definition Into a Reliable Contract Extraction," vendor engineering blog, 2026, https://www.docusign.com/blog/how-docusign-enables-custom-extractions (vendor-reported).
+- **[RES-OCTUS-DOC-PIPELINE]** Yihnew Eshetu and Jhonatan Acelas, "Inside the document extraction pipeline behind CreditAI," Octus engineering blog, Aug 2026, https://octus.com/resources/blog/inside-the-document-extraction-pipeline-behind-credit-ai/ (vendor-reported).
+- **[RES-TDS-DOC-INTEL]** Angela Shi and Kezhan Shi, "Enterprise Document Intelligence: A Series on Building RAG Brick by Brick, from Minimal to Corpus scale," Towards Data Science, May 2026, https://towardsdatascience.com/document-intelligence-a-series-on-building-rag-brick-by-brick-from-minimal-to-corpus-scale/ (practitioner series; local snapshot reviewed).

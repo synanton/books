@@ -246,6 +246,10 @@ Run this failure drill on the first vertical slice:
 
 Record the result of each drill in a small test report: input fixture, expected status, actual status, artifact path. The report is the evidence that the lifecycle is implemented rather than described.
 
+## Production and corpus context
+
+The lifecycle is not only a training loop; it runs inside a document system with parsing, retrieval, dispatch and storage. Vendor-engineered pipelines show why separation of concerns matters at millions of documents per day: DocuSign describes CPU/GPU separation, a preprocessing cache, context compression and separate live/bulk queues, while reporting large cost improvements for a tiered pipeline [RES-DOCUSIGN-SCALE-ARCH]. Octus reports per-document fan-out jobs and notes that retrieval quality is capped by ingestion quality [RES-OCTUS-DOC-PIPELINE]. A practitioner series on enterprise document intelligence frames the same problem as four bricks—document parsing, question parsing, retrieval and controlled generation—with deterministic dispatch and typed relational artifacts [RES-TDS-DOC-INTEL]. The 2026 document-parsing survey places these engineering choices in a wider research landscape of modular pipelines versus vision-language models and open robustness/efficiency challenges [RES-DOCPARSING-SURVEY-2026]. Chapter 19 develops the deterministic corpus-scale view; the remaining chapters develop the adaptive model lifecycle. The two are complementary: fix parsing and retrieval first where they are the bottleneck, and train models when evidence shows the residual error is learned rather than structural.
+
 ## Common mistakes and trade-offs
 
 - Treating valid JSON as semantic truth: a schema-passing field can still cite the wrong page or wrong definition.
@@ -273,3 +277,7 @@ Domain-adaptive document intelligence is a closed, governed lifecycle: immutable
 - **[ON-REPO]** Synanton Ontony, pinned repository baseline recorded in `knowledge-base/repository-status/status.json` (research utilities and contracts; verify current upstream revision).
 - **[GL-REPO]** Synanton GraphLab, pinned repository baseline recorded in `knowledge-base/repository-status/status.json` (G0/G1/V1 and offline adapter evidence; verify current upstream revision).
 - **[SYN-MATURITY]** Synanton, "Uniqueness, Strengths, and Comparison," local architecture review document, `synanton/` collection (maturity assessment and research agenda; not deployment evidence).
+- **[RES-DOCUSIGN-SCALE-ARCH]** DocuSign AI Team, "Architecting for Millions: How Docusign Processes Contracts at Scale," vendor engineering blog, 2026, https://www.docusign.com/blog/architecting-for-millions-how-docusign-processes-agreements-at-scale (vendor-reported).
+- **[RES-OCTUS-DOC-PIPELINE]** Yihnew Eshetu and Jhonatan Acelas, "Inside the document extraction pipeline behind CreditAI," Octus engineering blog, Aug 2026, https://octus.com/resources/blog/inside-the-document-extraction-pipeline-behind-credit-ai/ (vendor-reported).
+- **[RES-TDS-DOC-INTEL]** Angela Shi and Kezhan Shi, "Enterprise Document Intelligence: A Series on Building RAG Brick by Brick, from Minimal to Corpus scale," Towards Data Science, May 2026, https://towardsdatascience.com/document-intelligence-a-series-on-building-rag-brick-by-brick-from-minimal-to-corpus-scale/ (practitioner series; local snapshot reviewed).
+- **[RES-DOCPARSING-SURVEY-2026]** Qintong Zhang et al., "Document Parsing Unveiled: Techniques, Challenges, and Prospects for Structured Data Extraction," arXiv:2410.21169v5, 2026, https://arxiv.org/html/2410.21169v5 (research survey/preprint).

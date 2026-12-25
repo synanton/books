@@ -170,6 +170,10 @@ Add teacher validation fixtures:
 
 Compare teacher labels on a frozen gold sample before scaling. If teacher precision differs sharply by field or template, restrict it to fields/slices where it meets thresholds and keep other cases in human review or gold collection. Record token cost and latency per successful silver label; a teacher that is cheap per call but mostly rejected is expensive per useful label.
 
+## Expert guidelines and production teacher workflows
+
+DocuSign's vendor-reported teacher-student workflow emphasizes that teacher quality begins with definitions. Legal subject-matter experts wrote extraction guidelines to resolve ambiguity (for example, what "effective date" means across different contract structures), and those guidelines became the backbone of teacher prompts and the evaluation dataset [RES-DOCUSIGN-SLM]. The evaluation set used independent triple annotation plus panel review to settle disagreements; human annotations were also cross-checked against LLM predictions to catch inconsistencies [RES-DOCUSIGN-SLM]. Each of 50+ extraction types had a tightly optimized teacher prompt with reasoning frameworks and few-shot examples, and the student learned from teacher-generated pseudo-labels using a simpler unified prompt extracting multiple fields per call [RES-DOCUSIGN-SLM]. For a book implementation this suggests keeping teacher prompts, SME guidelines and annotation decisions as versioned artifacts, not hidden prompt strings. The self-same teacher reports are vendor-authored and do not establish that their guidelines or prompt structures transfer unchanged to another insurer; they demonstrate the value of an explicit supervision contract.
+
 ## Common mistakes and trade-offs
 
 - Calling teacher output "gold" because it came from a larger model.
@@ -193,3 +197,4 @@ Large models are valuable teacher candidates for long-tail and ambiguous documen
 
 - **[RES-DOCUSIGN-SLM]** DocuSign, "How a Small Model Learned to Do a Large Model's Job at DocuSign's Scale," vendor engineering case study, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (retrieved 2026-12-24; vendor-reported).
 - **[RES-SNORKEL-DISTILL]** Snorkel AI, "Two approaches to distill LLMs for better enterprise value," vendor research case study, https://snorkel.ai/blog/two-approaches-to-distilling-llms-for-better-enterprise-value/ (retrieved 2026-12-24; vendor-reported).
+

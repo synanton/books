@@ -52,3 +52,7 @@ Volume III product claims retain the product and maturity labels above. A produc
 ## Volume IV evidence notes
 
 Volume IV separates vendor-reported cases (for example DocuSign and Snorkel materials), primary research/preprints (SlimDoc, LayoutLMv3, Donut, LoRA, QLoRA, Datasheets for Datasets, RAGAS), normative or government frameworks (NIST AI 600-1), and project documentation (Hugging Face PEFT, MLflow). Its task outputs, datasets, model metrics, costs, and identifiers are synthetic examples unless explicitly labelled otherwise. Synthetic teaching values do not establish production accuracy, legal compliance, or generalization to real insurer documents.
+
+## Volume IV evidence categories
+
+Volume IV additionally distinguishes **vendor-reported engineering cases** (DocuSign, Octus), **practitioner synthesis/opinion** (Towards Data Science series), **research surveys/preprints** (arXiv), and **synthetic book fixtures**. Vendor figures (throughput, cost, accuracy, recall, acceptance rate) are attributed and dated; they are not treated as independent benchmarks or universal constants. Practitioner recommendations are identified as opinionated guidance rather than normative requirements.

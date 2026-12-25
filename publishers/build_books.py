@@ -45,7 +45,7 @@ RELEASE_VERSION = (
     or ""
 ).strip()
 DISPLAY_DATE = f"Release {RELEASE_VERSION} · {TODAY}" if RELEASE_VERSION else TODAY
-MIN_DIAGRAMS = {1: 10, 2: 15, 3: 25, 4: 12}
+MIN_DIAGRAMS = {1: 10, 2: 15, 3: 25, 4: 15}
 
 REQUIRED_SECTIONS = (
     "learning objectives",
@@ -156,7 +156,7 @@ VOLUMES = (
             "engineering, fine-tuning, distillation, evaluation, model governance, "
             "and continuous improvement."
         ),
-        expected_chapters=19,
+        expected_chapters=20,
         stem="volume-4-domain-adaptive-intelligence",
     ),
 )

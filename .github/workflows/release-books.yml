@@ -71,6 +71,7 @@ jobs:
         working-directory: examples/domain-adaptive-insurance
         run: |
           python3 run_lifecycle.py
+          python3 run_dispatch_lab.py
           python3 run_demo.py
           python3 -m unittest discover -s tests -v
 

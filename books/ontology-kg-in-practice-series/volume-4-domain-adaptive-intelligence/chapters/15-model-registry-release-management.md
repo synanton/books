@@ -185,6 +185,10 @@ A minimal approval matrix for this volume:
 
 Separate deployment permission from model-training permission; otherwise an engineer can promote their own untested artifact. Keep `latest` mutable label only as a convenience alias that resolves through an audited pointer; production code must reference an immutable version/digest. Store retention/deprecation dates and notify downstream consumers before deleting artifacts.
 
+## Versioning the whole document pipeline
+
+In a production document system, a model version is only one of many artifacts that affect answer quality. DocuSign's vendor reports show iterative prompt/teacher/student generations and evaluation-platform changes [RES-DOCUSIGN-SLM]; Octus reports per-document processing jobs with observable state and idempotent re-runs as extraction improves [RES-OCTUS-DOC-PIPELINE]; TDS recommends relational storage of query logs, raw LLM JSON and typed results so cost, evaluation and audit read from one base [RES-TDS-DOC-INTEL]. A registry that stops at model weights is therefore incomplete. Record parser/OCR/layout versions, extraction schema/task versions, teacher prompt and SME guideline versions, evaluation dataset/test-set hashes, synthetic-judge models, routing policy, queue/lane configuration and review policy. These extra lineage fields let an incident reviewer answer "which version of which stage produced this value?" and let teams safely re-run an archive when a parser or model improves.
+
 ## Common mistakes and trade-offs
 
 - Uploading weights without tokenizer/config/base-model/dataset lineage.
@@ -210,3 +214,6 @@ Model registry and release management make a model an auditable, reproducible ar
 - **[DOC-MLFLOW-REGISTRY]** MLflow, "MLflow Model Registry," https://mlflow.org/docs/latest/ml/model-registry (project documentation; verify current APIs).
 - **[STD-NIST-GENAI]** NIST, "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (AI 600-1)," https://doi.org/10.6028/NIST.AI.600-1 (government framework).
 - **[STD-PROV-O]** W3C, "PROV-O: The PROV Ontology," https://www.w3.org/TR/prov-o/ (normative standard).
+- **[RES-DOCUSIGN-SLM]** DocuSign AI Team, "How a Small Model Learned to Do a Large Model's Job at Docusign's Scale," vendor engineering blog, 2026, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (vendor-reported).
+- **[RES-OCTUS-DOC-PIPELINE]** Yihnew Eshetu and Jhonatan Acelas, "Inside the document extraction pipeline behind CreditAI," Octus engineering blog, Aug 2026, https://octus.com/resources/blog/inside-the-document-extraction-pipeline-behind-credit-ai/ (vendor-reported).
+- **[RES-TDS-DOC-INTEL]** Angela Shi and Kezhan Shi, "Enterprise Document Intelligence: A Series on Building RAG Brick by Brick, from Minimal to Corpus scale," Towards Data Science, May 2026, https://towardsdatascience.com/document-intelligence-a-series-on-building-rag-brick-by-brick-from-minimal-to-corpus-scale/ (practitioner series; local snapshot reviewed).

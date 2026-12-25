@@ -167,6 +167,10 @@ Error-analysis procedure:
 
 Never tune on test; use dev/validation for iteration and reserve the frozen test set for final evaluation and release gates.
 
+## Evaluation infrastructure and severity-based validation
+
+DocuSign's vendor account identifies evaluation infrastructure as a major bottleneck: early experiment tracking used MLflow plus spreadsheets, then moved to a unified platform for logging, error analysis, dataset management and SME annotation; the team could compare F1/precision/recall side by side and use regression cases as quality gates [RES-DOCUSIGN-SLM]. Its custom-extraction work adds offline evaluation without pre-built ground truth: repurposed internal annotated datasets, synthetic candidate fields from an internal taxonomy, LLM-as-a-judge with variance awareness, and online acceptance/revision telemetry [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. Octus evaluates OCR engines by comparing discrepancies in numeric values, identifiers, financial/legal terms, dates, entities, table structure/completeness, URLs and formatting, then grades each by severity—because a misread digit can pass as valid data while a dropped table header breaks the answer [RES-OCTUS-DOC-PIPELINE]. TDS makes the same point from a retrieval viewpoint: evaluate per failure mode and question type rather than reporting a single aggregate metric [RES-TDS-DOC-INTEL]. The document-parsing survey adds that benchmark choice and application-level evaluation remain open challenges across layout/OCR/table/VLM methods [RES-DOCPARSING-SURVEY-2026]. These practices extend the evaluation matrix in this chapter: track regression cases, severity-weighted errors, acceptance/revision rates and parser-method slices alongside field F1.
+
 ## Common mistakes and trade-offs
 
 - Reporting one aggregate F1 that hides high-risk slice failures.
@@ -191,3 +195,8 @@ Evaluation for evidence-bearing extraction must separate value quality, evidence
 - **[DOC-MLFLOW-EVAL]** MLflow, "MLflow Model Evaluation," https://mlflow.org/docs/latest/ml/evaluation (project documentation; verify current APIs).
 - **[RES-RAGAS]** Es et al., "RAGAS: Automated Evaluation of Retrieval Augmented Generation," https://arxiv.org/abs/2309.15217 (primary research/preprint).
 - **[STD-NIST-GENAI]** NIST, "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (AI 600-1)," https://doi.org/10.6028/NIST.AI.600-1 (government framework).
+- **[RES-DOCUSIGN-SLM]** DocuSign AI Team, "How a Small Model Learned to Do a Large Model's Job at Docusign's Scale," vendor engineering blog, 2026, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (vendor-reported).
+- **[RES-DOCUSIGN-CUSTOM-EXTRACTIONS]** DocuSign AI Team, "Turning a Loose Field Definition Into a Reliable Contract Extraction," vendor engineering blog, 2026, https://www.docusign.com/blog/how-docusign-enables-custom-extractions (vendor-reported).
+- **[RES-OCTUS-DOC-PIPELINE]** Yihnew Eshetu and Jhonatan Acelas, "Inside the document extraction pipeline behind CreditAI," Octus engineering blog, Aug 2026, https://octus.com/resources/blog/inside-the-document-extraction-pipeline-behind-credit-ai/ (vendor-reported).
+- **[RES-TDS-DOC-INTEL]** Angela Shi and Kezhan Shi, "Enterprise Document Intelligence: A Series on Building RAG Brick by Brick, from Minimal to Corpus scale," Towards Data Science, May 2026, https://towardsdatascience.com/document-intelligence-a-series-on-building-rag-brick-by-brick-from-minimal-to-corpus-scale/ (practitioner series; local snapshot reviewed).
+- **[RES-DOCPARSING-SURVEY-2026]** Qintong Zhang et al., "Document Parsing Unveiled: Techniques, Challenges, and Prospects for Structured Data Extraction," arXiv:2410.21169v5, 2026, https://arxiv.org/html/2410.21169v5 (research survey/preprint).

@@ -18,6 +18,8 @@ V4_SOURCE_IDS = {
     "RES-SLIMDOC", "RES-LAYOUTLMV3", "RES-DONUT", "RES-LORA", "RES-QLORA",
     "DOC-HF-PEFT", "STD-NIST-GENAI", "DOC-MLFLOW-REGISTRY", "DOC-MLFLOW-EVAL",
     "RES-DATASHEETS", "RES-RAGAS",
+    "RES-DOCUSIGN-SCALE-ARCH", "RES-DOCUSIGN-CUSTOM-EXTRACTIONS",
+    "RES-OCTUS-DOC-PIPELINE", "RES-TDS-DOC-INTEL", "RES-DOCPARSING-SURVEY-2026",
 }
 
 
@@ -94,8 +96,8 @@ def main() -> int:
         errors.append(f"Volume IV catalog sources missing: {missing_v4_sources}")
 
     chapter_files = sorted(V4_CHAPTERS.glob("*.md"))
-    if len(chapter_files) != 19:
-        errors.append(f"expected 19 Volume IV chapters; found {len(chapter_files)}")
+    if len(chapter_files) != 20:
+        errors.append(f"expected 20 Volume IV chapters; found {len(chapter_files)}")
 
     cited_all: set[str] = set()
     for path in chapter_files:

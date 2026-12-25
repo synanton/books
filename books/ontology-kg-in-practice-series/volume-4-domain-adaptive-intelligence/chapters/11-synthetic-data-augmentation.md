@@ -166,6 +166,10 @@ Validation should include both rule-based checks and a human realism review samp
 
 Version generators with the synthetic dataset so a later bug fix does not silently change prior training data. If a synthetic variant fails privacy or realism checks, delete it from the candidate dataset and record exclusion; do not mask the issue by keeping it in a separate unlabelled folder. Synthetic test fixtures for parser stress testing can live in a separate `stress-tests/` namespace so they are never confused with gold evaluation data.
 
+## Synthetic candidates for custom-field evaluation
+
+When a customer defines a brand-new field, no pre-labeled ground truth exists. DocuSign reports two offline evaluation strategies: repurposing existing internal annotated datasets as if they were custom fields, and generating synthetic candidate fields from real documents using an internal taxonomy; it also uses LLM-as-a-judge utilities to assess semantic correctness while accounting for model nondeterminism [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. This is a useful distinction for synthetic-data design: generated fields/documents can test a pipeline's behavior before activation, but they are not evidence of real-world accuracy and must remain separate from gold test sets. They also need lineage back to the real documents or taxonomy used to seed them so reviewers can inspect whether sensitive content was copied. The chapter's synthetic augmentation rules—domain constraints, privacy checks, generator versioning and train-only role—apply directly; a synthetic candidate field should be marked as evaluation scaffolding, not as a production ground-truth label.
+
 ## Common mistakes and trade-offs
 
 - Generating synthetic data before measuring a real coverage gap.
@@ -189,3 +193,4 @@ Synthetic augmentation is useful when attached to a measured gap, versioned gene
 
 - **[RES-DATASHEETS]** Gebru et al., "Datasheets for Datasets," https://arxiv.org/abs/1803.09010 (primary research).
 - **[RES-DONUT]** Kim et al., "OCR-free Document Understanding Transformer," https://arxiv.org/abs/2111.15664 (primary research/preprint; verify publication status).
+- **[RES-DOCUSIGN-CUSTOM-EXTRACTIONS]** DocuSign AI Team, "Turning a Loose Field Definition Into a Reliable Contract Extraction," vendor engineering blog, 2026, https://www.docusign.com/blog/how-docusign-enables-custom-extractions (vendor-reported).

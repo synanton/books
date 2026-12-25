@@ -197,6 +197,10 @@ Reviewer UI controls that prevent accidental data damage:
 
 Measure reviewer calibration with duplicate tasks and periodic gold audits. If agreement on reason codes is low even when exact value agreement is high, clarify definitions or UI categories before expanding active-learning volume.
 
+## TFA, adjudication, and feedback without per-field retraining
+
+DocuSign's custom-extraction workflow adds a practical human gate called Test for Accuracy: before activating a user-defined field across a large backlog, the user runs a small controlled sample and manually verifies or corrects the normalized outputs [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. For standard fields, legal SMEs and independent annotators created triple-annotated evaluation data and used panel review to resolve disagreements [RES-DOCUSIGN-SLM]. In production, acceptance and revision telemetry gives an online signal of field health; the vendor reports high acceptance rates and describes a future feedback loop where user corrections become persistent rules rather than triggering a full retraining [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. The review lesson is to separate three artifacts: candidate extraction, human adjudication event, and the downstream use of corrected examples. A TFA-style sample saves review effort by testing the definition and extraction contract on a small slice before spending review time on a full archive.
+
 ## Common mistakes and trade-offs
 
 - Showing the predicted value before evidence; reviewer anchoring biases labels.
@@ -221,3 +225,5 @@ Human review is structured evidence adjudication with authority, reason codes, a
 - **[RES-DATASHEETS]** Gebru et al., "Datasheets for Datasets," https://arxiv.org/abs/1803.09010 (primary research).
 - **[RES-SNORKEL-PROGRAMMATIC]** Snorkel AI, "How we built better GenAI with programmatic data development," industry research, https://snorkel.ai/blog/how-we-built-better-genai-with-programmatic-data-development/ (retrieved 2026-12-24; vendor-reported).
 - **[STD-NIST-GENAI]** NIST, "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (AI 600-1)," https://doi.org/10.6028/NIST.AI.600-1 (government framework).
+- **[RES-DOCUSIGN-CUSTOM-EXTRACTIONS]** DocuSign AI Team, "Turning a Loose Field Definition Into a Reliable Contract Extraction," vendor engineering blog, 2026, https://www.docusign.com/blog/how-docusign-enables-custom-extractions (vendor-reported).
+- **[RES-DOCUSIGN-SLM]** DocuSign AI Team, "How a Small Model Learned to Do a Large Model's Job at Docusign's Scale," vendor engineering blog, 2026, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (vendor-reported).

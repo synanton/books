@@ -175,6 +175,10 @@ def assert_no_group_crosses_splits(rows, group_key):
 
 Run checks on `policyCluster`, `templateFamily`, `textSimilarityCluster`, and source-document hash. For near-duplicate detection, report the threshold used (for example character n-gram Jaccard or embedding cosine) and keep pairs above threshold in the same split or mark one as duplicate. Maintain a small append-only split history: if a group is reassigned for a new dataset version, record the reason; do not silently reshuffle between versions when comparing experiments.
 
+## Consent, sampling, and corpus-level structure
+
+DocuSign's vendor reports state that real-time inference data and training data are separated, raw identifiable customer data is not used for training, and training data passes through a compliance/anonymization process [RES-DOCUSIGN-SLM]. The sampling pipeline also selects documents for diversity, user feedback and known error patterns across extraction types [RES-DOCUSIGN-SLM], while custom fields add user-provided examples and synthetic candidate fields to evaluation [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. These are dataset-lineage facts, not just privacy notes: consent/anonymization status, sampling signal, document family and error slice belong in the dataset card and should be reproduced when a new model is evaluated. TDS's corpus-index design offers a complementary operational dataset: one typed row per document built by a hierarchical question cascade from curated cascade/concept/doctype/nomenclature tables [RES-TDS-DOC-INTEL]. That index supports filtering, auditability and cost control; it should be versioned separately from training datasets because its purpose is retrieval and routing, not supervision.
+
 ## Common mistakes and trade-offs
 
 - Randomly splitting pages or packets from one policy.
@@ -198,3 +202,6 @@ Dataset engineering is where evidence, labels, and evaluation integrity converge
 
 - **[RES-DATASHEETS]** Gebru et al., "Datasheets for Datasets," https://arxiv.org/abs/1803.09010 (primary research).
 - **[STD-PROV-O]** W3C, "PROV-O: The PROV Ontology," https://www.w3.org/TR/prov-o/ (normative standard).
+- **[RES-DOCUSIGN-SLM]** DocuSign AI Team, "How a Small Model Learned to Do a Large Model's Job at Docusign's Scale," vendor engineering blog, 2026, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (vendor-reported).
+- **[RES-DOCUSIGN-CUSTOM-EXTRACTIONS]** DocuSign AI Team, "Turning a Loose Field Definition Into a Reliable Contract Extraction," vendor engineering blog, 2026, https://www.docusign.com/blog/how-docusign-enables-custom-extractions (vendor-reported).
+- **[RES-TDS-DOC-INTEL]** Angela Shi and Kezhan Shi, "Enterprise Document Intelligence: A Series on Building RAG Brick by Brick, from Minimal to Corpus scale," Towards Data Science, May 2026, https://towardsdatascience.com/document-intelligence-a-series-on-building-rag-brick-by-brick-from-minimal-to-corpus-scale/ (practitioner series; local snapshot reviewed).

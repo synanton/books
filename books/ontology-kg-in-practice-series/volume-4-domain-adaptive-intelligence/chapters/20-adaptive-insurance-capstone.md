@@ -9,7 +9,7 @@ After this chapter, you should be able to:
 - identify where each stage records evidence, versions, decisions, and failure routes;
 - explain the acceptance criteria and limitations of the synthetic capstone without claiming a deployed production system.
 
-Prerequisites are Chapters 1–18. The capstone uses the synthetic packet `doc-00421`, policy `PL-2048`, and model identifiers introduced earlier; no real insurer or customer data is involved.
+Prerequisites are Chapters 1–19; Chapter 19 provides the deterministic dispatch and corpus-scale pipeline complement to this model-adaptation lifecycle. The capstone uses the synthetic packet `doc-00421`, policy `PL-2048`, and model identifiers introduced earlier; no real insurer or customer data is involved.
 
 
 ## Background and source context
@@ -298,6 +298,10 @@ The capstone trace is a contract-level engineering reference for Synanton's doma
 
 This mapping deliberately leaves the status of each Synanton component at the evidence level established in Volume II: SCEP/GraphLab offline slices and Ontony utilities have implemented/test-backed pieces, while full integration, canonical construction, production adaptive training, and platform-wide temporal/security conformance are not claimed [SYN-MATURITY]. A real implementation should fail closed at each missing handoff rather than presenting the synthetic trace as deployed behavior.
 
+## Combining deterministic dispatch with the adaptive lifecycle
+
+The capstone can run in two complementary modes that share evidence and version pins. In the **deterministic dispatch mode** (Chapter 19), a question/task is parsed into typed filters, a curated corpus index narrows candidates, tables/TOC/keywords retrieve evidence, and controlled extraction returns typed fields with citations; a count/aggregation question may be answered by SQL over the index, while content questions use cited passages. In the **adaptive lifecycle mode** (Chapters 1–18), reviewed field examples update a versioned dataset, a specialized model is trained/evaluated against frozen gold, and registry/canary/routing controls decide when it serves production traffic. The two modes meet at the accepted-assertion boundary: deterministic parsing and custom-field retrieval can improve coverage and evidence without a new training run, while the learned model handles residual recognition/normalization that survives good parsing and retrieval [RES-TDS-DOC-INTEL] [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. Vendor architecture examples show how the operational layers can be orchestrated at scale [RES-DOCUSIGN-SCALE-ARCH] [RES-OCTUS-DOC-PIPELINE], and the parsing survey provides the broader method context [RES-DOCPARSING-SURVEY-2026].
+
 ## Common mistakes and trade-offs
 
 - Publishing the flood-exclusion assertion despite the missing location zone; the capstone's correct output is a review item, not a guess.
@@ -325,3 +329,8 @@ The capstone ties together immutable evidence, multimodal parsing, versioned ont
 - **[ON-REPO]** Synanton Ontony, pinned repository baseline recorded in `knowledge-base/repository-status/status.json`.
 - **[GL-REPO]** Synanton GraphLab, pinned repository baseline recorded in `knowledge-base/repository-status/status.json`.
 - **[SYN-MATURITY]** Synanton, "Uniqueness, Strengths, and Comparison," local architecture review document, `synanton/` collection.
+- **[RES-TDS-DOC-INTEL]** Angela Shi and Kezhan Shi, "Enterprise Document Intelligence: A Series on Building RAG Brick by Brick, from Minimal to Corpus scale," Towards Data Science, May 2026, https://towardsdatascience.com/document-intelligence-a-series-on-building-rag-brick-by-brick-from-minimal-to-corpus-scale/ (practitioner series; local snapshot reviewed).
+- **[RES-DOCUSIGN-CUSTOM-EXTRACTIONS]** DocuSign AI Team, "Turning a Loose Field Definition Into a Reliable Contract Extraction," vendor engineering blog, 2026, https://www.docusign.com/blog/how-docusign-enables-custom-extractions (vendor-reported).
+- **[RES-DOCUSIGN-SCALE-ARCH]** DocuSign AI Team, "Architecting for Millions: How Docusign Processes Contracts at Scale," vendor engineering blog, 2026, https://www.docusign.com/blog/architecting-for-millions-how-docusign-processes-agreements-at-scale (vendor-reported).
+- **[RES-OCTUS-DOC-PIPELINE]** Yihnew Eshetu and Jhonatan Acelas, "Inside the document extraction pipeline behind CreditAI," Octus engineering blog, Aug 2026, https://octus.com/resources/blog/inside-the-document-extraction-pipeline-behind-credit-ai/ (vendor-reported).
+- **[RES-DOCPARSING-SURVEY-2026]** Qintong Zhang et al., "Document Parsing Unveiled: Techniques, Challenges, and Prospects for Structured Data Extraction," arXiv:2410.21169v5, 2026, https://arxiv.org/html/2410.21169v5 (research survey/preprint).

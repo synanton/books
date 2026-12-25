@@ -163,6 +163,10 @@ Store supervised training examples in an explicit, schema-validated format. For 
 
 Training script must verify schema and version pins before launching. Log exact package versions, CUDA/driver or CPU details, batch size, gradient accumulation, learning rate schedule, warmup, sequence length, and random seeds. For LoRA/QLoRA, log target modules and whether adapters were merged for evaluation; unmerged vs merged evaluation can differ. Compare validation checkpoints before selecting; do not select using test set. A minimal reproducibility test trains for a few steps on a tiny fixed batch and verifies identical loss under the same seed/environment; larger differences indicate nondeterminism or a config drift.
 
+## Production training loops and platform context
+
+DocuSign reports that its production extraction models had reached a seventh generation and that it used platform-partner tooling (Microsoft Azure Foundry for OpenAI-model fine-tuning and work with Google Gemini) for parts of the training process [RES-DOCUSIGN-SLM]. It also describes moving from teacher per-type specialized prompts to a student trained with a unified multi-entity extraction prompt, trading depth of per-call instruction for fewer calls and tokens [RES-DOCUSIGN-SLM]. These vendor details illustrate two practical points. First, model versions and training infrastructure evolve continuously; the registry must record generation, base revision, adapter/training configuration and evaluation. Second, fewer calls at inference can matter as much as training loss: evaluation should include inference throughput, latency and token budget. The vendor also notes reinforcement fine-tuning with newer reasoning models as a current focus; this is a reported direction to watch, not an assumed capability or a replacement for the frozen-gold evaluation gate.
+
 ## Common mistakes and trade-offs
 
 - Fine-tuning when a schema/validator or prompt change would solve the issue.
@@ -188,3 +192,4 @@ Fine-tuning is one intervention among several. Compare prompt-only, LoRA/PEFT, Q
 - **[DOC-HF-PEFT]** Hugging Face, "PEFT LoRA documentation," https://huggingface.co/docs/peft/package_reference/lora (project documentation; verify current APIs).
 - **[RES-LORA]** Hu et al., "LoRA: Low-Rank Adaptation of Large Language Models," https://arxiv.org/abs/2106.09685 (primary research).
 - **[RES-QLORA]** Dettmers et al., "QLoRA: Efficient Finetuning of Quantized LLMs," https://arxiv.org/abs/2305.14314 (primary research).
+- **[RES-DOCUSIGN-SLM]** DocuSign AI Team, "How a Small Model Learned to Do a Large Model's Job at Docusign's Scale," vendor engineering blog, 2026, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (vendor-reported).

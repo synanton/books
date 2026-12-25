@@ -165,6 +165,10 @@ Incident runbook minimum:
 
 Keep a current data-flow diagram and processor list; a security review is stale after adding a new external teacher, region, or artifact store. Test deletion/revocation, not only initial access.
 
+## Derived-data controls and vendor data boundaries
+
+DocuSign's vendor report states that it separates real-time inference data from training data, does not train on raw identifiable customer data, and routes training data through a compliance/anonymization process [RES-DOCUSIGN-SLM]. Octus reports running its own OCR stack so access-controlled document bytes stay within its network and do not touch a third-party document API [RES-OCTUS-DOC-PIPELINE]. TDS's security checklist adds enterprise-specific concerns for derived-data systems: prompt injection through documents, tenant isolation, GDPR handling of derived data, document-level access control, audit trails and a self-hosted confidentiality boundary [RES-TDS-DOC-INTEL]. This reinforces the artifact matrix in this chapter: parsed JSON, cached pages, prompt inputs, `llm_raw_json`, embeddings, corpus-index rows and query logs all require classification, access controls, retention/deletion policy and testable tenant separation. A self-hosted OCR/parser component can reduce third-party exposure, but it also shifts patching, model/license management and security operations to the team; the choice is a trade-off, not an automatic compliance guarantee.
+
 ## Common mistakes and trade-offs
 
 - Treating source encryption as sufficient while leaving prompts/training data open.
@@ -191,3 +195,6 @@ Domain-adaptive pipelines expand the privacy and security surface to parsed text
 - **[RES-DATASHEETS]** Gebru et al., "Datasheets for Datasets," https://arxiv.org/abs/1803.09010 (primary research).
 - **[STD-NIST-GENAI]** NIST, "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (AI 600-1)," https://doi.org/10.6028/NIST.AI.600-1 (government framework).
 - **[STD-PROV-O]** W3C, "PROV-O: The PROV Ontology," https://www.w3.org/TR/prov-o/ (normative standard).
+- **[RES-DOCUSIGN-SLM]** DocuSign AI Team, "How a Small Model Learned to Do a Large Model's Job at Docusign's Scale," vendor engineering blog, 2026, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (vendor-reported).
+- **[RES-OCTUS-DOC-PIPELINE]** Yihnew Eshetu and Jhonatan Acelas, "Inside the document extraction pipeline behind CreditAI," Octus engineering blog, Aug 2026, https://octus.com/resources/blog/inside-the-document-extraction-pipeline-behind-credit-ai/ (vendor-reported).
+- **[RES-TDS-DOC-INTEL]** Angela Shi and Kezhan Shi, "Enterprise Document Intelligence: A Series on Building RAG Brick by Brick, from Minimal to Corpus scale," Towards Data Science, May 2026, https://towardsdatascience.com/document-intelligence-a-series-on-building-rag-brick-by-brick-from-minimal-to-corpus-scale/ (practitioner series; local snapshot reviewed).

@@ -74,7 +74,7 @@ A product-oriented, evidence-labelled field guide to the enterprise context ecos
 
 - 24 chapters in six parts, 28 source-controlled diagrams, approximately 55,100 words, and a 195-page PDF.
 - Covers the context problem, 11 product studies, engineering the context layer, agents/actions, evaluation, and ecosystem selection.
-- Includes synthetic input → intermediate → output data traces, JSON/CSV/Turtle/Cypher/SPARQL samples, and product-specific evaluation footprints for newcomers.
+- Includes synthetic input → intermediate → output data traces, deterministic dispatch/corpus-index and custom-field labs, and vendor/practitioner/research evidence notes for newcomers.
 - Vendor-neutral companion example in [`examples/enterprise-context-ecosystem/`](examples/enterprise-context-ecosystem/).
 - Product studies: Databricks Unity Ontology/Catalog, Snowflake Horizon/Cortex, Palantir Foundry Ontology/AIP, AWS Context, Google Cloud Knowledge Catalog, Microsoft Fabric IQ/Ontology, Neo4j Context Engine, NVIDIA Agent Knowledge Foundation/Auto-Ontology, dbt Semantic Layer/MCP, Atlassian Teamwork Graph/Rovo, and open-source/composable alternatives.
 - Product status snapshots are recorded in [`knowledge-base/products/product-status.json`](knowledge-base/products/product-status.json). Cloud quick starts are **Documented walkthroughs**, not independently executed claims; the local Northstar labs are tested and recorded in [`examples/enterprise-context-ecosystem/VERIFICATION.md`](examples/enterprise-context-ecosystem/VERIFICATION.md).
@@ -85,7 +85,7 @@ A product-oriented, evidence-labelled field guide to the enterprise context ecos
 
 **Engineering Domain-Specific Document Intelligence with Specialized Models, Expert Feedback, and Controlled Learning**
 
-A practical engineering reference for Synanton's domain-adaptive document-intelligence capability: domain semantics, specialized SLM inference, large-model teacher supervision, expert review, versioned datasets, fine-tuning, distillation, evaluation, and governed model releases.
+A practical engineering reference for Synanton's domain-adaptive document-intelligence capability: domain semantics, specialized SLM inference, large-model teacher supervision, expert review, versioned datasets, fine-tuning, distillation, evaluation, deterministic dispatch and corpus indexing, governed model releases, and production orchestration.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/index.md)
 - [PDF](https://github.com/synanton/books/releases/download/v0.7.0/volume-4-domain-adaptive-intelligence.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.7.0/volume-4-domain-adaptive-intelligence.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.7.0/volume-4-domain-adaptive-intelligence.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.7.0/volume-4-domain-adaptive-intelligence.md)
@@ -93,7 +93,7 @@ A practical engineering reference for Synanton's domain-adaptive document-intell
 <details>
 <summary>Volume IV at a glance</summary>
 
-- 19 chapters in five parts, 14 source-controlled diagrams, approximately 30,300 words, and a 124-page PDF.
+- 20 chapters in five parts, 17 source-controlled diagrams, approximately 38,300 words, and a 143-page PDF, with a vendor/practitioner/research evidence map.
 - Concrete input → intermediate → output data traces in every chapter and an offline synthetic capstone fixture set in [`examples/domain-adaptive-insurance/`](examples/domain-adaptive-insurance/).
 - Continuous synthetic commercial-insurance case study, with reusable patterns for legal, finance, healthcare administration, and technical documents.
 - Includes conceptual JSON schemas for extraction, review, dataset, training, model, evaluation, routing, and learning-cycle artifacts.
@@ -183,7 +183,7 @@ The recorded execution details and limitations are in [`VERIFICATION.md`](exampl
 | `books/ontology-kg-in-practice-series/` | Volume source chapters, indexes, shared editorial contract, evidence rules, and diagram sources. |
 | `examples/generic-insurance/` | Synthetic, offline document-to-RDF capstone, tests, and verification record. |
 | `examples/enterprise-context-ecosystem/` | Synthetic Northstar context labs, ontology/graph fixtures, governed-action demo, tests, and verification record. |
-| `examples/domain-adaptive-insurance/` | Synthetic Volume IV lifecycle fixtures and tests for evidence, conflict routing, teacher/review separation, dataset leakage checks, frozen-gold evaluation, and model promotion. |
+| `examples/domain-adaptive-insurance/` | Synthetic Volume IV lifecycle and deterministic-dispatch fixtures/tests for evidence, conflict routing, teacher/review separation, dataset leakage checks, evaluation, model promotion, corpus indexing, custom fields, and routing. |
 | `examples/project-sidebars/` | Verification records for optional project-specific examples. |
 | `knowledge-base/sources/` | Source catalog and stable source identifiers used by chapter references. |
 | `knowledge-base/claims/` | Claim register supporting traceability and review. |

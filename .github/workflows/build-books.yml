@@ -66,6 +66,7 @@ jobs:
         working-directory: examples/domain-adaptive-insurance
         run: |
           python3 run_lifecycle.py
+          python3 run_dispatch_lab.py
           python3 run_demo.py
           python3 -m unittest discover -s tests -v
 
@@ -97,7 +98,7 @@ jobs:
               },
               "volume-4-domain-adaptive-intelligence": {
                 "stem": "volume-4-domain-adaptive-intelligence",
-                "chapters": 19,
+                "chapters": 20,
               },
           }
           formats = {"pdf": "pdf", "epub": "epub", "html": "html", "md": "markdown"}
