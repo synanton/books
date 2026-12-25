@@ -13,6 +13,10 @@ A vendor-neutral, synthetic companion for **Volume III: Enterprise Context Ecosy
 
 All data is synthetic. No cloud account, model provider, GPU, or Synanton repository is required.
 
+## Prerequisites
+
+Python 3.12 with the standard library only; no network, cloud account, GPU, or external package is required. All data is synthetic.
+
 ## Quick start
 
 From this directory (`examples/enterprise-context-ecosystem/`):
@@ -66,6 +70,10 @@ Exact output is recorded in `VERIFICATION.md` and `build/report.json`; rerun the
 | 6 Conflict handling | `ctx.active_customer_scope("finance" / "sales", as_of)` | Different account lists; each answer exposes its scope and owner |
 | 7 Governed action | `ctx.propose_credit(...)` then `ctx.approve_and_execute(...)` | Approval required above 100; duplicate retry returns same result; audit trail grows |
 | 8 Evaluation and portability | `ctx.evaluate(as_of)` and `ctx.export_context()` | 8/8 cases pass; export lists portable vs non-portable concerns |
+
+## Verification
+
+Run the commands above and compare with the expected summary; see [`VERIFICATION.md`](VERIFICATION.md) for the recorded execution, test outcomes, and limitations.
 
 ## Newcomer walkthrough
 

@@ -87,6 +87,9 @@ jobs:
       - name: Audit Volume IV cross-chapter consistency
         run: python3 publishers/audit_volume4_consistency.py
 
+      - name: Run Volume IV final integration gate
+        run: python3 publishers/audit_volume4_integration.py
+
       - name: Build and validate all four volumes
         run: python publishers/build_books.py
 

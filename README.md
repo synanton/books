@@ -70,7 +70,7 @@ A product-oriented, evidence-labelled field guide to the enterprise context ecos
 <details>
 <summary>Volume III at a glance</summary>
 
-- 24 chapters in six parts, 28 source-controlled diagrams, approximately 65,567 words, and a 209-page PDF.
+- 24 chapters in six parts, 28 source-controlled diagrams, approximately 55,100 words, and a 195-page PDF.
 - Covers the context problem, 11 product studies, engineering the context layer, agents/actions, evaluation, and ecosystem selection.
 - Includes synthetic input → intermediate → output data traces, deterministic dispatch/corpus-index and custom-field labs, and vendor/practitioner/research evidence notes for newcomers.
 - Vendor-neutral companion example in [`examples/enterprise-context-ecosystem/`](examples/enterprise-context-ecosystem/).
@@ -91,7 +91,7 @@ A practical engineering reference for Synanton's domain-adaptive document-intell
 <details>
 <summary>Volume IV at a glance</summary>
 
-- 20 chapters in five parts, 18 source-controlled diagrams, approximately 65,567 words, and a 209-page PDF, with a vendor/practitioner/research evidence map.
+- 20 chapters in five parts, 19 source-controlled diagrams, approximately 68,200 words, and a 218-page PDF, with a vendor/practitioner/research evidence map.
 - Concrete input → intermediate → output data traces in every chapter and an offline synthetic capstone fixture set in [`examples/domain-adaptive-insurance/`](examples/domain-adaptive-insurance/).
 - Continuous synthetic commercial-insurance case study, with reusable patterns for legal, finance, healthcare administration, and technical documents.
 - Includes conceptual JSON schemas for extraction, review, dataset, training, model, evaluation, routing, and learning-cycle artifacts.
