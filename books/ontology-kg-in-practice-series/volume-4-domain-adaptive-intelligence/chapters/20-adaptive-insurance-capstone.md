@@ -37,14 +37,14 @@ A policy packet and request enter the service with an immutable source digest:
 
 ```json
 {
-  "requestId": "cap-2026-12-29-00421",
+  "requestId": "cap-2026-12-25-00421",
   "document": {
     "documentId": "doc-00421",
     "filename": "policy_packet.pdf",
     "mime": "application/pdf",
     "sha256": "9b1e...c72a",
     "pages": 3,
-    "receivedAt": "2026-12-29T09:00:00Z"
+    "receivedAt": "2026-12-25T09:00:00Z"
   },
   "task": {
     "name": "policy-field-extraction",
@@ -208,7 +208,7 @@ The service returns a response for `doc-00421` plus a routing/review plan:
 
 ```json
 {
-  "responseId": "resp-cap-2026-12-29-00421",
+  "responseId": "resp-cap-2026-12-25-00421",
   "documentId": "doc-00421",
   "sourceSha256": "9b1e...c72a",
   "acceptedAssertions": [

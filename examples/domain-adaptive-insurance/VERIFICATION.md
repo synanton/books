@@ -1,6 +1,6 @@
 # Verification record — Domain Adaptive Intelligence capstone fixtures
 
-**Recorded:** 2026-12-29  
+**Recorded:** 2026-12-25  
 **Status:** Executed successfully in the repository workspace; this records the local synthetic fixture run, not a production model or vendor-tenant execution.
 
 ## Environment

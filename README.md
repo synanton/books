@@ -4,11 +4,9 @@ A practical, research-backed engineering series for building trustworthy, AI-rea
 
 This repository combines four technical volumes with standards and research references, source-grounded explanations, worked examples, Synanton case studies, and reproducible publication tooling. The publishing workspace also provides a foundation for the proposed **Ebook Agent Builder** in [`ebook_plan.md`](ebook_plan.md).
 
-> **Publication status:** [Latest release](https://github.com/synanton/books/releases/latest) publishes all four volumes in PDF, EPUB, HTML, and Markdown (16 assets). The books remain technical drafts pending independent human editorial and technical approval. Volume III product status and quick starts are date-scoped research snapshots. This repository is a book-production workspace—not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
-
 ## Latest publication
 
-**[Latest release](https://github.com/synanton/books/releases/latest)** contains four volumes and 16 downloadable editions: PDF, EPUB, HTML, and Markdown for each volume. The release was built from the tagged source commit and its publication validation passed. The editions are still technical drafts; see the [publication policy](PUBLICATION.md) for review and licensing requirements.
+[Latest release](https://github.com/synanton/books/releases/latest) publishes all four volumes in PDF, EPUB, HTML, and Markdown (16 assets), built from the tagged source commit with publication validation passed. The editions remain technical drafts pending independent human editorial and technical approval; see the [publication policy](PUBLICATION.md). Volume III product status and quick starts are date-scoped research snapshots. This repository is a book-production workspace—not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
 
 ## What this project is for
 

@@ -49,7 +49,7 @@ Use a small synthetic insurance corpus with three policy packets and one endorse
     {"fileId": "doc-00423", "family": "commercial-policy-packet", "effectiveYear": 2027, "pages": 3, "sha256": "77de...1f02"}
   ],
   "question": {
-    "questionId": "q-2026-12-29-001",
+    "questionId": "q-2026-12-25-001",
     "text": "Which EMEA commercial policies effective in 2026 have a commercial general liability limit above USD 1,000,000?",
     "caller": {"tenant": "northstar-demo", "role": "underwriter", "regionScope": "EMEA"}
   }
@@ -70,7 +70,6 @@ The parser creates typed tables rather than one flat string. Each row carries th
       {"lineId": "p1-l2", "page": 1, "text": "Policy Period: 2026-01-01 to 2026-12-31", "bbox": [72, 190, 520, 214], "parsingMethod": "text-layer"}
     ],
     "table_df": [
-      {"tableId": "p1-t1", "page": 1, "caption": "COVERAGE LIMITS", "bbox": [72, 260, 540, 390]},
       {"tableId": "p1-t1", "page": 1, "caption": "COVERAGE LIMITS", "bbox": [72, 260, 540, 390]}
     ],
     "table_cells": [
@@ -101,7 +100,7 @@ Question parsing turns natural language into typed tables, not a prompt string:
 
 ```json
 {
-  "questionId": "q-2026-12-29-001",
+  "questionId": "q-2026-12-25-001",
   "intent": "column",
   "concepts": [
     {"term": "commercial general liability limit", "concept": "coverageLimit", "doctype": "commercial-policy-packet"},
@@ -141,13 +140,13 @@ The dispatcher sees a `column`-style intent and uses SQL filtering on the index 
 ```json
 {
   "dispatch": {
-    "questionId": "q-2026-12-29-001",
+    "questionId": "q-2026-12-25-001",
     "route": "SQL_FILTER_THEN_DOCUMENT_EXTRACTION",
     "candidateFileIds": ["doc-00421"],
     "rejectedByFilter": ["doc-00423"],
     "reasons": ["region/effectiveYear filter", "doctype match"],
     "usedEmbeddingSearch": false,
-    "auditLogId": "audit-2026-12-29-001"
+    "auditLogId": "audit-2026-12-25-001"
   },
   "retrieval": [
     {"documentId": "doc-00421", "page": 1, "tableId": "p1-t1", "quote": "Commercial General Liability | USD 2,500,000", "bbox": [300, 292, 540, 316]}
@@ -167,7 +166,7 @@ For a question such as "Summarize the key exclusions and explain what they mean"
 
 ```json
 {
-  "questionId": "q-2026-12-29-002",
+  "questionId": "q-2026-12-25-002",
   "status": "NOT_FOUND",
   "answer": null,
   "evidence": {
