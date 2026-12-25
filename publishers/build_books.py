@@ -401,6 +401,35 @@ def validate_chapter(path: Path, source_ids: set[str]) -> dict:
     }
 
 
+VERIFICATION_DATE_RE = re.compile(
+    r"(?i)(?:recorded|executed[^\n]*?\bon)\D*?(\d{4}-\d{2}-\d{2})"
+)
+
+
+def validate_verification_dates(root: Path = ROOT) -> list[str]:
+    """Reject verification records dated after the current build date."""
+    errors: list[str] = []
+    for path in sorted((root / "examples").glob("*/VERIFICATION.md")):
+        text = path.read_text(encoding="utf-8")
+        matches = VERIFICATION_DATE_RE.findall(text)
+        if not matches:
+            errors.append(f"{path.relative_to(root)}: no recorded/executed date found")
+        for raw_date in matches:
+            try:
+                recorded = date.fromisoformat(raw_date)
+            except ValueError:
+                errors.append(
+                    f"{path.relative_to(root)}: invalid verification date {raw_date!r}"
+                )
+                continue
+            if recorded > date.fromisoformat(TODAY):
+                errors.append(
+                    f"{path.relative_to(root)}: verification date {raw_date} is later "
+                    f"than the build date {TODAY}"
+                )
+    return errors
+
+
 def validate_local_links(volume: Volume) -> list[dict]:
     failures: list[dict] = []
     for source in [volume.index, *discover_chapters(volume)]:
@@ -794,6 +823,12 @@ def main() -> int:
         raise BuildError("pandoc is required")
     if shutil.which("dot") is None:
         raise BuildError("Graphviz 'dot' is required")
+    verification_errors = validate_verification_dates()
+    if verification_errors:
+        raise BuildError(
+            "verification record validation failed:\n- "
+            + "\n- ".join(verification_errors)
+        )
     run([sys.executable, str(DIAGRAM_SCRIPT)], cwd=ROOT, timeout=300)
     shutil.rmtree(DIAGRAM_DIST, ignore_errors=True)
     DIAGRAM_DIST.mkdir(parents=True, exist_ok=True)
