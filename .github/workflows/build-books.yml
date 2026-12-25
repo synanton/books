@@ -56,6 +56,9 @@ jobs:
             texlive-latex-extra \
             texlive-xetex
 
+      - name: Run publisher unit tests
+        run: python3 -m unittest discover -s publishers/tests -v
+
       - name: Run Northstar companion labs
         working-directory: examples/enterprise-context-ecosystem
         run: |
