@@ -526,7 +526,7 @@ def assemble(volume: Volume, chapters: list[Path]) -> tuple[str, list[str]]:
 def pandoc_base() -> list[str]:
     return [
         "pandoc",
-        "--from=markdown+smart+pipe_tables+task_lists-implicit_figures",
+        "--from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris",
         "--toc",
         "--toc-depth=2",
         "--metadata=lang:en",
@@ -567,6 +567,7 @@ def build_formats(volume: Volume, markdown_path: Path) -> dict:
         *pandoc_base(),
         "--top-level-division=chapter",
         "--pdf-engine=xelatex",
+        "--no-highlight",
         "-Vdocumentclass=report",
         "-Vclassoption=oneside",
         "-Vgeometry:a4paper",
