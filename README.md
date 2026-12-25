@@ -50,7 +50,7 @@ A progressive, standards-first tutorial organized into five parts: foundations a
 An evidence-disciplined engineering case study of the Synanton knowledge lifecycle. It examines component responsibilities, SCEP contracts, Ontony extraction and interpretation, GraphLab document graphs and projections, adapters, temporal behavior, security, retrieval, evaluation, and integration gaps.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-2-synanton/index.md)
-- [PDF](https://github.com/synanton/books/releases/download/v0.7.0/volume-2-from-documents-to-trusted-knowledge.epub) · [EPUB](https://github.com/synanton/books/releases/download/v0.7.0/volume-2-from-documents-to-trusted-knowledge.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.7.0/volume-2-from-documents-to-trusted-knowledge.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.7.0/volume-2-from-documents-to-trusted-knowledge.md)
+- [PDF](https://github.com/synanton/books/releases/download/v0.7.0/volume-2-from-documents-to-trusted-knowledge.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.7.0/volume-2-from-documents-to-trusted-knowledge.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.7.0/volume-2-from-documents-to-trusted-knowledge.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.7.0/volume-2-from-documents-to-trusted-knowledge.md)
 
 <details>
 <summary>Volume II at a glance</summary>
