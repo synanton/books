@@ -81,7 +81,7 @@ A product-oriented, evidence-labelled field guide to the enterprise context ecos
 
 **Engineering Domain-Specific Document Intelligence with Specialized Models, Expert Feedback, and Controlled Learning**
 
-A practical guide to document intelligence that improves through domain semantics, specialized SLM inference, large-model teacher supervision, expert review, versioned datasets, fine-tuning, distillation, evaluation, and governed model releases.
+A practical engineering reference for Synanton's domain-adaptive document-intelligence capability: domain semantics, specialized SLM inference, large-model teacher supervision, expert review, versioned datasets, fine-tuning, distillation, evaluation, and governed model releases.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/index.md)
 - Download links will resolve after the next published release: `volume-4-domain-adaptive-intelligence.pdf`, `.epub`, `.html`, and `.md`.
@@ -89,7 +89,7 @@ A practical guide to document intelligence that improves through domain semantic
 <details>
 <summary>Volume IV at a glance</summary>
 
-- 19 chapters in five parts, 14 source-controlled diagrams, approximately 26,400 words, and a 108-page PDF.
+- 19 chapters in five parts, 14 source-controlled diagrams, approximately 27,500 words, and a 112-page PDF.
 - Concrete input → intermediate → output data traces in every chapter and an offline synthetic capstone fixture set in [`examples/domain-adaptive-insurance/`](examples/domain-adaptive-insurance/).
 - Continuous synthetic commercial-insurance case study, with reusable patterns for legal, finance, healthcare administration, and technical documents.
 - Includes conceptual JSON schemas for extraction, review, dataset, training, model, evaluation, routing, and learning-cycle artifacts.
@@ -148,7 +148,7 @@ python3 run_demo.py
 python3 -m unittest discover -s tests -v
 ```
 
-They validate the synthetic `doc-00421` packet's evidence spans, high-impact conflict routing, silver/gold separation, dataset leakage checks, evaluation gates, and registry rollback record. See [`examples/domain-adaptive-insurance/`](examples/domain-adaptive-insurance/).
+They validate the synthetic `doc-00421` packet and run the complete lifecycle: SLM extraction → teacher escalation → human adjudication → versioned dataset → fine-tuned candidate → frozen-gold evaluation → model promotion. See [`examples/domain-adaptive-insurance/`](examples/domain-adaptive-insurance/).
 
 ### Run the generic insurance capstone
 
@@ -171,7 +171,7 @@ The recorded execution details and limitations are in [`VERIFICATION.md`](exampl
 | `books/ontology-kg-in-practice-series/` | Volume source chapters, indexes, shared editorial contract, evidence rules, and diagram sources. |
 | `examples/generic-insurance/` | Synthetic, offline document-to-RDF capstone, tests, and verification record. |
 | `examples/enterprise-context-ecosystem/` | Synthetic Northstar context labs, ontology/graph fixtures, governed-action demo, tests, and verification record. |
-| `examples/domain-adaptive-insurance/` | Synthetic Volume IV capstone fixtures for evidence, conflict routing, teacher/review separation, dataset leakage checks, evaluation, and registry release. |
+| `examples/domain-adaptive-insurance/` | Synthetic Volume IV lifecycle fixtures and tests for evidence, conflict routing, teacher/review separation, dataset leakage checks, frozen-gold evaluation, and model promotion. |
 | `books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/` | Volume IV chapters, schemas, methodologies, and worked examples. |
 | `examples/project-sidebars/` | Verification records for optional project-specific examples. |
 | `knowledge-base/sources/` | Source catalog and stable source identifiers used by chapter references. |

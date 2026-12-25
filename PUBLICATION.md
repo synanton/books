@@ -36,7 +36,7 @@ Complete and record a human publication review:
 
 ## Automated build behavior
 
-The existing GitHub Actions workflow in `.github/workflows/build-books.yml` runs the Northstar labs and Domain Adaptive Intelligence fixture checks and builds all four volumes on relevant pull requests and pushes to `main`, and can also be started manually.
+The existing GitHub Actions workflow in `.github/workflows/build-books.yml` runs the Northstar labs, Domain Adaptive Intelligence lifecycle/fixture checks, audits Volume IV evidence consistency, and builds all four volumes on relevant pull requests and pushes to `main`, and can also be started manually.
 
 The workflow:
 

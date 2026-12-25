@@ -4,7 +4,7 @@
 
 ## Overview
 
-This volume explains how to build systems that progressively learn to interpret domain-specific documents. It covers source preservation, multimodal parsing, ontology and task contracts, schema-guided extraction, SLMs, teacher supervision, programmatic labeling, human review, dataset engineering, synthetic augmentation, PEFT, distillation, evaluation, model governance, inference routing, drift monitoring, and responsible adaptation.
+This volume is the engineering reference for Synanton's domain-adaptive document-intelligence capability: it defines how systems progressively learn to interpret domain-specific documents while keeping source evidence, teacher proposals, human adjudication, dataset versions, evaluation, and model promotion distinct. It covers source preservation, multimodal parsing, ontology and task contracts, schema-guided extraction, SLMs, teacher supervision, programmatic labeling, human review, dataset engineering, synthetic augmentation, PEFT, distillation, evaluation, model governance, inference routing, drift monitoring, and responsible adaptation.
 
 The continuous case study is commercial insurance policy and endorsement processing. The patterns also apply to legal contracts, financial filings, healthcare administration, technical documentation, and procurement.
 
@@ -77,6 +77,9 @@ Immutable source -> multimodal parsing -> ontology + task contract
 
 
 ## Companion fixtures
+
+The synthetic fixtures include a complete runnable lifecycle check (`run_lifecycle.py`) from SLM extraction through teacher escalation, human adjudication, versioned dataset, fine-tuning candidate, frozen-gold evaluation, and model promotion.
+
 
 The offline synthetic capstone fixtures for this volume live in [`examples/domain-adaptive-insurance/`](../../../examples/domain-adaptive-insurance/README.md). They cover the `doc-00421` packet, evidence resolution, high-impact conflict routing, silver/gold teacher-review separation, dataset leakage checks, evaluation gates, and registry rollback.
 

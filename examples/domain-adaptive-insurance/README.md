@@ -15,6 +15,7 @@ All data is synthetic. The teacher/model behavior is represented by recorded fix
 
 ```bash
 cd examples/domain-adaptive-insurance
+python3 run_lifecycle.py
 python3 run_demo.py
 python3 -m unittest discover -s tests -v
 ```
@@ -22,6 +23,10 @@ python3 -m unittest discover -s tests -v
 Expected:
 
 ```text
+PASS: complete synthetic domain-adaptive lifecycle
+- Stages: 8
+- Candidate: policy-slm@4.3.0-rc1 -> release: policy-slm@4.3.0
+- Dataset: ds-2027-01-15
 PASS: Domain Adaptive Intelligence synthetic capstone fixtures
 - Accepted fields: policyNumber, insuredName, effectivePeriod, coverageLimit
 - Review fields: floodExclusion
@@ -40,8 +45,10 @@ PASS: Domain Adaptive Intelligence synthetic capstone fixtures
 | `data/dataset_card.json` | Split/leakage-checked dataset card |
 | `data/evaluation_report.json` | Illustrative evaluation results and gates |
 | `data/registry_release.json` | Registry approvals, routing, and rollback |
+| `run_lifecycle.py` | End-to-end deterministic lifecycle: SLM extraction → teacher → review → dataset → training candidate → frozen-gold evaluation → promotion |
 | `run_demo.py` | Deterministic invariant checks and report writer |
 | `tests/test_capstone.py` | Unit tests for fixture behavior |
+| `tests/test_lifecycle.py` | Lifecycle, gate, and negative-path tests |
 | `VERIFICATION.md` | Recorded execution details and limitations |
 
 ## Limits

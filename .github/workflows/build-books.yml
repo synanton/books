@@ -65,8 +65,12 @@ jobs:
       - name: Run Domain Adaptive Intelligence fixture checks
         working-directory: examples/domain-adaptive-insurance
         run: |
+          python3 run_lifecycle.py
           python3 run_demo.py
           python3 -m unittest discover -s tests -v
+
+      - name: Audit Volume IV evidence consistency
+        run: python3 publishers/audit_evidence.py
 
       - name: Build and validate all four volumes
         run: python publishers/build_books.py

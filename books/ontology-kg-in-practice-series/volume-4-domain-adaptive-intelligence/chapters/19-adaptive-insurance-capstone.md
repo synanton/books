@@ -273,6 +273,24 @@ PASS: candidate policy-slm@4.3.0-rc1 gates passed; rollback policy-slm@4.2.0 tes
 
 Keep this replay deterministic and independent of external model providers; provider-dependent paths use recorded fixtures with explicit `recorded`/`not rerun` labels. Production deployment still requires real data review, security/privacy approval, and provider/license verification.
 
+## Synanton boundary mapping for the capstone
+
+The capstone trace is a contract-level engineering reference for Synanton's domain-adaptive capability, not evidence that an integrated Synanton deployment exists. Each stage maps to a bounded responsibility:
+
+| Capstone stage | Synanton boundary | Required handoff evidence |
+|---|---|---|
+| Parse and evidence | SCEP / Content Extractor | Source digest, page/bbox/table evidence, parser version/profile [CE-REPO] |
+| Semantic candidate extraction | Ontony extraction/interpretation contracts | Task/ontology version pins, candidate status/evidence, model revision [ON-REPO] |
+| Teacher escalation | Ontony teacher/review artifacts; external teacher contract | Prompt/model/prompt version, raw response, validation disposition, silver boundary [RES-DOCUSIGN-SLM] |
+| Human adjudication | Domain authority workflow around Ontony artifacts | Reviewer role/authority, reason codes, evidence used, append-only event; no auto-gold |
+| Versioned dataset | Experiment Factory / dataset governance | Source/annotation digests, split policy, gold/silver/synthetic eligibility, leakage checks |
+| Fine-tune/distill/evaluate | Volume IV engineering contracts; Platform model-execution meaning; GPU Runtime physical execution | Base revision, adapter/config/seed, frozen test set, slice/evidence metrics, gate decisions |
+| Registry and promotion | Volume IV registry contract; Experiment Factory reproducibility | Artifact digest, dataset/eval links, approvals, canary config, tested rollback [DOC-MLFLOW-REGISTRY] |
+| Graph/projection consumption | GraphLab / Relix boundary | Only accepted assertions with source/revision/interpretation provenance; no automatic promotion of silver or teacher output [GL-REPO] |
+| Change/drift learning | Resolutor/Equalix impact and execution boundaries plus Volume IV drift cycle | Drift report, reviewed new examples, dataset version, re-evaluation before promotion |
+
+This mapping deliberately leaves the status of each Synanton component at the evidence level established in Volume II: SCEP/GraphLab offline slices and Ontony utilities have implemented/test-backed pieces, while full integration, canonical construction, production adaptive training, and platform-wide temporal/security conformance are not claimed [SYN-MATURITY]. A real implementation should fail closed at each missing handoff rather than presenting the synthetic trace as deployed behavior.
+
 ## Common mistakes and trade-offs
 
 - Publishing the flood-exclusion assertion despite the missing location zone; the capstone's correct output is a review item, not a guess.
@@ -296,3 +314,7 @@ The capstone ties together immutable evidence, multimodal parsing, versioned ont
 - **[RES-DOCUSIGN-SLM]** DocuSign, "How a Small Model Learned to Do a Large Model's Job at DocuSign's Scale," vendor engineering case study, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (retrieved 2026-12-24; vendor-reported).
 - **[STD-NIST-GENAI]** NIST, "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (AI 600-1)," https://doi.org/10.6028/NIST.AI.600-1 (government framework).
 - **[DOC-MLFLOW-REGISTRY]** MLflow, "MLflow Model Registry," https://mlflow.org/docs/latest/ml/model-registry (project documentation; verify current APIs).
+- **[CE-REPO]** Synanton Content Extractor / SCEP, pinned repository baseline recorded in `knowledge-base/repository-status/status.json`.
+- **[ON-REPO]** Synanton Ontony, pinned repository baseline recorded in `knowledge-base/repository-status/status.json`.
+- **[GL-REPO]** Synanton GraphLab, pinned repository baseline recorded in `knowledge-base/repository-status/status.json`.
+- **[SYN-MATURITY]** Synanton, "Uniqueness, Strengths, and Comparison," local architecture review document, `synanton/` collection.

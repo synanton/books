@@ -7,9 +7,11 @@ then invokes locally installed Pandoc and XeLaTeX.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -647,6 +649,7 @@ def validate_epub(path: Path, volume: Volume) -> list[str]:
     try:
         with zipfile.ZipFile(path) as archive:
             names = archive.namelist()
+            name_set = set(names)
             bad = archive.testzip()
             if bad:
                 errors.append(f"corrupt ZIP member: {bad}")
@@ -654,7 +657,8 @@ def validate_epub(path: Path, volume: Volume) -> list[str]:
                 errors.append("missing mimetype")
             if not any(name.endswith("content.opf") for name in names):
                 errors.append("missing package document")
-            if not any(name.endswith("nav.xhtml") for name in names):
+            nav_name = next((name for name in names if name.endswith("nav.xhtml")), None)
+            if nav_name is None:
                 errors.append("missing navigation document")
             content = [name for name in names if name.endswith((".xhtml", ".html"))]
             # Pandoc EPUBs use one or more text files; chapter count is not
@@ -666,6 +670,63 @@ def validate_epub(path: Path, volume: Volume) -> list[str]:
                 errors.append(
                     f"EPUB contains {len(media)} media files; expected at least {MIN_DIAGRAMS[volume.number]}"
                 )
+
+            def resolve_local(source_name: str, target: str) -> str | None:
+                if not target or target.startswith(("http://", "https://", "mailto:", "data:", "#")):
+                    return None
+                target = target.split("#", 1)[0]
+                if not target:
+                    return None
+                return posixpath.normpath(posixpath.join(posixpath.dirname(source_name), target))
+
+            if nav_name is not None:
+                nav_text = archive.read(nav_name).decode("utf-8", errors="replace")
+                if "<nav" not in nav_text.lower():
+                    errors.append("EPUB navigation document has no nav element")
+                nav_targets: set[str] = set()
+                for href in re.findall(r'href="([^"]+)"', nav_text):
+                    resolved = resolve_local(nav_name, href)
+                    if resolved is None:
+                        continue
+                    if resolved not in name_set:
+                        errors.append(f"EPUB nav target missing: {href} -> {resolved}")
+                    elif resolved.endswith((".xhtml", ".html")) and resolved not in {nav_name}:
+                        nav_targets.add(resolved)
+                if len(nav_targets) < volume.expected_chapters:
+                    errors.append(
+                        f"EPUB nav links to {len(nav_targets)} content documents; expected at least {volume.expected_chapters}"
+                    )
+
+            for media_name in media:
+                payload = archive.read(media_name)
+                if not payload:
+                    errors.append(f"EPUB media file is empty: {media_name}")
+                lower_name = media_name.lower()
+                if lower_name.endswith(".svg") and b"<svg" not in payload.lower():
+                    errors.append(f"EPUB SVG media is not valid SVG text: {media_name}")
+                if lower_name.endswith(".svgz"):
+                    if b"<svg" in payload.lower():
+                        svg_payload = payload
+                    else:
+                        try:
+                            svg_payload = gzip.decompress(payload)
+                        except OSError:
+                            errors.append(f"EPUB SVGZ media is neither SVG text nor valid gzip: {media_name}")
+                        else:
+                            if b"<svg" not in svg_payload.lower():
+                                errors.append(f"EPUB SVGZ media is not valid SVG content: {media_name}")
+
+            for content_name in content:
+                content_text = archive.read(content_name).decode("utf-8", errors="replace")
+                for target in re.findall(r'(?:src|href)="([^"]+)"', content_text):
+                    resolved = resolve_local(content_name, target)
+                    if resolved is None:
+                        continue
+                    if resolved not in name_set:
+                        errors.append(
+                            f"EPUB content reference missing in {content_name}: {target} -> {resolved}"
+                        )
+
             opf = next((name for name in names if name.endswith("content.opf")), None)
             if opf:
                 metadata_text = archive.read(opf).decode("utf-8", errors="replace")

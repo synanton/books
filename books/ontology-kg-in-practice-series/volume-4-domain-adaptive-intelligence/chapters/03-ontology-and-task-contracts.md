@@ -223,3 +223,4 @@ The ontology tells you what concepts mean; the task contract tells you what to e
 - **[STD-JSONLD]** W3C, "JSON-LD 1.1," https://www.w3.org/TR/json-ld11/ (normative standard).
 - **[STD-OWL2]** W3C, "OWL 2 Web Ontology Language Document Overview," https://www.w3.org/TR/owl2-overview/ (normative standard).
 - **[STD-SHACL]** W3C, "Shapes Constraint Language (SHACL)," https://www.w3.org/TR/shacl/ (normative standard).
+- **[STD-RDF]** W3C, "RDF 1.1 Concepts and Abstract Syntax," https://www.w3.org/TR/rdf11-concepts/ (normative standard).

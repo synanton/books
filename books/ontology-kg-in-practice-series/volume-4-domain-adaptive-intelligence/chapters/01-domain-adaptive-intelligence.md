@@ -163,6 +163,31 @@ The lifecycle has four feedback loops that are often confused:
 
 A small model may be the right final serving component, but the system around it is what makes its behavior trustworthy. DocuSign's vendor-reported case and Snorkel's programmatic-labeling material are useful examples of that systems view; they are not universal evidence that fine-tuning works for every document mixture [RES-DOCUSIGN-SLM] [RES-SNORKEL-DISTILL]. NIST AI 600-1 supplies a risk-management vocabulary for deciding which controls, documentation, and human oversight obligations belong around the system [STD-NIST-GENAI].
 
+## Synanton engineering reference model
+
+This volume is the engineering reference for Synanton's domain-adaptive document-intelligence capability: it specifies the contracts, evidence gates, artifact lineage, and human authority required to move from source documents to a promoted specialized model without claiming that a fully integrated production pipeline already exists. The responsibility map below extends Volume II's authority boundaries to the adaptive-learning lifecycle; evidence statuses follow the series labels.
+
+| Reference stage | Synanton responsibility and boundary | Evidence status and non-claims |
+|---|---|---|
+| Source evidence and parsing | SCEP / Content Extractor: immutable source reference, extraction admission, structural document payloads, canonical text and source coordinates, parser/profile boundaries [CE-REPO] | Implemented/test-backed contracts and Markdown profile at pinned revisions; adapter coverage is uneven and does not establish universal parsing or production service |
+| Semantic proposals and contracts | Ontony: strict extraction/ontology interpretation contracts, evidence pins, qualifiers, polarity/modality, abstention, teacher/HITL artifacts, evaluation utilities, offline adapters [ON-REPO] | Implemented/test-backed research utilities; no production extraction service or validated fine-tuning gain; Ontony proposes, it does not auto-promote teacher output to gold |
+| Ontology identity and releases | Syntology boundary described in Volume II: canonical ontology identity and release lifecycle; deterministic binding verifies the pinned release used by task contracts | Responsibility/architecture boundary; exact implementation status must be checked against the selected repository revision before making an operational claim |
+| Reproducible experiments and datasets | Experiment Factory method: pinned inputs, stage implementations, preserved artifacts, independent gold evaluation, reproducibility reports | Reproducible ingestion/experiment slices exist; the full adaptive insurance lifecycle in this volume remains a synthetic engineering reference until pinned end-to-end evidence exists |
+| Model adaptation and promotion | Volume IV contracts: SLM/teacher/review/silver-gold dataset/fine-tune/distill/eval/registry gates; Platform owns model-execution meaning and lineage expectations; GPU Runtime handles physical execution when applicable [SYN-MATURITY] | Reference contracts and synthetic fixtures here; no claim of a deployed Synanton adaptive-model registry or production promotion service |
+| Graph, projection, and retrieval | GraphLab G0/G1/V1 and offline Ontony consumer for evidence-bearing research projections [GL-REPO] | G0/G1/V1 and offline adapter implemented/test-backed; canonical construction and full integration are contract/design boundaries; only accepted assertions may cross into graph/projection layers |
+| Change impact and operations | Resolutor/Equalix boundaries for impact planning and controlled execution; Volume IV drift/learning-cycle artifacts identify what to retrain or route | Partial/architecture-scoped evidence in Volume II; no automatic retraining from drift signals and no claim of platform-wide temporal/security conformance |
+
+The non-negotiable authority rules for a Synanton implementation are:
+
+1. **SCEP owns evidence, not truth.** Parsed text, coordinates, and extraction runs are evidence inputs; they do not certify a business assertion.
+2. **Ontony proposes; acceptance stays separate.** Teacher outputs are silver candidates. They must pass schema/evidence/semantic validation and, for high-impact fields, human authority before becoming gold assertions.
+3. **Syntology owns ontology releases.** A task contract pins an ontology release; changing meaning creates a new release and triggers dataset/evaluation impact analysis.
+4. **Experiment evidence is pinned.** A model comparison cites dataset version/digest, test-set version, configuration, seed, and environment; a promising demo is not a recorded result.
+5. **Accepted assertions only reach graph/retrieval.** GraphLab/Relix/Synquest boundaries must not silently reinterpret or promote unreviewed model outputs.
+6. **Promotion is a governance event.** Registry lineage, slice evaluation, approvals, canary, monitoring, and tested rollback are required before production traffic.
+
+The Volume IV contribution is the domain-adaptive learning loop inside that boundary: evidence-preserving parsing, schema-guided extraction, teacher supervision, structured human adjudication, leakage-safe datasets, evaluated specialization, registry promotion, routing, and drift review. The companion `examples/domain-adaptive-insurance/` fixtures make that loop executable at contract level while keeping implemented, proposed, and synthetic evidence distinct.
+
 ## Evidence and authority boundaries
 
 Record your evidence class beside claims in a design review:
@@ -237,3 +262,7 @@ Domain-adaptive document intelligence is a closed, governed lifecycle: immutable
 - **[RES-DOCUSIGN-SLM]** DocuSign, "How a Small Model Learned to Do a Large Model's Job at DocuSign's Scale," vendor engineering case study, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (retrieved 2026-12-24; vendor-reported).
 - **[RES-SNORKEL-DISTILL]** Snorkel AI, "Two approaches to distill LLMs for better enterprise value," vendor research case study, https://snorkel.ai/blog/two-approaches-to-distilling-llms-for-better-enterprise-value/ (retrieved 2026-12-24; vendor-reported).
 - **[STD-NIST-GENAI]** NIST, "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (AI 600-1)," https://doi.org/10.6028/NIST.AI.600-1 (government framework).
+- **[CE-REPO]** Synanton Content Extractor / SCEP, pinned repository baseline recorded in `knowledge-base/repository-status/status.json` (implementation and contract evidence; verify current upstream revision).
+- **[ON-REPO]** Synanton Ontony, pinned repository baseline recorded in `knowledge-base/repository-status/status.json` (research utilities and contracts; verify current upstream revision).
+- **[GL-REPO]** Synanton GraphLab, pinned repository baseline recorded in `knowledge-base/repository-status/status.json` (G0/G1/V1 and offline adapter evidence; verify current upstream revision).
+- **[SYN-MATURITY]** Synanton, "Uniqueness, Strengths, and Comparison," local architecture review document, `synanton/` collection (maturity assessment and research agenda; not deployment evidence).
