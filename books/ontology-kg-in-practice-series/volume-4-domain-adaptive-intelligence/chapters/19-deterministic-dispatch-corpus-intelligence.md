@@ -287,6 +287,34 @@ dispatch-lab/
 
 For a first vertical slice, run three inspections: (1) ask a column/count question and confirm SQL filters candidates before document extraction; (2) ask a content question and confirm page citations come from retrieved spans; (3) ask an unanswerable question and confirm the response explains coverage/vocabulary/pages searched. Keep all values synthetic.
 
+## Production boundary: deterministic dispatch integration and exception handling
+
+Chapter 19's companion lab is an executable simulation of dispatch decisions, custom-field evaluation, table-failure severity and cost assumptions. It is deliberately small: it uses synthetic fixtures and Python files rather than production OCR, vector databases, queues, multi-tenant IAM or external model services. The production architecture should preserve the lab's contracts while adding the operational controls from Chapters 15–18.
+
+| Capability | Deterministic lab in this repository | Production implementation requirement |
+|---|---|---|
+| Corpus index and SQL filtering | JSON/JSONL fixtures and in-memory filters | Tenant-scoped relational/columnar store with indexed typed columns and access controls |
+| Parser artifacts | Synthetic parsed documents | Versioned PDF/OCR/layout pipeline with page/table/bbox provenance and failure recovery |
+| Dispatch audit | Recorded route decisions | Append-only audit events with question/document/policy/parser/model versions and idempotency keys |
+| Curated vocabulary | Versioned JSON dictionaries | Reviewed ontology/nomenclature release with ownership, change history and rollback |
+| Custom-field TFA | Synthetic sample evaluation | Human-approved sample workflow, acceptance/revision telemetry and bulk-activation gates |
+| Cost model | Illustrative assumptions | Measured page/model/teacher/review/cache costs per accepted correct decision, by slice |
+| Security/tenant isolation | Not exercised | Tenant-scoped storage/keys, retrieval filters, redaction/minimization, prompt-injection tests and provider review |
+| Feedback loop | Offline report | Ch17 monitoring/drift artifacts feeding review, dataset, training, evaluation and registry gates |
+
+### Exception handling and integration contract
+
+Dispatch rules should produce typed outcomes rather than free-form failure messages:
+
+- **`NEEDS_CLARIFICATION`:** question intent/entity or filter is underspecified; return the missing slot(s) and do not run expensive extraction.
+- **`NO_CANDIDATES`:** deterministic filters exclude every document; return filter scope and counts so the user can widen safely.
+- **`PARSING_PARTIAL`:** a page/table needed for the requested field failed parsing or has unresolved critical warnings; route the affected field to retry/parse repair or review, while returning unaffected accepted fields.
+- **`EXTRACTION_ABSTAINED`:** retrieval found candidates but no span supports the value; include pages/tables searched, vocabulary versions and candidate IDs.
+- **`ROUTE_BUDGET_EXHAUSTED`:** cost/latency/retry budget exhausted; return a controlled partial/deferred response with audit ID and fallback route, never an unverified answer.
+- **`POLICY_BLOCKED`:** security, tenant scope or high-risk authority gate forbids an action/value; explain the applicable policy class and review path without exposing protected content.
+
+Integrate dispatch with the router from Chapter 16 by passing typed route decisions and budgets through one audit envelope. A request that changes route because a parser warning or model version changed must record why; otherwise a later reviewer or operator cannot tell whether the answer changed because the question changed, the documents changed, or the implementation changed. Keep cached parse artifacts reusable across questions, but never let a cached answer bypass current policy, access control or schema version checks.
+
 ## Common mistakes and trade-offs
 
 - **Treating vector search as the only retrieval mechanism.** Structure, classification, TOC, keywords and SQL filters often produce better precision and auditability on enterprise corpora.
