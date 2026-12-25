@@ -149,6 +149,103 @@ Before running a benchmark, fix the parser version, input modifications, prompt/
 
 The 2026 document-parsing survey provides a useful map for model choice: modular parsing pipelines combine specialized layout, OCR, table, formula and visual-element components, while unified vision-language models increasingly perform end-to-end or multi-stage parsing from page input [RES-DOCPARSING-SURVEY-2026]. No single family dominates every workload; the survey emphasizes robustness on complex layouts, reliability/hallucination concerns for VLMs and inference efficiency as open challenges. DocuSign's vendor architecture illustrates task-tier routing at production scale: smaller distilled models handle high-volume structured extraction while frontier models are reserved for judgment-intensive clause analysis and multi-document reasoning [RES-DOCUSIGN-SCALE-ARCH]. Octus adds a concrete evaluation lens: compare OCR/parser options on quality, speed and cost, and grade errors by severity rather than relying on character accuracy alone [RES-OCTUS-DOC-PIPELINE]. TDS's practical rule complements these examples: prefer the simplest architecture that works, use structure-first retrieval before embedding models, and invest in domain vocabulary before assuming a better embedding model will solve the problem [RES-TDS-DOC-INTEL].
 
+## Deep dive: architecture comparison and benchmark methodology
+
+Model selection should begin with a task decomposition, not a model shortlist. Decompose the workflow into capabilities—reading text, relating text to layout, normalizing values, deciding a field, routing uncertainty, generating explanations—and decide which capability each candidate must provide. Then test candidates on a frozen benchmark that mirrors the production distribution.
+
+### Comparing model families
+
+| Family | Typical inputs/outputs | Strengths | Limitations | Best-fit tasks |
+|---|---|---|---|---|
+| Token/sequence classifier | Tokens or text span -> labels/entities | Small, fast, cheap to serve; easy to quantify per token | Fixed label set; weak at variable field definitions; needs layout features separately | Document classification, fixed entity tagging on consistent templates |
+| Small encoder-decoder / sequence-to-sequence | Text or structured prompt -> short structured string | Predictable output length, can be fine-tuned on narrow transforms | Less flexible instruction following; sensitive to schema formatting | Normalization, fixed-field extraction, form reconstruction |
+| Decoder-only instruction SLM | Prompt + evidence -> JSON/text | Flexible field definitions, tool use, easy prompt iteration, can abstain | Higher latency/memory than tiny classifiers; schema errors; context limits | Variable field extraction, teacher-student distillation, routed hard cases |
+| Layout-aware document model | Text + coordinates (+ image) -> labels or structured output | Uses geometry; strong for tables, forms, key-value pairs | Page/image preprocessing; coordinate contract; model size and license constraints | Table binding, form fields, multi-column policies |
+| OCR-free vision-language document model | Page image -> structured text/JSON | Avoids brittle OCR pipeline for some layouts; handles visual elements | Less direct text/span traceability; higher latency; hallucination/scale trade-offs | Hard pages, low-quality scans, figure-heavy documents, candidate generation |
+| Cascade / routed system | Fast model first, teacher or specialized parser on failures | Cost/latency control; can combine strengths | More moving parts; routing thresholds need calibration; audit complexity | Production architectures where most traffic is easy and a minority is hard |
+
+Do not choose solely on the best overall benchmark score. A two-model cascade can beat a single larger model when 70–80% of traffic is simple and the remainder needs expensive reasoning. Conversely, a cascade adds two contracts to maintain and requires consistent routing metrics; it is not free.
+
+### Benchmark protocol
+
+A defensible benchmark has six parts:
+
+1. **Frozen task definition.** Pin task version, ontology release, output schema, field list, selection rules and evidence requirements. Freeze the parser output used by all candidates; otherwise you are comparing parsers as much as models.
+2. **Frozen evaluation set.** Use a held-out gold set with document-level and entity-level separation from training. Report its version and hash. Include negative cases, abstentions and conflicts, not only positive fields.
+3. **Slice definition.** Predefine slices before running: document family, page type (native/scan/rotated), table complexity, field type, language, length and risk tier. Record slice counts so a small slice is not over-interpreted.
+4. **Matched runtime.** Run all candidates with the same evidence, prompts where applicable, output schema, max output length and decoding settings. Measure latency on representative hardware with warm and cold caches noted.
+5. **Complete metrics.** Report per-field and per-document precision/recall/F1, exact match, evidence support, abstention rate, invalid-output rate, calibration (if confidence is available), p50/p95 latency, memory, and cost per accepted field. Break down by slice.
+6. **Decision rule written in advance.** For example: candidate passes only if it meets evidence-support ≥0.95 on high-impact fields, no slice falls below its baseline by more than two points, p95 latency ≤1.5s on target hardware, and license review is complete. Decide tie-breakers before seeing results.
+
+Use confidence intervals or bootstrap resampling for small evaluation sets. A two-point difference on 50 documents is not a selection signal, and repeatedly evaluating many candidates on the same test set turns it into a validation set through selection bias. Keep a small final holdout that is evaluated only for the final candidate decision.
+
+### Worked selection decision
+
+Suppose the benchmark yields these illustrative results on 64 packets (320 field decisions):
+
+| Candidate | Field F1 | Evidence support | Table slice | Scanned slice | p95 latency | Peak memory | License |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Token classifier | 0.84 | 0.90 | 0.72 | 0.74 | 220 ms | 1.2 GB | internal only |
+| Instruction SLM (4-bit) | 0.89 | 0.86 | 0.83 | 0.79 | 780 ms | 2.8 GB | commercial review |
+| Layout document model | 0.92 | 0.95 | 0.95 | 0.82 | 1250 ms | 6.8 GB | commercial review |
+| OCR-free model | 0.81 | 0.72 | 0.88 | 0.80 | 980 ms | 5.1 GB | commercial review |
+
+The layout model has the highest field F1 and evidence support, but memory/latency exclude it from a CPU-only eight-GB deployment if batched concurrency is required. The decision is therefore not “pick the highest F1”; it is a constrained choice. Options include:
+
+- **Quantize/distill the layout model** to fit memory and latency, then re-evaluate evidence support and table slices; quantization can shift errors on dense tables.
+- **Use the instruction SLM as primary** and route table-heavy or low-evidence fields to the layout model or teacher; this meets the constraint while preserving a quality path for hard cases.
+- **Keep the token classifier for clean templates** and route scanned/complex pages to a stronger model; only worthwhile if document classification is reliable and simple templates dominate volume.
+
+A written decision record should make the trade-off explicit:
+
+```yaml
+decisionId: msel-2026-12-21-02
+task: policy-field-extraction@2.1.0
+selectedArchitecture: routed
+primary: instruction-slm-small@4bit
+hardSliceRoute:
+  when: [table_complexity == high, low_ocr_confidence, evidence_support_fail]
+  to: layout-document-model
+fallbackPriority: [teacher, human_review]
+rejected:
+  - candidate: layout-document-model-as-primary
+    reason: p95_latency_exceeds_budget_and_memory_limit_for_concurrency
+  - candidate: token-classifier
+    reason: cannot_accept_variable_field_definition
+acceptance:
+  highImpactEvidenceSupport: ">= 0.95"
+  noSliceRegression: "> -0.02 vs baseline"
+  license: "pending-legal-review"
+evaluationSet: gold-2026-12-20
+```
+
+The license remains a gate, not a footnote. Model weights, training data, evaluation data, prompt text and generated outputs can each have separate terms. A candidate that cannot be used under the organisation's deployment and redistribution rules is not a candidate, regardless of benchmark score.
+
+### Benchmark implementation pitfalls
+
+- **Prompt mismatch:** giving one model few-shot examples and another zero-shot examples measures prompt engineering, not architecture. Freeze prompt templates and test prompt ablations as a separate experiment.
+- **Parser confound:** reusing cached parser outputs across candidates is essential; re-parsing per candidate introduces hidden variation.
+- **Output-token confound:** a model truncated at 256 tokens fails long JSON outputs while another gets 2,048; record max output length and truncation rate.
+- **Slice leakage:** putting the same packet's endorsement pages in both train and test splits inflates scores. Splitting by packet/entity is part of benchmark construction.
+- **Evidence shortcut:** a model may produce the right value but cite a page that only mentions the value elsewhere; validate passage-to-field alignment, not only quote existence.
+- **Cost laundering:** averaging latency over fast pages hides slow high-risk pages. Report p95/p99 and by-slice latency; a system that is fast on easy traffic but slow on every hard case may violate service-level objectives.
+- **Demo optimism:** comparing a fine-tuned candidate against an untuned baseline is not a model-family comparison. Always include the current production incumbent and a simple deterministic baseline where possible.
+
+### Production fit checklist
+
+Before pilot deployment, verify:
+
+- deployment target: CPU/GPU, memory, batching, concurrency, cold-start time;
+- license and data-processing terms reviewed for weights, training data and outputs;
+- tokenizer/context limits tested on the longest real packets, including table serialization overhead;
+- quantization/optimization evaluated on the same slices, not only average score;
+- fallback path defined and measured (teacher latency/cost, review capacity);
+- model version, parser version, prompt/template version and schema version pinned in every response;
+- observability for route mix, abstention, evidence failures and latency by slice;
+- a rollback candidate approved and deployable.
+
+A selection decision is genuinely complete only when the team can reproduce the benchmark from pinned artifacts and explain why every rejected candidate failed a stated criterion. The next chapter shows how the strongest teacher model can generate supervision for a smaller student without turning teacher outputs into unquestioned truth.
+
 ## Common mistakes and trade-offs
 
 - Comparing models on different prompts, parsers, or test sets.
