@@ -6,7 +6,7 @@ This repository is a technical book-production workspace. Making the repository 
 
 - The four volumes are technical drafts. Independent human editorial and technical approval remains pending.
 - The Markdown chapters, source catalog, claim register, examples, diagrams, and publishing tools are the authoritative working sources.
-- Files under `dist/` are generated editions. They must be rebuilt from the source tree; they are not edited manually.
+- Files under `dist/` and `books/ontology-kg-in-practice-series/shared/diagrams/build/` are generated build outputs. They must be rebuilt from the source tree, are excluded from Git, and are not edited manually.
 - A successful automated build establishes that the documented structural and format checks passed. It does not establish factual correctness, legal clearance, editorial approval, or permission to redistribute cited material.
 - This repository currently has no root-level `LICENSE`. Do not infer an open-source or open-content license from public visibility.
 
@@ -45,7 +45,7 @@ The workflow:
 - uploads the generated Markdown, HTML, EPUB, PDF, diagrams, and build reports as a workflow artifact;
 - retains each artifact for 30 days.
 
-Generated editions are deliberately **not committed back to the source branch**. This keeps Markdown and source assets authoritative, avoids bot-generated commit loops, and makes each artifact traceable to the workflow run and source commit. The existing `.github/workflows/release-books.yml` workflow rebuilds all four volumes when a `vMAJOR.MINOR.PATCH` tag (for example, `v0.1.0`) is pushed, then attaches the 16 PDF, EPUB, HTML, and Markdown editions to a GitHub Release with the same short version as its release title. The release version is passed to the publisher and displayed on each volume's first page alongside the build date. Manual dispatch retains the explicit `release_version` input for rebuilding an existing release. It removes non-publication assets from an existing release so obsolete optional assets do not remain alongside the current editions. A successful build does not itself constitute editorial, legal, or publication approval.
+Generated editions, rendered diagram derivatives, and build reports are deliberately **not committed to the source branch** (see `.gitignore`). This keeps Markdown, Graphviz `.dot` sources, and other source assets authoritative, avoids bot-generated commit loops, and makes each artifact traceable to the workflow run and source commit. The existing `.github/workflows/release-books.yml` workflow rebuilds all four volumes when a `vMAJOR.MINOR.PATCH` tag (for example, `v0.1.0`) is pushed, then attaches the 16 PDF, EPUB, HTML, and Markdown editions to a GitHub Release with the same short version as its release title. The release version is passed to the publisher and displayed on each volume's first page alongside the build date. Manual dispatch retains the explicit `release_version` input for rebuilding an existing release. It removes non-publication assets from an existing release so obsolete optional assets do not remain alongside the current editions. A successful build does not itself constitute editorial, legal, or publication approval.
 
 ## Suggested branch protection
 

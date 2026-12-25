@@ -1,0 +1,13 @@
+# IDE and editor files
+.idea/
+*.iml
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+
+# Generated publication and diagram artifacts (rebuilt by publishers/build_books.py)
+dist/
+books/ontology-kg-in-practice-series/shared/diagrams/build/
+examples/*/build/

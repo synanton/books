@@ -4,11 +4,11 @@ A practical, research-backed engineering series for building trustworthy, AI-rea
 
 This repository combines four technical volumes with standards and research references, source-grounded explanations, worked examples, Synanton case studies, and reproducible publication tooling. The publishing workspace also provides a foundation for the proposed **Ebook Agent Builder** in [`ebook_plan.md`](ebook_plan.md).
 
-> **Publication status:** [v0.8.0](https://github.com/synanton/books/releases/tag/v0.8.0) publishes all four volumes in PDF, EPUB, HTML, and Markdown (16 assets). The books remain technical drafts pending independent human editorial and technical approval. Volume III product status and quick starts are date-scoped research snapshots. This repository is a book-production workspace—not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
+> **Publication status:** [Latest release](https://github.com/synanton/books/releases/latest) publishes all four volumes in PDF, EPUB, HTML, and Markdown (16 assets). The books remain technical drafts pending independent human editorial and technical approval. Volume III product status and quick starts are date-scoped research snapshots. This repository is a book-production workspace—not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
 
 ## Latest publication
 
-**[v0.8.0 — 25 December 2026](https://github.com/synanton/books/releases/tag/v0.8.0)** contains four volumes and 16 downloadable editions: PDF, EPUB, HTML, and Markdown for each volume. The release was built from the tagged source commit and its publication validation passed. The editions are still technical drafts; see the [publication policy](PUBLICATION.md) for review and licensing requirements.
+**[Latest release](https://github.com/synanton/books/releases/latest)** contains four volumes and 16 downloadable editions: PDF, EPUB, HTML, and Markdown for each volume. The release was built from the tagged source commit and its publication validation passed. The editions are still technical drafts; see the [publication policy](PUBLICATION.md) for review and licensing requirements.
 
 ## What this project is for
 
@@ -31,7 +31,7 @@ The current publication is a standalone four-volume series. It is separate from 
 A progressive, standards-first tutorial organized into five parts: foundations and knowledge modeling; source evidence and semantic interpretation; identity, normalization, and validation; provenance, retrieval, and evaluation; and adaptation, evolution, and compositional graphs. It builds a small synthetic insurance knowledge product across 18 chapters.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-1-generic-demo/index.md)
-- [PDF](https://github.com/synanton/books/releases/download/v0.8.0/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.8.0/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.8.0/volume-1-from-documents-to-trustworthy-knowledge-graphs.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.8.0/volume-1-from-documents-to-trustworthy-knowledge-graphs.md)
+- [PDF](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.html) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-1-from-documents-to-trustworthy-knowledge-graphs.md)
 
 <details>
 <summary>Volume I at a glance</summary>
@@ -50,13 +50,13 @@ A progressive, standards-first tutorial organized into five parts: foundations a
 An evidence-disciplined engineering case study of the Synanton knowledge lifecycle. It examines component responsibilities, SCEP contracts, Ontony extraction and interpretation, GraphLab document graphs and projections, adapters, temporal behavior, security, retrieval, evaluation, and integration gaps.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-2-synanton/index.md)
-- [PDF](https://github.com/synanton/books/releases/download/v0.8.0/volume-2-from-documents-to-trusted-knowledge.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.8.0/volume-2-from-documents-to-trusted-knowledge.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.8.0/volume-2-from-documents-to-trusted-knowledge.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.8.0/volume-2-from-documents-to-trusted-knowledge.md)
+- [PDF](https://github.com/synanton/books/releases/latest/download/volume-2-from-documents-to-trusted-knowledge.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-2-from-documents-to-trusted-knowledge.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-2-from-documents-to-trusted-knowledge.html) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-2-from-documents-to-trusted-knowledge.md)
 
 <details>
 <summary>Volume II at a glance</summary>
 
 - 22 chapters and 17 diagrams. Generated word count and page count are refreshed by the build workflow.
-- Repository baselines and implementation maturity are recorded in [`dist/build-report.json`](dist/build-report.json) and [`knowledge-base/repository-status/status.json`](knowledge-base/repository-status/status.json).
+- Repository baselines and implementation maturity are recorded in [`knowledge-base/repository-status/status.json`](knowledge-base/repository-status/status.json); each CI build also produces `dist/build-report.json` as a workflow artifact.
 
 </details>
 
@@ -67,7 +67,7 @@ An evidence-disciplined engineering case study of the Synanton knowledge lifecyc
 A product-oriented, evidence-labelled field guide to the enterprise context ecosystem. It compares semantic layers, catalogs, ontologies, graphs, context engines, agent runtimes, and operational action models; gives each product an overview, pros/cons, limitations, quick-start path, and newcomer guidance; and connects everything to the synthetic Northstar labs.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/index.md)
-- [PDF](https://github.com/synanton/books/releases/download/v0.8.0/volume-3-enterprise-context-ecosystem.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.8.0/volume-3-enterprise-context-ecosystem.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.8.0/volume-3-enterprise-context-ecosystem.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.8.0/volume-3-enterprise-context-ecosystem.md)
+- [PDF](https://github.com/synanton/books/releases/latest/download/volume-3-enterprise-context-ecosystem.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-3-enterprise-context-ecosystem.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-3-enterprise-context-ecosystem.html) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-3-enterprise-context-ecosystem.md)
 
 <details>
 <summary>Volume III at a glance</summary>
@@ -88,7 +88,7 @@ A product-oriented, evidence-labelled field guide to the enterprise context ecos
 A practical engineering reference for Synanton's domain-adaptive document-intelligence capability: domain semantics, specialized SLM inference, large-model teacher supervision, expert review, versioned datasets, fine-tuning, distillation, evaluation, deterministic dispatch and corpus indexing, governed model releases, and production orchestration.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/index.md)
-- [PDF](https://github.com/synanton/books/releases/download/v0.8.0/volume-4-domain-adaptive-intelligence.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.8.0/volume-4-domain-adaptive-intelligence.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.8.0/volume-4-domain-adaptive-intelligence.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.8.0/volume-4-domain-adaptive-intelligence.md)
+- [PDF](https://github.com/synanton/books/releases/latest/download/volume-4-domain-adaptive-intelligence.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-4-domain-adaptive-intelligence.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-4-domain-adaptive-intelligence.html) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-4-domain-adaptive-intelligence.md)
 
 <details>
 <summary>Volume IV at a glance</summary>
@@ -122,7 +122,7 @@ Open the PDF or EPUB links above. The generated Markdown editions are also avail
 
 GitHub Actions validates relevant pull requests and rebuilds all four volumes after changes reach `main` using [`.github/workflows/build-books.yml`](.github/workflows/build-books.yml). The build workflow runs the Northstar companion labs, builds and validates all volumes, checks product registries and publication outputs, and retains the generated editions as 30-day workflow artifacts.
 
-To publish downloadable editions, create and push a version tag such as `v0.1.0`. The existing [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) workflow rebuilds all four volumes from that exact tagged commit, validates the exact expected volume/format pairs (16 files), prints the release version alongside the build date on each volume's first page, and attaches PDF, EPUB, HTML, and Markdown editions to a GitHub Release whose title matches the tag. It can also be manually dispatched with an explicit short `release_version` input to rebuild an existing release, and removes obsolete optional assets while preserving the publication files. Generated binaries are not committed to the source branch. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
+To publish downloadable editions, create and push a version tag such as `v0.1.0`. The existing [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) workflow rebuilds all four volumes from that exact tagged commit, validates the exact expected volume/format pairs (16 files), prints the release version alongside the build date on each volume's first page, and attaches PDF, EPUB, HTML, and Markdown editions to a GitHub Release whose title matches the tag. It can also be manually dispatched with an explicit short `release_version` input to rebuild an existing release, and removes obsolete optional assets while preserving the publication files. Generated publication files are not committed to the source branch; only the PDF, EPUB, HTML, and Markdown editions are published. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
 
 ### Rebuild the publications
 
@@ -136,7 +136,7 @@ The build script assembles all four volumes, renders diagrams, validates chapter
 
 **Build prerequisites:** Python 3, Pandoc, Graphviz, XeLaTeX, and Poppler utilities (`pdfinfo` and `pdftotext`). XeLaTeX is the sole PDF engine; LibreOffice is not used. The build date is injected into the publication metadata and the visible front matter on every build.
 
-For the exact generated file inventory, hashes, commands, validation coverage, and known limitations, see [`dist/BUILD.md`](dist/BUILD.md) and [`dist/build-report.json`](dist/build-report.json).
+The build writes the exact file inventory, hashes, commands, validation coverage, and known limitations to `dist/BUILD.md` and `dist/build-report.json`; both are excluded from Git and retained in the latest **Build books** workflow artifact.
 
 ### Run the Northstar enterprise context labs
 
@@ -216,7 +216,7 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 - EPUB validation is structural; EPUBCheck was not available when the recorded build was produced.
 - PDF checks cover page count and extractable text, not a guarantee of visual perfection on every renderer.
 - The generic capstone is intentionally small and synthetic; it demonstrates engineering controls, not a production insurance ontology.
-- The committed `dist/` reports and editions are generated snapshots, not live status. Treat them as stale after source or upstream changes; use the latest successful **Build books** workflow artifact for the current build, and refresh repository baselines before publication.
+- Generated files under `dist/` and `shared/diagrams/build/` are excluded from Git and are not live status. Use the latest successful **Build books** workflow artifact for the current build or the latest GitHub Release for published editions, and refresh repository baselines before publication.
 - The Ebook Agent Builder is a proposed direction in `ebook_plan.md`; autonomous source discovery, research orchestration, and book generation are not yet delivered as an agent runtime.
 
 ## Next engineering priorities
@@ -228,4 +228,4 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 
 ---
 
-**Build record:** [`dist/BUILD.md`](dist/BUILD.md) · **Machine-readable report:** [`dist/build-report.json`](dist/build-report.json) · **Build workflow:** [`.github/workflows/build-books.yml`](.github/workflows/build-books.yml) · **Release workflow:** [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) · **Original product plan:** [`ebook_plan.md`](ebook_plan.md)
+**Build workflow:** [`.github/workflows/build-books.yml`](.github/workflows/build-books.yml) · **Release workflow:** [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) · **Original product plan:** [`ebook_plan.md`](ebook_plan.md)

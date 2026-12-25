@@ -781,7 +781,7 @@ def main() -> int:
     # A successful build must publish only the editions produced by the current
     # VOLUMES configuration. Remove stale volume outputs left by renamed or
     # retired editions so release assembly cannot accidentally package them.
-    for pattern in ("volume-*.pdf", "volume-*.epub", "volume-*.html", "volume-*.docx", "volume-*.md"):
+    for pattern in ("volume-*.pdf", "volume-*.epub", "volume-*.html", "volume-*.md"):
         for stale_output in DIST.glob(pattern):
             stale_output.unlink()
     if not CSS.is_file():
