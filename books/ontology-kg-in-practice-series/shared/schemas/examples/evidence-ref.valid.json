@@ -1,0 +1,17 @@
+{
+  "documentId": "doc-00421",
+  "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "page": 1,
+  "quote": "Commercial General Liability | USD 2,500,000",
+  "bbox": [
+    300,
+    292,
+    540,
+    316
+  ],
+  "tableId": "p1-t1",
+  "row": 1,
+  "column": "limit",
+  "parserVersion": "pdf-layout-1.4.2",
+  "ocrConfidence": 0.97
+}

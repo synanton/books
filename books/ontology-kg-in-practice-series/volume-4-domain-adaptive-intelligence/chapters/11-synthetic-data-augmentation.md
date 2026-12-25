@@ -72,7 +72,7 @@ Each generated packet records its template, source gaps, transformations, and va
     "synthetic": true
   },
   "contentChecks": [
-    {"rule": "policyNumber regex PL-\d{4}", "result": "pass"},
+    {"rule": "policyNumber regex PL-\\d{4}", "result": "pass"},
     {"rule": "period end >= start", "result": "pass"},
     {"rule": "endorsement references covered policy", "result": "pass"},
     {"rule": "no real entity lookup match", "result": "pass"}
@@ -153,7 +153,7 @@ A synthetic generator should produce a manifest per document and a validation re
   "generator": "packet-synth-template@2.4",
   "template": "policy-schedule-2025-C",
   "variables": {
-    "policyNumber": {"pattern": "PL-\d{4}", "range": "synthetic-only"},
+    "policyNumber": {"pattern": "PL-\\d{4}", "range": "synthetic-only"},
     "periodStart": {"range": ["2025-01-01", "2027-01-01"], "constraint": "end=start+1year"},
     "coverageRows": {"min": 2, "max": 4, "mustInclude": ["Commercial General Liability"]}
   },

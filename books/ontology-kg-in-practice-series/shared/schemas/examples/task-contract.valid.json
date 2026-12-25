@@ -1,0 +1,20 @@
+{
+  "kind": "TaskContract",
+  "name": "policy-field-extraction",
+  "version": "2.1.0",
+  "ontologyRelease": "insurance-core:2026-04",
+  "outputSchema": "extraction-result@2.0.0",
+  "documentFamilies": [
+    "commercial-policy-packet"
+  ],
+  "fields": {
+    "coverageLimit": {
+      "concept": "insurance:coverageLimit",
+      "valueType": "Money",
+      "evidenceRequired": true,
+      "required": false,
+      "selectionRule": "row where coverage column equals Commercial General Liability",
+      "conflictRoute": "HUMAN_REVIEW"
+    }
+  }
+}

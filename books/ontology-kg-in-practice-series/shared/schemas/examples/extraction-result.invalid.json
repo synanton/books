@@ -1,0 +1,18 @@
+{
+  "documentId": "doc-00421",
+  "taskVersion": "2.1.0",
+  "ontologyRelease": "insurance-core:2026-04",
+  "candidates": [
+    {
+      "field": "coverageLimit",
+      "status": "PROBABLY_FOUND",
+      "evidence": [
+        {
+          "documentId": "doc-00421",
+          "page": 1,
+          "quote": "x"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "documentId": "doc-00421",
+  "taskVersion": "2.1.0",
+  "ontologyRelease": "insurance-core:2026-04",
+  "modelVersion": "policy-slm@4.2.0",
+  "parserVersion": "pdf-layout-1.4.2",
+  "candidates": [
+    {
+      "field": "coverageLimit",
+      "status": "FOUND",
+      "value": {
+        "amount": 2500000,
+        "currency": "USD"
+      },
+      "evidence": [
+        {
+          "documentId": "doc-00421",
+          "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "page": 1,
+          "quote": "Commercial General Liability | USD 2,500,000",
+          "bbox": [
+            300,
+            292,
+            540,
+            316
+          ],
+          "tableId": "p1-t1",
+          "row": 1,
+          "column": "limit",
+          "parserVersion": "pdf-layout-1.4.2",
+          "ocrConfidence": 0.97
+        }
+      ],
+      "confidence": 0.94,
+      "route": "ACCEPT",
+      "validatorResults": [
+        {
+          "name": "evidenceSpan",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

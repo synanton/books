@@ -197,7 +197,7 @@ The original model candidate below is schema-valid but semantically wrong becaus
   "status": "FOUND",
   "value": {"amount": 500000, "currency": "USD"},
   "evidence": [{"documentId": "doc-00421", "page": 1, "quote": "Property Damage | USD 500,000", "tableId": "p1-t1"}],
-  "modelVersion": "policy-slm-4.2.0"
+  "modelVersion": "policy-slm@4.2.0"
 }
 ```
 

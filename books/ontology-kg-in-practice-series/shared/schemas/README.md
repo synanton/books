@@ -12,4 +12,8 @@ Version changes must preserve old snapshots and be accompanied by compatibility 
 python3 -m json.tool evidence-ref.schema.json >/dev/null
 python3 -m json.tool task-contract.schema.json >/dev/null
 python3 -m json.tool extraction-result.schema.json >/dev/null
+python3 ../../../../publishers/schema_validation.py
+python3 ../../../../publishers/audit_volume4_consistency.py
 ```
+
+Canonical valid/invalid fixtures live in `examples/` and are checked in publisher tests. Schema evolution is tested for additive compatibility and breaking changes (new required fields, removed properties, narrowed enums, type changes).

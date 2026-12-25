@@ -223,7 +223,7 @@ Business concept: coverage limit for a commercial policy
   -> Ontology class: InsurancePolicy
   -> Property: coverageLimit (cardinality 0..1 per coverage type)
   -> Qualifier: coverageType = Commercial General Liability
-  -> Task field: coverage_limit_cgl
+  -> Task field: coverageLimit
   -> Typed value: Money { amount, currency }
   -> Evidence rule: quote must resolve to the CGL row in a coverage table
   -> Downstream decision: eligibility check compares limit >= underwriting threshold
