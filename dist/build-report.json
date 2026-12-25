@@ -5,8 +5,8 @@
   "release_version": null,
   "publication_status": "technical-draft",
   "human_approval": "pending",
-  "source_records": 77,
-  "diagram_sources": 72,
+  "source_records": 82,
+  "diagram_sources": 75,
   "product_records": 10,
   "product_status_checked_at": "2026-12-21",
   "repository_baselines": {
@@ -322,13 +322,13 @@
         },
         "epub": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub",
-          "bytes": 196917,
-          "sha256": "fb3ca36eb8c650f850c76110d1591d6516c80f0fa863fc31beef94c14d9fb688"
+          "bytes": 196918,
+          "sha256": "dc8dbd146913d76705799cc21ec327bf0fc2c2485d015a7c8c55d86937940e0b"
         },
         "pdf": {
           "path": "dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf",
-          "bytes": 719934,
-          "sha256": "c7068b4040bc138f16647579a63e88ac82ad9c5cf6782762ac1e715d6899a7a1"
+          "bytes": 719936,
+          "sha256": "a68db78e3eecfb157d5889dfc3bd8043eeff79b270b87718a1bfba049514896b"
         }
       },
       "validation": {
@@ -636,12 +636,12 @@
         "epub": {
           "path": "dist/volume-2-from-documents-to-trusted-knowledge.epub",
           "bytes": 253814,
-          "sha256": "55b40ef458246597d959dec2b5f6a2cd0652ecaf380e7eea4654488cd10a80f3"
+          "sha256": "cb05e453c93a35427aea7e80c05cc80a52c2b3d08d551d8fb2fd32dee0ed202e"
         },
         "pdf": {
           "path": "dist/volume-2-from-documents-to-trusted-knowledge.pdf",
-          "bytes": 951425,
-          "sha256": "e8cdad9f5b6bf8ec528c02cb3df80b2c6ad3f9c4356557f2b2fc18f600d7f193"
+          "bytes": 951436,
+          "sha256": "52aaa3c47b189a2231ed32b5e4901f98104a6ea8a66d28efdce071a5d4049d8f"
         }
       },
       "validation": {
@@ -981,12 +981,12 @@
         "epub": {
           "path": "dist/volume-3-enterprise-context-ecosystem.epub",
           "bytes": 306274,
-          "sha256": "6cbab42b6833b78c57937f1cec46b78ea28dd92bf5adc043dbf7f56c20f9695e"
+          "sha256": "4801279736c42ef18b07dc3948256c0e710f9e9d86e3778b21af2521ad3c3e2d"
         },
         "pdf": {
           "path": "dist/volume-3-enterprise-context-ecosystem.pdf",
-          "bytes": 993729,
-          "sha256": "a0427115ae5e56692cb745b6c9d9f4228728df702f7b1b289fc4cfa14685eef3"
+          "bytes": 993728,
+          "sha256": "884dcf2b439f965fee173e134795ac88020ae2e866034c8b467606958625a8f3"
         }
       },
       "validation": {
@@ -1000,18 +1000,22 @@
     "volume-4-domain-adaptive-intelligence": {
       "title": "Domain Adaptive Intelligence",
       "subtitle": "Engineering Domain-Specific Document Intelligence with Specialized Models, Expert Feedback, and Controlled Learning",
-      "chapter_count": 19,
-      "diagram_count": 19,
+      "chapter_count": 20,
+      "diagram_count": 22,
       "chapters": [
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/01-domain-adaptive-intelligence.md",
-          "lines": 275,
+          "lines": 283,
           "citation_ids": [
             "CE-REPO",
             "GL-REPO",
             "ON-REPO",
+            "RES-DOCPARSING-SURVEY-2026",
+            "RES-DOCUSIGN-SCALE-ARCH",
             "RES-DOCUSIGN-SLM",
+            "RES-OCTUS-DOC-PIPELINE",
             "RES-SNORKEL-DISTILL",
+            "RES-TDS-DOC-INTEL",
             "STD-NIST-GENAI",
             "SYN-MATURITY"
           ],
@@ -1019,18 +1023,23 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/02-documents-as-multimodal-evidence.md",
-          "lines": 228,
+          "lines": 235,
           "citation_ids": [
+            "RES-DOCPARSING-SURVEY-2026",
             "RES-DONUT",
             "RES-LAYOUTLMV3",
-            "RES-SLIMDOC"
+            "RES-OCTUS-DOC-PIPELINE",
+            "RES-SLIMDOC",
+            "RES-TDS-DOC-INTEL"
           ],
           "errors": []
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/03-ontology-and-task-contracts.md",
-          "lines": 233,
+          "lines": 239,
           "citation_ids": [
+            "RES-DOCUSIGN-CUSTOM-EXTRACTIONS",
+            "RES-TDS-DOC-INTEL",
             "STD-JSONLD",
             "STD-OWL2",
             "STD-RDF",
@@ -1040,36 +1049,46 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/04-parsing-and-normalization-pipeline.md",
-          "lines": 218,
+          "lines": 226,
           "citation_ids": [
+            "RES-DOCPARSING-SURVEY-2026",
+            "RES-DOCUSIGN-SCALE-ARCH",
             "RES-DONUT",
-            "RES-LAYOUTLMV3"
+            "RES-LAYOUTLMV3",
+            "RES-OCTUS-DOC-PIPELINE",
+            "RES-TDS-DOC-INTEL"
           ],
           "errors": []
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/05-schema-guided-extraction.md",
-          "lines": 190,
+          "lines": 196,
           "citation_ids": [
+            "RES-DOCUSIGN-CUSTOM-EXTRACTIONS",
             "RES-EDC-2024",
+            "RES-OCTUS-DOC-PIPELINE",
             "STD-OPENAPI"
           ],
           "errors": []
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/06-choosing-specialized-slms.md",
-          "lines": 172,
+          "lines": 180,
           "citation_ids": [
+            "RES-DOCPARSING-SURVEY-2026",
+            "RES-DOCUSIGN-SCALE-ARCH",
             "RES-DOCUSIGN-SLM",
             "RES-DONUT",
             "RES-LAYOUTLMV3",
-            "RES-SLIMDOC"
+            "RES-OCTUS-DOC-PIPELINE",
+            "RES-SLIMDOC",
+            "RES-TDS-DOC-INTEL"
           ],
           "errors": []
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/07-large-models-as-teachers.md",
-          "lines": 195,
+          "lines": 200,
           "citation_ids": [
             "RES-DOCUSIGN-SLM",
             "RES-SNORKEL-DISTILL"
@@ -1078,17 +1097,22 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/08-programmatic-labeling.md",
-          "lines": 186,
+          "lines": 193,
           "citation_ids": [
-            "RES-SNORKEL-PROGRAMMATIC"
+            "RES-DOCUSIGN-CUSTOM-EXTRACTIONS",
+            "RES-DOCUSIGN-SLM",
+            "RES-SNORKEL-PROGRAMMATIC",
+            "RES-TDS-DOC-INTEL"
           ],
           "errors": []
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/09-human-review-active-learning.md",
-          "lines": 223,
+          "lines": 229,
           "citation_ids": [
             "RES-DATASHEETS",
+            "RES-DOCUSIGN-CUSTOM-EXTRACTIONS",
+            "RES-DOCUSIGN-SLM",
             "RES-SNORKEL-PROGRAMMATIC",
             "STD-NIST-GENAI"
           ],
@@ -1096,27 +1120,32 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/10-dataset-engineering-lineage.md",
-          "lines": 200,
+          "lines": 207,
           "citation_ids": [
             "RES-DATASHEETS",
+            "RES-DOCUSIGN-CUSTOM-EXTRACTIONS",
+            "RES-DOCUSIGN-SLM",
+            "RES-TDS-DOC-INTEL",
             "STD-PROV-O"
           ],
           "errors": []
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/11-synthetic-data-augmentation.md",
-          "lines": 191,
+          "lines": 196,
           "citation_ids": [
             "RES-DATASHEETS",
+            "RES-DOCUSIGN-CUSTOM-EXTRACTIONS",
             "RES-DONUT"
           ],
           "errors": []
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/12-fine-tuning-methods.md",
-          "lines": 190,
+          "lines": 195,
           "citation_ids": [
             "DOC-HF-PEFT",
+            "RES-DOCUSIGN-SLM",
             "RES-LORA",
             "RES-QLORA"
           ],
@@ -1124,7 +1153,7 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/13-knowledge-distillation.md",
-          "lines": 166,
+          "lines": 171,
           "citation_ids": [
             "RES-DOCUSIGN-SLM",
             "RES-SLIMDOC",
@@ -1134,19 +1163,27 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/14-evaluation-and-error-analysis.md",
-          "lines": 193,
+          "lines": 202,
           "citation_ids": [
             "DOC-MLFLOW-EVAL",
+            "RES-DOCPARSING-SURVEY-2026",
+            "RES-DOCUSIGN-CUSTOM-EXTRACTIONS",
+            "RES-DOCUSIGN-SLM",
+            "RES-OCTUS-DOC-PIPELINE",
             "RES-RAGAS",
+            "RES-TDS-DOC-INTEL",
             "STD-NIST-GENAI"
           ],
           "errors": []
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/15-model-registry-release-management.md",
-          "lines": 212,
+          "lines": 219,
           "citation_ids": [
             "DOC-MLFLOW-REGISTRY",
+            "RES-DOCUSIGN-SLM",
+            "RES-OCTUS-DOC-PIPELINE",
+            "RES-TDS-DOC-INTEL",
             "STD-NIST-GENAI",
             "STD-PROV-O"
           ],
@@ -1154,43 +1191,78 @@
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/16-inference-routing-fallback-economics.md",
-          "lines": 199,
+          "lines": 206,
           "citation_ids": [
             "DOC-MLFLOW-EVAL",
+            "RES-DOCUSIGN-SCALE-ARCH",
             "RES-DOCUSIGN-SLM",
+            "RES-OCTUS-DOC-PIPELINE",
+            "RES-TDS-DOC-INTEL",
             "STD-NIST-GENAI"
           ],
           "errors": []
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/17-drift-and-periodic-learning.md",
-          "lines": 196,
+          "lines": 204,
           "citation_ids": [
             "DOC-MLFLOW-REGISTRY",
+            "RES-DOCUSIGN-CUSTOM-EXTRACTIONS",
+            "RES-DOCUSIGN-SLM",
+            "RES-OCTUS-DOC-PIPELINE",
+            "RES-TDS-DOC-INTEL",
             "STD-NIST-GENAI"
           ],
           "errors": []
         },
         {
           "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/18-security-privacy-responsible-adaptation.md",
-          "lines": 193,
+          "lines": 200,
           "citation_ids": [
             "DOC-MLFLOW-REGISTRY",
             "RES-DATASHEETS",
+            "RES-DOCUSIGN-SLM",
+            "RES-OCTUS-DOC-PIPELINE",
+            "RES-TDS-DOC-INTEL",
             "STD-NIST-GENAI",
             "STD-PROV-O"
           ],
           "errors": []
         },
         {
-          "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/19-adaptive-insurance-capstone.md",
-          "lines": 327,
+          "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/19-deterministic-dispatch-corpus-intelligence.md",
+          "lines": 326,
+          "citation_ids": [
+            "CE-REPO",
+            "DOC-MLFLOW-EVAL",
+            "GL-REPO",
+            "ON-REPO",
+            "RES-DOCPARSING-SURVEY-2026",
+            "RES-DOCUSIGN-CUSTOM-EXTRACTIONS",
+            "RES-DOCUSIGN-SCALE-ARCH",
+            "RES-DOCUSIGN-SLM",
+            "RES-OCTUS-DOC-PIPELINE",
+            "RES-TDS-DOC-INTEL",
+            "STD-NIST-GENAI",
+            "STD-PROV-O",
+            "SYN-MATURITY"
+          ],
+          "errors": []
+        },
+        {
+          "file": "books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/chapters/20-adaptive-insurance-capstone.md",
+          "lines": 336,
           "citation_ids": [
             "CE-REPO",
             "DOC-MLFLOW-REGISTRY",
             "GL-REPO",
             "ON-REPO",
+            "RES-DOCPARSING-SURVEY-2026",
+            "RES-DOCUSIGN-CUSTOM-EXTRACTIONS",
+            "RES-DOCUSIGN-SCALE-ARCH",
             "RES-DOCUSIGN-SLM",
+            "RES-OCTUS-DOC-PIPELINE",
+            "RES-TDS-DOC-INTEL",
             "STD-NIST-GENAI",
             "SYN-MATURITY"
           ],
@@ -1198,15 +1270,15 @@
         }
       ],
       "local_link_failures": [],
-      "word_count_markdown": 30323,
+      "word_count_markdown": 38258,
       "pdf_engine": "pandoc+xelatex",
       "pdf": {
         "Title": "Domain Adaptive Intelligence",
-        "Pages": "124",
+        "Pages": "143",
         "Page size": "595.28 x 841.89 pts (A4)",
         "raster_images": 0,
-        "figure_captions": 19,
-        "extracted_characters": 314180
+        "figure_captions": 21,
+        "extracted_characters": 394189
       },
       "commands": [
         "pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_bare_uris --toc --toc-depth=2 --metadata=lang:en --lua-filter=/home/aminin/workspace/synanton/books/publishers/diagram-filter.lua --standalone --embed-resources --css=/home/aminin/workspace/synanton/books/publishers/book.css --output=/home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.html /home/aminin/workspace/synanton/books/dist/volume-4-domain-adaptive-intelligence.md",
@@ -1216,23 +1288,23 @@
       "files": {
         "markdown": {
           "path": "dist/volume-4-domain-adaptive-intelligence.md",
-          "bytes": 250237,
-          "sha256": "f4e5f1bbef2660696c2937f300d314042be1961f63282b8dffc2546875a837d5"
+          "bytes": 319321,
+          "sha256": "4df6164c6d8ac880ae5f3ea45e842c29921ba197b00db6a5a3789118270a76da"
         },
         "html": {
           "path": "dist/volume-4-domain-adaptive-intelligence.html",
-          "bytes": 957723,
-          "sha256": "6d1c2d9136ac23d5c5a2ca9ac847b458453a7c7318c7ca06f7b462d94f6ac350"
+          "bytes": 1117491,
+          "sha256": "11636926d1e01e6fbbc4fa26c12140be00d5392b395dbc967650bf287e037418"
         },
         "epub": {
           "path": "dist/volume-4-domain-adaptive-intelligence.epub",
-          "bytes": 204341,
-          "sha256": "1d778452809feb3694cf9084877c31e0a92055887e9b766e49a6a606e6f06d0a"
+          "bytes": 248094,
+          "sha256": "ca28f4c5b198023744ce8e27b0cfb8365260a8ee7393b93c1dec5a9c56e0bcaf"
         },
         "pdf": {
           "path": "dist/volume-4-domain-adaptive-intelligence.pdf",
-          "bytes": 571378,
-          "sha256": "801b28e3edc14ffbca3bc1ecf329add4eb57b4bc02caa84060b526a4ec378ce5"
+          "bytes": 705886,
+          "sha256": "b4754a5563709b6ab039933a6a10f73935dd6c8b4fc51ebd09d4f2b183f3b822"
         }
       },
       "validation": {

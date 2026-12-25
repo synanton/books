@@ -18,6 +18,7 @@
 ```bash
 cd examples/domain-adaptive-insurance
 python3 run_lifecycle.py
+python3 run_dispatch_lab.py
 python3 run_demo.py
 python3 -m unittest discover -s tests -v
 ```
@@ -26,7 +27,8 @@ python3 -m unittest discover -s tests -v
 
 - `run_lifecycle.py` exits 0 and writes `build/lifecycle/01_slm_candidates.jsonl` through `08_service_response.json` plus `lifecycle_manifest.json`.
 - `run_demo.py` exits 0 and writes `build/report.json`.
-- `unittest` discovers and passes 12 tests: 6 fixture tests (evidence, conflict routing, teacher/review separation, splits, evaluation/release) and 6 lifecycle tests (complete cycle, teacher boundary, review authority/evidence, dataset leakage/version pins, evaluation/promotion gates, evidence-chain links).
+- `run_dispatch_lab.py` exits 0 and writes `build/dispatch/report.json`, covering SQL-first count routing, structure-first document retrieval with citations, auditable abstention, table-failure severity, custom-field TFA and cost per correct decision.
+- `unittest` discovers and passes 19 tests: 6 fixture tests, 6 lifecycle tests and 7 deterministic-dispatch tests.
 - Exact counts and artifact hashes are preserved in `build/report.json` and `build/lifecycle/lifecycle_manifest.json`.
 
 ## Limitations

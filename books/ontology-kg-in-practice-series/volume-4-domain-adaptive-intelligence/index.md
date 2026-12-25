@@ -4,7 +4,7 @@
 
 ## Overview
 
-This volume is the engineering reference for Synanton's domain-adaptive document-intelligence capability: it defines how systems progressively learn to interpret domain-specific documents while keeping source evidence, teacher proposals, human adjudication, dataset versions, evaluation, and model promotion distinct. It covers source preservation, multimodal parsing, ontology and task contracts, schema-guided extraction, SLMs, teacher supervision, programmatic labeling, human review, dataset engineering, synthetic augmentation, PEFT, distillation, evaluation, model governance, inference routing, drift monitoring, and responsible adaptation.
+This volume is the engineering reference for Synanton's domain-adaptive document-intelligence capability: it defines how systems progressively learn to interpret domain-specific documents while keeping source evidence, teacher proposals, human adjudication, dataset versions, evaluation, and model promotion distinct. It covers source preservation, multimodal parsing, ontology and task contracts, schema-guided extraction, SLMs, teacher supervision, programmatic labeling, human review, dataset engineering, synthetic augmentation, PEFT, distillation, evaluation, model governance, inference routing, deterministic dispatch and corpus indexing, production orchestration, drift monitoring, and responsible adaptation.
 
 The continuous case study is commercial insurance policy and endorsement processing. The patterns also apply to legal contracts, financial filings, healthcare administration, technical documentation, and procurement.
 
@@ -80,22 +80,34 @@ Immutable source -> multimodal parsing -> ontology + task contract
 16. [Inference Routing, Fallback, and Operational Economics](chapters/16-inference-routing-fallback-economics.md)
 17. [Drift Detection and Periodic Fine-Tuning](chapters/17-drift-and-periodic-learning.md)
 18. [Security, Privacy, and Responsible Domain Adaptation](chapters/18-security-privacy-responsible-adaptation.md)
-19. [End-to-End Capstone: An Adaptive Insurance Document Service](chapters/19-adaptive-insurance-capstone.md)
+19. [Deterministic Dispatch, Corpus Indexing, and Production Document Intelligence](chapters/19-deterministic-dispatch-corpus-intelligence.md)
+20. [End-to-End Capstone: An Adaptive Insurance Document Service](chapters/20-adaptive-insurance-capstone.md)
 
 ## Reading paths
 
-- **Architects:** Chapters 1–3, 6, and 14–18.
-- **ML engineers:** Chapters 6–17, with Chapter 3 for semantic contracts.
-- **Document engineers:** Chapters 2–5, 9, 14, and 18.
-- **Domain experts:** Chapters 1, 3, 7–11, 14, and 17–18.
+- **Architects:** Chapters 1–3, 6, and 14–20.
+- **ML engineers:** Chapters 6–17, with Chapter 3 for semantic contracts and Chapter 19 for deterministic dispatch boundaries.
+- **Document engineers:** Chapters 2–5, 9, 14, 18, 19, and 20.
+- **Domain experts:** Chapters 1, 3, 7–11, 14, and 17–20.
 
 
 ## Companion fixtures
 
-The synthetic fixtures include a complete runnable lifecycle check (`run_lifecycle.py`) from SLM extraction through teacher escalation, human adjudication, versioned dataset, fine-tuning candidate, frozen-gold evaluation, and model promotion.
+The synthetic fixtures include a complete runnable lifecycle check (`run_lifecycle.py`), deterministic dispatch/corpus/custom-field/TFA/cost checks (`run_dispatch_lab.py`), and fixture verification (`run_demo.py`).
 
 
 The offline synthetic capstone fixtures for this volume live in [`examples/domain-adaptive-insurance/`](../../../examples/domain-adaptive-insurance/README.md). They cover the `doc-00421` packet, evidence resolution, high-impact conflict routing, silver/gold teacher-review separation, dataset leakage checks, evaluation gates, and registry rollback.
+
+## Industry evidence and source map
+
+Volume IV combines four kinds of external evidence, labelled distinctly:
+
+- **Vendor-reported engineering cases:** DocuSign's small-model, scale-architecture and custom-extraction posts, plus Octus's CreditAI ingestion pipeline. These describe real production engineering practices and reported outcomes, but are vendor-authored and context-specific.
+- **Practitioner synthesis and opinion:** Angela and Kezhan Shi's *Enterprise Document Intelligence* series (Towards Data Science). It supplies useful four-brick, dispatch, relational-index and evaluation patterns; its positions are opinionated and not peer-reviewed.
+- **Research and survey material:** document parsing research, LayoutLMv3, Donut, SlimDoc, LoRA, QLoRA, Datasheets for Datasets, RAGAS, and the arXiv:2410.21169v5 document-parsing survey. Findings stay scoped to their reported tasks, datasets and versions.
+- **Standards and project documentation:** NIST AI 600-1, W3C semantic/provenance standards, OpenAPI/MCP specifications, MLflow and PEFT documentation.
+
+Claims drawn from vendor blogs are labelled vendor-reported; practitioner-series positions are labelled as practitioner guidance; the survey is treated as a research synthesis rather than a normative standard. Product figures such as throughput, cost ratios, recall gains or acceptance rates are not universal constants. The book's synthetic Northstar fixtures and lifecycle checks are the reproducible test evidence; external case studies provide architectural background and hypotheses to validate locally.
 
 ## Editorial and evidence notes
 

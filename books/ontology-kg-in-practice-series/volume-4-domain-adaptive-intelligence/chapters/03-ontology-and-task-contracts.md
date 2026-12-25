@@ -206,6 +206,10 @@ Bump versions according to impact:
 
 A compatibility test compares old and new contracts on the same packet; it reports fields added, removed, type-changed, or meaning-changed. If a model emits an old field and the task contract removed it, reject rather than silently drop; if a required new field is missing, route to retry/review. Store ontology RDF/OWL or JSON-LD artifacts with their release identifier and checksum so the task contract can resolve concepts deterministically [STD-RDF] [STD-OWL2] [STD-JSONLD].
 
+## Definition refinement and curated relational ontology
+
+DocuSign's custom-extraction experience illustrates why a loose field definition is not yet a contract. A user might describe "Discount" as "a price reduction"; that phrasing leaves scope, units and exclusions unresolved. DocuSign reports an AI-assisted rewrite utility that validates and expands the user's definition, user-highlighted value/context examples that anchor extraction, and strict type/dropdown constraints that force deterministic outputs [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. This is a practical form of task-contract authoring. Separately, TDS argues that for many enterprise retrieval tasks an expert's vocabulary and routing knowledge are best captured as a small set of curated relational tables—cascade rules, concept keywords, concept relations, doctype routing and nomenclature—rather than an LLM-extracted knowledge graph [RES-TDS-DOC-INTEL]. The two approaches are compatible: use a lightweight curated contract for operational routing and dictionary/test rules, and use a formal ontology release when shared semantics, constraints or cross-domain inference justify it.
+
 ## Common mistakes and trade-offs
 
 - Reusing the same enum for model status and review disposition; they mean different things.
@@ -231,3 +235,5 @@ The ontology tells you what concepts mean; the task contract tells you what to e
 - **[STD-OWL2]** W3C, "OWL 2 Web Ontology Language Document Overview," https://www.w3.org/TR/owl2-overview/ (normative standard).
 - **[STD-SHACL]** W3C, "Shapes Constraint Language (SHACL)," https://www.w3.org/TR/shacl/ (normative standard).
 - **[STD-RDF]** W3C, "RDF 1.1 Concepts and Abstract Syntax," https://www.w3.org/TR/rdf11-concepts/ (normative standard).
+- **[RES-DOCUSIGN-CUSTOM-EXTRACTIONS]** DocuSign AI Team, "Turning a Loose Field Definition Into a Reliable Contract Extraction," vendor engineering blog, 2026, https://www.docusign.com/blog/how-docusign-enables-custom-extractions (vendor-reported).
+- **[RES-TDS-DOC-INTEL]** Angela Shi and Kezhan Shi, "Enterprise Document Intelligence: A Series on Building RAG Brick by Brick, from Minimal to Corpus scale," Towards Data Science, May 2026, https://towardsdatascience.com/document-intelligence-a-series-on-building-rag-brick-by-brick-from-minimal-to-corpus-scale/ (practitioner series; local snapshot reviewed).

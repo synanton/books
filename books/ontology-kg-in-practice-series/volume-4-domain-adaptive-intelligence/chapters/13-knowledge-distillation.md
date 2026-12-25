@@ -140,6 +140,10 @@ doc-00422,policyNumber,large-model-x,extract-with-ontology@3.2,pass,gold-reviewe
 
 The student's training target must match its runtime output contract. If the student emits `field`, `status`, `value`, and `evidence` JSONL, train/evaluate on that structure—not on a long free-form teacher rationale. If you use soft-logit distillation, record teacher logits/probability availability and the loss temperature; if using hard-label pseudo-labeling, say so in the report and do not claim logit-level transfer. Evaluate evidence support separately because a student can imitate a teacher's value while failing to copy its evidence span. Add a teacher-cost vs student-cost comparison and a slice error-inheritance table to the report; these are the facts a deployment owner needs to decide whether distillation is worth the risk.
 
+## A vendor-reported production comparison
+
+DocuSign reports two different comparisons that are worth keeping separate. Against its teacher, the fine-tuned student was described as trailing by about 1 F1 percentage point while costing roughly one hundredth and running at about a quarter of the latency. Against the non-fine-tuned frontier model it replaced in production, the vendor reports roughly one twentieth of the cost, about eight times throughput, a 7-percentage-point accuracy gain and roughly half the inference time, while retiring a custom post-processing patch [RES-DOCUSIGN-SLM]. These are vendor-reported production results on DocuSign's corpus and should be labelled as such; the right lesson is the comparison methodology, not the numbers. A credible distillation report compares both against the teacher and against the previous production baseline, identifies what changed (teacher prompts, student unified prompt, training data, SFT/RFT stage) and verifies that safety/evidence gates did not regress. It should also record teacher and student licensing and data-use constraints.
+
 ## Common mistakes and trade-offs
 
 - Calling pseudo-labeling "distillation" and expecting logit-level benefits without logits.
@@ -164,3 +168,4 @@ Distillation can transfer useful behavior from a large teacher to a smaller stud
 - **[RES-DOCUSIGN-SLM]** DocuSign, "How a Small Model Learned to Do a Large Model's Job at DocuSign's Scale," vendor engineering case study, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (retrieved 2026-12-24; vendor-reported).
 - **[RES-SLIMDOC]** SlimDoc, "SlimDoc: lightweight distillation of document transformer models," International Journal on Document Analysis and Recognition, https://link.springer.com/article/10.1007/s10032-025-00542-w (retrieved 2026-12-24; primary research).
 - **[RES-SNORKEL-DISTILL]** Snorkel AI, "Two approaches to distill LLMs for better enterprise value," vendor research case study, https://snorkel.ai/blog/two-approaches-to-distilling-llms-for-better-enterprise-value/ (retrieved 2026-12-24; vendor-reported).
+

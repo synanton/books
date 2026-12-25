@@ -1,0 +1,79 @@
+{
+  "curatedOntology": {
+    "cascadeRules": [
+      {"ruleId": "CR-01", "when": "docType=commercial-policy-packet", "ask": ["policyNumber", "effectiveYear", "region", "cglLimitUsd"]}
+    ],
+    "conceptKeywords": [
+      {"concept": "coverageLimit", "terms": ["commercial general liability limit", "CGL limit", "general liability limit"]},
+      {"concept": "floodExclusion", "terms": ["flood damage", "flood exclusion"]}
+    ],
+    "conceptRelations": [
+      {"from": "policy", "relation": "hasCoverage", "to": "coverageLimit"}
+    ],
+    "doctypeRouting": [
+      {"docType": "commercial-policy-packet", "handler": "policy-pipeline-v2"}
+    ],
+    "nomenclature": [
+      {"raw": "CGL", "canonical": "commercialGeneralLiability"}
+    ]
+  },
+  "corpusIndex": [
+    {"fileId": "doc-00421", "fileName": "policy_packet.pdf", "docType": "commercial-policy-packet", "effectiveYear": 2026, "region": "EMEA", "policyNumber": "PL-2048", "cglLimitUsd": 2500000, "keywords": ["commercial general liability", "flood exclusion", "flood damage", "property damage"], "sourceHash": "9b1e...c72a"},
+    {"fileId": "doc-00422", "fileName": "endorsement.pdf", "docType": "policy-endorsement", "effectiveYear": 2026, "region": "EMEA", "policyNumber": "PL-2048", "cglLimitUsd": null, "keywords": ["endorsement", "flood exclusion", "location zone"], "sourceHash": "1c4a...08be"},
+    {"fileId": "doc-00423", "fileName": "policy_packet_2027.pdf", "docType": "commercial-policy-packet", "effectiveYear": 2027, "region": "EMEA", "policyNumber": "PL-2049", "cglLimitUsd": 1800000, "keywords": ["commercial general liability", "renewal"], "sourceHash": "77de...1f02"}
+  ],
+  "parsedDocs": {
+    "doc-00421": {
+      "parsingMethod": "text-layer+layout-v1.4.2",
+      "pages": [
+        {"page": 1, "lines": ["POLICY SCHEDULE", "Policy Number: PL-2048", "Policy Period: 2026-01-01 to 2026-12-31", "Commercial General Liability | USD 2,500,000"], "table": {"tableId": "p1-t1", "header": ["Coverage", "Limit"], "rows": [["Commercial General Liability", "USD 2,500,000"], ["Property Damage", "USD 500,000"]]}},
+        {"page": 2, "lines": ["ENDORSEMENTS", "Endorsement END-7: Flood damage is excluded for locations outside Zone X."]}
+      ]
+    }
+  },
+  "questions": [
+    {"questionId": "q-count-001", "text": "How many EMEA commercial policies effective in 2026 have a commercial general liability limit above USD 1,000,000?", "role": "underwriter", "regionScope": "EMEA"},
+    {"questionId": "q-doc-002", "text": "Which policy document states flood damage is excluded?", "role": "underwriter", "regionScope": "EMEA"},
+    {"questionId": "q-none-003", "text": "Which EMEA policy contains a cyber exclusion?", "role": "underwriter", "regionScope": "EMEA"}
+  ],
+  "customField": {
+    "field": "earlyTerminationPenalty",
+    "looseDefinition": "a fee if the customer ends the contract early",
+    "refinedSpec": {
+      "description": "Monetary charge stated in the agreement for early termination before the stated end date; report currency and any stated cap; do not infer if absent.",
+      "type": "money",
+      "required": false,
+      "evidenceRequired": true,
+      "scope": "policy or endorsement page that states an early termination charge",
+      "abstainWhen": ["no explicit early-termination charge is stated", "amount or currency is ambiguous"]
+    },
+    "examples": [
+      {"value": {"amount": 5000, "currency": "USD"}, "context": "Early termination fee: USD 5,000 payable if Customer terminates before the Initial Term end date."}
+    ],
+    "tfa": [
+      {"documentId": "doc-00421", "modelOutput": null, "humanCorrected": null, "status": "NOT_FOUND"},
+      {"documentId": "doc-00422", "modelOutput": {"amount": 5000, "currency": "USD"}, "humanCorrected": {"amount": 5000, "currency": "USD"}, "status": "FOUND"}
+    ]
+  },
+  "tableFailureCases": [
+    {"caseId": "TF-01", "category": "table_cell_numeric", "description": "Misread digit in limit amount", "severity": "HIGH", "expectedBlock": true},
+    {"caseId": "TF-02", "category": "table_structure", "description": "Table flattened into a single line", "severity": "HIGH", "expectedBlock": true},
+    {"caseId": "TF-03", "category": "table_completeness", "description": "Dropped table header row", "severity": "HIGH", "expectedBlock": true},
+    {"caseId": "TF-04", "category": "formatting", "description": "Spurious symbol in date", "severity": "HIGH", "expectedBlock": true},
+    {"caseId": "TF-05", "category": "formatting", "description": "Garbled non-critical word", "severity": "LOW", "expectedBlock": false}
+  ],
+  "costModel": {
+    "documents": 10000,
+    "ocrCostPerPage": 0.0005,
+    "pagesPerDocument": 4,
+    "smallModelCostPerDocument": 0.004,
+    "frontierModelCostPerDocument": 0.12,
+    "reviewCostPerItem": 0.50,
+    "expectedReviewItemsPerDocument": 0.02,
+    "routing": {
+      "sql_filter": {"costPerQuestion": 0.001, "correctnessRate": 1.0},
+      "small_model": {"costPerDocument": 0.004, "correctnessRate": 0.93},
+      "frontier": {"costPerDocument": 0.12, "correctnessRate": 0.97}
+    }
+  }
+}

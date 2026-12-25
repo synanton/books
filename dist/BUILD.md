@@ -18,8 +18,8 @@
 |---|---|---:|---|
 | MARKDOWN | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.md` | 307,640 B | `e3c87c4e02ccc8ff3d1d4f66a0320d34d226b7ebf8f3b4169590a845bbed1cf2` |
 | HTML | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.html` | 617,310 B | `6a121f08aa41771844bcddd4f8cec7eae682eb4195bef46fb0fdd1bfcdedc8e6` |
-| EPUB | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub` | 196,917 B | `fb3ca36eb8c650f850c76110d1591d6516c80f0fa863fc31beef94c14d9fb688` |
-| PDF | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf` | 719,934 B | `c7068b4040bc138f16647579a63e88ac82ad9c5cf6782762ac1e715d6899a7a1` |
+| EPUB | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub` | 196,918 B | `dc8dbd146913d76705799cc21ec327bf0fc2c2485d015a7c8c55d86937940e0b` |
+| PDF | `dist/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf` | 719,936 B | `a68db78e3eecfb157d5889dfc3bd8043eeff79b270b87718a1bfba049514896b` |
 
 Commands:
 
@@ -45,8 +45,8 @@ pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_ba
 |---|---|---:|---|
 | MARKDOWN | `dist/volume-2-from-documents-to-trusted-knowledge.md` | 394,657 B | `13e309370f7fb7f6b8457c05c5414f505b6ebf741bdd85ce3a2eb96cb84adfad` |
 | HTML | `dist/volume-2-from-documents-to-trusted-knowledge.html` | 803,041 B | `e32d17b2e7e8900dbb33e868d4a906b37f20a776852190c697d517e24e29011d` |
-| EPUB | `dist/volume-2-from-documents-to-trusted-knowledge.epub` | 253,814 B | `55b40ef458246597d959dec2b5f6a2cd0652ecaf380e7eea4654488cd10a80f3` |
-| PDF | `dist/volume-2-from-documents-to-trusted-knowledge.pdf` | 951,425 B | `e8cdad9f5b6bf8ec528c02cb3df80b2c6ad3f9c4356557f2b2fc18f600d7f193` |
+| EPUB | `dist/volume-2-from-documents-to-trusted-knowledge.epub` | 253,814 B | `cb05e453c93a35427aea7e80c05cc80a52c2b3d08d551d8fb2fd32dee0ed202e` |
+| PDF | `dist/volume-2-from-documents-to-trusted-knowledge.pdf` | 951,436 B | `52aaa3c47b189a2231ed32b5e4901f98104a6ea8a66d28efdce071a5d4049d8f` |
 
 Commands:
 
@@ -72,8 +72,8 @@ pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_ba
 |---|---|---:|---|
 | MARKDOWN | `dist/volume-3-enterprise-context-ecosystem.md` | 411,296 B | `5239ceb290465a501ec0c176ac92baea204349ccf688cc0e58fba6d2b3eea72c` |
 | HTML | `dist/volume-3-enterprise-context-ecosystem.html` | 1,113,935 B | `87b1c4b1aacf1456720e2f9a79252c08359769878766c0726905efb6b80961f2` |
-| EPUB | `dist/volume-3-enterprise-context-ecosystem.epub` | 306,274 B | `6cbab42b6833b78c57937f1cec46b78ea28dd92bf5adc043dbf7f56c20f9695e` |
-| PDF | `dist/volume-3-enterprise-context-ecosystem.pdf` | 993,729 B | `a0427115ae5e56692cb745b6c9d9f4228728df702f7b1b289fc4cfa14685eef3` |
+| EPUB | `dist/volume-3-enterprise-context-ecosystem.epub` | 306,274 B | `4801279736c42ef18b07dc3948256c0e710f9e9d86e3778b21af2521ad3c3e2d` |
+| PDF | `dist/volume-3-enterprise-context-ecosystem.pdf` | 993,728 B | `884dcf2b439f965fee173e134795ac88020ae2e866034c8b467606958625a8f3` |
 
 Commands:
 
@@ -89,18 +89,18 @@ pandoc --from=markdown+smart+pipe_tables+task_lists-implicit_figures+autolink_ba
 
 ### Volume 4: Domain Adaptive Intelligence
 
-- Chapters: 19
-- Diagrams: 19
-- Markdown words: 30,323
+- Chapters: 20
+- Diagrams: 22
+- Markdown words: 38,258
 - PDF engine: pandoc+xelatex
-- PDF pages: 124
+- PDF pages: 143
 
 | Format | File | Size | SHA-256 |
 |---|---|---:|---|
-| MARKDOWN | `dist/volume-4-domain-adaptive-intelligence.md` | 250,237 B | `f4e5f1bbef2660696c2937f300d314042be1961f63282b8dffc2546875a837d5` |
-| HTML | `dist/volume-4-domain-adaptive-intelligence.html` | 957,723 B | `6d1c2d9136ac23d5c5a2ca9ac847b458453a7c7318c7ca06f7b462d94f6ac350` |
-| EPUB | `dist/volume-4-domain-adaptive-intelligence.epub` | 204,341 B | `1d778452809feb3694cf9084877c31e0a92055887e9b766e49a6a606e6f06d0a` |
-| PDF | `dist/volume-4-domain-adaptive-intelligence.pdf` | 571,378 B | `801b28e3edc14ffbca3bc1ecf329add4eb57b4bc02caa84060b526a4ec378ce5` |
+| MARKDOWN | `dist/volume-4-domain-adaptive-intelligence.md` | 319,321 B | `4df6164c6d8ac880ae5f3ea45e842c29921ba197b00db6a5a3789118270a76da` |
+| HTML | `dist/volume-4-domain-adaptive-intelligence.html` | 1,117,491 B | `11636926d1e01e6fbbc4fa26c12140be00d5392b395dbc967650bf287e037418` |
+| EPUB | `dist/volume-4-domain-adaptive-intelligence.epub` | 248,094 B | `ca28f4c5b198023744ce8e27b0cfb8365260a8ee7393b93c1dec5a9c56e0bcaf` |
+| PDF | `dist/volume-4-domain-adaptive-intelligence.pdf` | 705,886 B | `b4754a5563709b6ab039933a6a10f73935dd6c8b4fc51ebd09d4f2b183f3b822` |
 
 Commands:
 

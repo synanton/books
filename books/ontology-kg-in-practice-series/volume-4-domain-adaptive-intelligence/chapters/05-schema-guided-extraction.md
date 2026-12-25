@@ -165,6 +165,10 @@ Prefer a schema with explicit candidate objects per field rather than a single w
 
 Use bounded retry policy: retry once on schema/format failure with the validator error included; do not retry semantic failures blindly because the same evidence usually yields the same wrong answer. For semantic failures, route to a different model, teacher, or review. Capture the raw model completion before validation so a parser bug and a model error remain distinguishable. Normalize numeric/date/currency values through deterministic functions with their own tests, e.g. `"2.5 million"`→`2500000` only when a task rule permits that notation. If the source quote is ambiguous or inconsistent, return `AMBIGUOUS` instead of forcing a number.
 
+## Retrieval-assisted custom extraction
+
+DocuSign's custom-extraction pipeline shows how a schema-guided task can work without training a new model for every field. The user's definition is rewritten into a machine-readable specification; a query-understanding model generates diverse semantic search terms; dynamic snippet retrieval supplies a focused context window; extraction runs on that window; and post-processing parses and validates against a strict schema, including deterministic rules for constrained dropdown values [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. The vendor also describes a Test for Accuracy (TFA) step on a small controlled user sample before bulk activation, and online acceptance/revision telemetry after deployment [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. Octus reports the same general principle from the post-processing side: normalize dates/units/parties, check grounding against source text, apply domain constraints, and commit only after validation [RES-OCTUS-DOC-PIPELINE]. These practices reinforce that schema-guided extraction is a pipeline contract, not a single prompt: definition, retrieval context, extraction, normalization and validation each carry evidence.
+
 ## Common mistakes and trade-offs
 
 - Letting a model self-report confidence and auto-accepting above a threshold.
@@ -188,3 +192,5 @@ Schema-guided extraction converts an open generation problem into a bounded cand
 
 - **[RES-EDC-2024]** Zhang et al., "Extract, Define, Canonicalize: An LLM-based Framework for Knowledge Graph Construction," https://aclanthology.org/2024.emnlp-main.548/ (primary research).
 - **[STD-OPENAPI]** OpenAPI Initiative, "OpenAPI Specification," https://spec.openapis.org/oas/latest.html (interface specification).
+- **[RES-DOCUSIGN-CUSTOM-EXTRACTIONS]** DocuSign AI Team, "Turning a Loose Field Definition Into a Reliable Contract Extraction," vendor engineering blog, 2026, https://www.docusign.com/blog/how-docusign-enables-custom-extractions (vendor-reported).
+- **[RES-OCTUS-DOC-PIPELINE]** Yihnew Eshetu and Jhonatan Acelas, "Inside the document extraction pipeline behind CreditAI," Octus engineering blog, Aug 2026, https://octus.com/resources/blog/inside-the-document-extraction-pipeline-behind-credit-ai/ (vendor-reported).

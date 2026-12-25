@@ -162,6 +162,10 @@ margin = top_score - second_score
 
 Clip `p_i` away from 0/1 and calibrate on a held-out gold sample. Record `margin` and whether a quorum (at least two independent sources) exists; a high margin from a single function may still go to review. Track per-field coverage and conflict rates weekly, and version the combiner so a changed weight/threshold produces a new silver dataset version rather than silently altering old labels.
 
+## Sampling signals and expert vocabulary as data
+
+Production supervision is not only about combining votes; it is also about choosing which documents receive attention. DocuSign's vendor report describes a sampling pipeline using three signal families: diversity across agreement/extraction types and sources, user-feedback corrections, and known error patterns with deliberate oversampling of failure cases [RES-DOCUSIGN-SLM]. The custom-extraction report adds that user-provided examples and acceptance/revision feedback become part of the evaluation and improvement loop [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. TDS contributes another kind of programmatic asset: an expert dictionary that encodes synonyms, disambiguations and cross-product equivalences (for example, "franchise" = "deductible") which a generic embedding or frequency model cannot recover reliably [RES-TDS-DOC-INTEL]. In data-engineering terms, these dictionaries and sampling signals should be versioned alongside labeling functions and teacher outputs, so a change in coverage or vocabulary can be evaluated like a model change.
+
 ## Common mistakes and trade-offs
 
 - Counting teacher output and LLM-derived regex as independent when they share the same error source.
@@ -184,3 +188,6 @@ Programmatic labeling combines rules, dictionaries, reference data, small models
 ## References
 
 - **[RES-SNORKEL-PROGRAMMATIC]** Snorkel AI, "How we built better GenAI with programmatic data development," industry research, https://snorkel.ai/blog/how-we-built-better-genai-with-programmatic-data-development/ (retrieved 2026-12-24; vendor-reported).
+- **[RES-DOCUSIGN-SLM]** DocuSign AI Team, "How a Small Model Learned to Do a Large Model's Job at Docusign's Scale," vendor engineering blog, 2026, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (vendor-reported).
+- **[RES-DOCUSIGN-CUSTOM-EXTRACTIONS]** DocuSign AI Team, "Turning a Loose Field Definition Into a Reliable Contract Extraction," vendor engineering blog, 2026, https://www.docusign.com/blog/how-docusign-enables-custom-extractions (vendor-reported).
+- **[RES-TDS-DOC-INTEL]** Angela Shi and Kezhan Shi, "Enterprise Document Intelligence: A Series on Building RAG Brick by Brick, from Minimal to Corpus scale," Towards Data Science, May 2026, https://towardsdatascience.com/document-intelligence-a-series-on-building-rag-brick-by-brick-from-minimal-to-corpus-scale/ (practitioner series; local snapshot reviewed).

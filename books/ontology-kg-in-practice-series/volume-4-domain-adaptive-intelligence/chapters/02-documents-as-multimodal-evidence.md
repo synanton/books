@@ -202,6 +202,10 @@ A compact table fixture makes header/row binding testable without a model:
 
 When a table crosses a page break, duplicate caption and header into the continuation evidence object rather than leaving a bare row. A reviewer or model seeing `"USD 2,500,000"` without `"Commercial General Liability"` cannot tell whether it is the requested liability limit, a deductible, or a policy aggregate. Evidence tests should fail closed if the header link is missing.
 
+## Production evidence and table fidelity
+
+At corpus scale, evidence quality is judged by what survives ingestion, not by how much text an OCR service returns. Octus's vendor pipeline keeps a JSON layout file with word-level bounding boxes beside plain text, treats tables as first-class objects, and evaluates OCR errors by severity because a misread digit can look like valid data while a garbled word is visibly broken [RES-OCTUS-DOC-PIPELINE]. A practitioner series on enterprise document intelligence similarly emphasizes rich parser outputs—lines, tables, images, columns, TOC and cross-references—and warns that information lost during parsing cannot be recovered downstream [RES-TDS-DOC-INTEL]. This supports two design rules in this chapter: preserve table structure and parser-method provenance, and test high-severity errors explicitly. The parsing survey catalogues layout detection, OCR, table structure, formulas and visual elements as related but distinct research problems, each with its own failure modes and benchmarks [RES-DOCPARSING-SURVEY-2026].
+
 ## Common mistakes and trade-offs
 
 - Storing only extracted text: it makes a wrong table lookup impossible to audit.
@@ -226,3 +230,6 @@ Documents are structured evidence, not bags of words. Page geometry, reading ord
 - **[RES-DONUT]** Kim et al., "OCR-free Document Understanding Transformer," https://arxiv.org/abs/2111.15664 (primary research/preprint; verify publication status).
 - **[RES-LAYOUTLMV3]** Huang et al., "LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking," https://arxiv.org/abs/2204.08387 (primary research/preprint; verify publication status).
 - **[RES-SLIMDOC]** SlimDoc, "SlimDoc: lightweight distillation of document transformer models," International Journal on Document Analysis and Recognition, https://link.springer.com/article/10.1007/s10032-025-00542-w (retrieved 2026-12-24; primary research).
+- **[RES-OCTUS-DOC-PIPELINE]** Yihnew Eshetu and Jhonatan Acelas, "Inside the document extraction pipeline behind CreditAI," Octus engineering blog, Aug 2026, https://octus.com/resources/blog/inside-the-document-extraction-pipeline-behind-credit-ai/ (vendor-reported).
+- **[RES-TDS-DOC-INTEL]** Angela Shi and Kezhan Shi, "Enterprise Document Intelligence: A Series on Building RAG Brick by Brick, from Minimal to Corpus scale," Towards Data Science, May 2026, https://towardsdatascience.com/document-intelligence-a-series-on-building-rag-brick-by-brick-from-minimal-to-corpus-scale/ (practitioner series; local snapshot reviewed).
+- **[RES-DOCPARSING-SURVEY-2026]** Qintong Zhang et al., "Document Parsing Unveiled: Techniques, Challenges, and Prospects for Structured Data Extraction," arXiv:2410.21169v5, 2026, https://arxiv.org/html/2410.21169v5 (research survey/preprint).
