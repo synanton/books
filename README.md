@@ -4,11 +4,11 @@ A practical, research-backed engineering series for building trustworthy, AI-rea
 
 This repository combines four technical volumes with standards and research references, source-grounded explanations, worked examples, Synanton case studies, and reproducible publication tooling. The publishing workspace also provides a foundation for the proposed **Ebook Agent Builder** in [`ebook_plan.md`](ebook_plan.md).
 
-> **Publication status:** [v0.7.0](https://github.com/synanton/books/releases/tag/v0.7.0) publishes all four volumes in PDF, EPUB, HTML, and Markdown (16 assets). The books remain technical drafts pending independent human editorial and technical approval. Volume III product status and quick starts are date-scoped research snapshots. This repository is a book-production workspace—not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
+> **Publication status:** [v0.8.0](https://github.com/synanton/books/releases/tag/v0.8.0) publishes all four volumes in PDF, EPUB, HTML, and Markdown (16 assets). The books remain technical drafts pending independent human editorial and technical approval. Volume III product status and quick starts are date-scoped research snapshots. This repository is a book-production workspace—not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
 
 ## Latest publication
 
-**[v0.7.0 — 25 December 2026](https://github.com/synanton/books/releases/tag/v0.7.0)** contains four volumes and 16 downloadable editions: PDF, EPUB, HTML, and Markdown for each volume. The release was built from the tagged source commit and its publication validation passed. The editions are still technical drafts; see the [publication policy](PUBLICATION.md) for review and licensing requirements.
+**[v0.8.0 — 25 December 2026](https://github.com/synanton/books/releases/tag/v0.8.0)** contains four volumes and 16 downloadable editions: PDF, EPUB, HTML, and Markdown for each volume. The release was built from the tagged source commit and its publication validation passed. The editions are still technical drafts; see the [publication policy](PUBLICATION.md) for review and licensing requirements.
 
 ## What this project is for
 
@@ -31,7 +31,7 @@ The current publication is a standalone four-volume series. It is separate from 
 A progressive, standards-first tutorial organized into five parts: foundations and knowledge modeling; source evidence and semantic interpretation; identity, normalization, and validation; provenance, retrieval, and evaluation; and adaptation, evolution, and compositional graphs. It builds a small synthetic insurance knowledge product across 18 chapters.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-1-generic-demo/index.md)
-- [PDF](https://github.com/synanton/books/releases/download/v0.7.0/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.7.0/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.7.0/volume-1-from-documents-to-trustworthy-knowledge-graphs.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.7.0/volume-1-from-documents-to-trustworthy-knowledge-graphs.md)
+- [PDF](https://github.com/synanton/books/releases/download/v0.8.0/volume-1-from-documents-to-trustworthy-knowledge-graphs.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.8.0/volume-1-from-documents-to-trustworthy-knowledge-graphs.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.8.0/volume-1-from-documents-to-trustworthy-knowledge-graphs.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.8.0/volume-1-from-documents-to-trustworthy-knowledge-graphs.md)
 
 <details>
 <summary>Volume I at a glance</summary>
@@ -50,7 +50,7 @@ A progressive, standards-first tutorial organized into five parts: foundations a
 An evidence-disciplined engineering case study of the Synanton knowledge lifecycle. It examines component responsibilities, SCEP contracts, Ontony extraction and interpretation, GraphLab document graphs and projections, adapters, temporal behavior, security, retrieval, evaluation, and integration gaps.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-2-synanton/index.md)
-- [PDF](https://github.com/synanton/books/releases/download/v0.7.0/volume-2-from-documents-to-trusted-knowledge.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.7.0/volume-2-from-documents-to-trusted-knowledge.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.7.0/volume-2-from-documents-to-trusted-knowledge.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.7.0/volume-2-from-documents-to-trusted-knowledge.md)
+- [PDF](https://github.com/synanton/books/releases/download/v0.8.0/volume-2-from-documents-to-trusted-knowledge.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.8.0/volume-2-from-documents-to-trusted-knowledge.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.8.0/volume-2-from-documents-to-trusted-knowledge.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.8.0/volume-2-from-documents-to-trusted-knowledge.md)
 
 <details>
 <summary>Volume II at a glance</summary>
@@ -67,7 +67,7 @@ An evidence-disciplined engineering case study of the Synanton knowledge lifecyc
 A product-oriented, evidence-labelled field guide to the enterprise context ecosystem. It compares semantic layers, catalogs, ontologies, graphs, context engines, agent runtimes, and operational action models; gives each product an overview, pros/cons, limitations, quick-start path, and newcomer guidance; and connects everything to the synthetic Northstar labs.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-3-enterprise-context-ecosystem/index.md)
-- [PDF](https://github.com/synanton/books/releases/download/v0.7.0/volume-3-enterprise-context-ecosystem.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.7.0/volume-3-enterprise-context-ecosystem.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.7.0/volume-3-enterprise-context-ecosystem.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.7.0/volume-3-enterprise-context-ecosystem.md)
+- [PDF](https://github.com/synanton/books/releases/download/v0.8.0/volume-3-enterprise-context-ecosystem.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.8.0/volume-3-enterprise-context-ecosystem.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.8.0/volume-3-enterprise-context-ecosystem.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.8.0/volume-3-enterprise-context-ecosystem.md)
 
 <details>
 <summary>Volume III at a glance</summary>
@@ -88,7 +88,7 @@ A product-oriented, evidence-labelled field guide to the enterprise context ecos
 A practical engineering reference for Synanton's domain-adaptive document-intelligence capability: domain semantics, specialized SLM inference, large-model teacher supervision, expert review, versioned datasets, fine-tuning, distillation, evaluation, deterministic dispatch and corpus indexing, governed model releases, and production orchestration.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/index.md)
-- [PDF](https://github.com/synanton/books/releases/download/v0.7.0/volume-4-domain-adaptive-intelligence.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.7.0/volume-4-domain-adaptive-intelligence.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.7.0/volume-4-domain-adaptive-intelligence.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.7.0/volume-4-domain-adaptive-intelligence.md)
+- [PDF](https://github.com/synanton/books/releases/download/v0.8.0/volume-4-domain-adaptive-intelligence.pdf) · [EPUB](https://github.com/synanton/books/releases/download/v0.8.0/volume-4-domain-adaptive-intelligence.epub) · [HTML](https://github.com/synanton/books/releases/download/v0.8.0/volume-4-domain-adaptive-intelligence.html) · [Markdown](https://github.com/synanton/books/releases/download/v0.8.0/volume-4-domain-adaptive-intelligence.md)
 
 <details>
 <summary>Volume IV at a glance</summary>
