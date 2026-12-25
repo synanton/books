@@ -99,7 +99,7 @@ The extraction stage turns evidence into typed candidates. It must preserve the 
   "value": "PL-2048",
   "status": "FOUND",
   "evidence": [{"page": 1, "quote": "Policy Number: PL-2048", "bbox": [72, 160, 300, 184]}],
-  "model": {"name": "policy-slm-4.2.0", "taskVersion": "2.1.0", "ontologyRelease": "insurance-core:2026-04"}
+  "model": {"name": "policy-slm@4.2.0", "taskVersion": "2.1.0", "ontologyRelease": "insurance-core:2026-04"}
 }
 ```
 
@@ -140,7 +140,7 @@ A validated assertion is the only artifact that should flow to a downstream busi
     "dateOrder": "pass",
     "policyAuthority": "pass"
   },
-  "versions": {"task": "2.1.0", "ontology": "insurance-core:2026-04", "model": "policy-slm-4.2.0"}
+  "versions": {"task": "2.1.0", "ontology": "insurance-core:2026-04", "model": "policy-slm@4.2.0"}
 }
 ```
 
@@ -151,13 +151,17 @@ Document doc-00421: 4 requested fields
 - FOUND + accepted: policyNumber, insuredName, effectivePeriod, coverageLimit (4)
 - AMBIGUOUS/CONFLICT routed to review: waterDamageCoverage (1)
 - evidence spans resolved against page 1-3: 5/5
-- model version: policy-slm-4.2.0; parser: pdf-layout 1.4.2
+- model version: policy-slm@4.2.0; parser: pdf-layout 1.4.2
 - downstream writes: accepted assertions only; review item queued
 ```
 
 ![Figure 1.1 — The domain-adaptive intelligence lifecycle](../../shared/diagrams/build/v4-adaptive-lifecycle.svg)
 
 *Figure 1.1. Source evidence, parsing, contracts, inference, review, dataset engineering, training, registry, production routing, and drift form one governed lifecycle. Source: `shared/diagrams/v4-adaptive-lifecycle.dot`.*
+
+![Figure 1.2 — Chapter-by-chapter artifact hand-offs across Volume IV](../../shared/diagrams/build/v4-artifact-handoffs.svg)
+
+*Figure 1.2. Each artifact is introduced in a named chapter and consumed by later chapters; this map is audited for cross-chapter consistency. Source: `shared/diagrams/v4-artifact-handoffs.dot`.*
 
 ## Domain adaptation is not one training run
 

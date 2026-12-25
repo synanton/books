@@ -1,0 +1,8 @@
+{
+  "kind": "TaskContract",
+  "name": "policy-field-extraction",
+  "version": "v2.1",
+  "ontologyRelease": "insurance-core:2026-04",
+  "outputSchema": "extraction-result@2.0.0",
+  "fields": {}
+}

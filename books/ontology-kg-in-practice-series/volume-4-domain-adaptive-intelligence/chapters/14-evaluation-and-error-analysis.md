@@ -38,7 +38,7 @@ A frozen test set contains 24 packets from the held-out policy cluster/year, wit
 ```json
 {
   "evaluationId": "eval-2026-12-24-01",
-  "candidate": "policy-slm-4.2.0+distill-adapter@run-2026-12-23",
+  "candidate": "policy-slm@4.2.0+distill-adapter@run-2026-12-23",
   "testSet": {"version": "ds-2026-12-22/test/gold", "packets": 24, "fieldLabels": 120, "splitUnit": "policyCluster"},
   "thresholds": {
     "fieldF1Overall": 0.88,
@@ -97,7 +97,7 @@ The evaluation report includes a gate decision with explicit slice failures. It 
 ```json
 {
   "evaluationReportId": "eval-report-2026-12-24-01",
-  "candidate": "policy-slm-4.2.0+distill-adapter@run-2026-12-23",
+  "candidate": "policy-slm@4.2.0+distill-adapter@run-2026-12-23",
   "result": "BLOCKED",
   "gateChecks": [
     {"gate": "fieldF1Overall>=0.88", "actual": 0.90, "result": "pass"},
@@ -170,6 +170,159 @@ Never tune on test; use dev/validation for iteration and reserve the frozen test
 ## Evaluation infrastructure and severity-based validation
 
 DocuSign's vendor account identifies evaluation infrastructure as a major bottleneck: early experiment tracking used MLflow plus spreadsheets, then moved to a unified platform for logging, error analysis, dataset management and SME annotation; the team could compare F1/precision/recall side by side and use regression cases as quality gates [RES-DOCUSIGN-SLM]. Its custom-extraction work adds offline evaluation without pre-built ground truth: repurposed internal annotated datasets, synthetic candidate fields from an internal taxonomy, LLM-as-a-judge with variance awareness, and online acceptance/revision telemetry [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. Octus evaluates OCR engines by comparing discrepancies in numeric values, identifiers, financial/legal terms, dates, entities, table structure/completeness, URLs and formatting, then grades each by severity—because a misread digit can pass as valid data while a dropped table header breaks the answer [RES-OCTUS-DOC-PIPELINE]. TDS makes the same point from a retrieval viewpoint: evaluate per failure mode and question type rather than reporting a single aggregate metric [RES-TDS-DOC-INTEL]. The document-parsing survey adds that benchmark choice and application-level evaluation remain open challenges across layout/OCR/table/VLM methods [RES-DOCPARSING-SURVEY-2026]. These practices extend the evaluation matrix in this chapter: track regression cases, severity-weighted errors, acceptance/revision rates and parser-method slices alongside field F1.
+
+## Engineering methodology: metrics, thresholds, calibration and error analysis
+
+Evaluation is a decision system. Its outputs should tell an engineer which candidate is safe to release, which slices are blocked, what kind of errors dominate, and what intervention is likely to help. That requires defining metrics and thresholds before seeing candidate results, separating value correctness from evidence and routing, and analyzing errors at the level of the extraction pipeline rather than only the model.
+
+### Metric definitions and denominators
+
+Define every metric with its unit, matching rule and denominator. Ambiguous metric names produce misleading comparisons across model versions.
+
+| Metric | Definition | Unit/denominator | Why it matters |
+|---|---|---|---|
+| Field precision | Correct predicted `FOUND` values / all predicted `FOUND` values | Field decisions | Measures false-positive risk when the system auto-accepts |
+| Field recall | Correct predicted `FOUND` values / gold `FOUND` values | Field decisions | Measures missed values that should have been found |
+| Field F1 | Harmonic mean of precision and recall | Field decisions | Balanced summary, but not a release gate by itself |
+| Status accuracy | Correct status/route among `FOUND`, `NOT_FOUND`, `AMBIGUOUS`, `CONFLICT`, `ABSTAIN` | Requested fields | Prevents false confidence on absent/conflicting fields |
+| Evidence support | Accepted `FOUND` values whose cited span resolves and supports the field/qualifier | Accepted fields | Ensures claims are reviewable and grounded |
+| Evidence precision / recall | Correct evidence spans relative to gold evidence spans | Evidence spans | Detects right-value/wrong-page and missing-evidence behaviour |
+| Exact / normalized match | Value equals gold after documented normalization (dates, currency, whitespace) | Field values | Separates formatting noise from substantive errors |
+| Document-level quality | Packet passes all required field/evidence/review conditions | Documents | Captures failures spread across fields |
+| Calibration error (ECE) | Weighted gap between predicted confidence and empirical correctness | Calibration bins | Indicates whether confidence supports thresholding/abstention |
+| Selective risk / coverage | Error rate among accepted predictions at a given coverage | Accepted decisions | Measures the value of abstention/routing |
+| Abstention recall on gold-ambiguous/conflict | Correctly abstained/conflicted cases / gold-ambiguous/conflict cases | Ambiguous/conflict fields | Prevents forcing values in genuinely uncertain cases |
+| Cost per accepted extraction | Total cost / accepted correct extractions | Accepted correct field or doc | Reflects retries, escalation and review, not just inference |
+
+For a field to count as correct, define whether the evidence must also match. A conservative evaluation reports two numbers: **value F1** (value only) and **grounded F1** (value plus valid evidence and correct status). Grounded F1 is usually the appropriate gate for high-impact auto-accept fields.
+
+### Confusion matrix for extraction outcomes
+
+Accuracy alone hides the asymmetry between false positives and missed findings. Use an explicit gold-vs-predicted status matrix:
+
+| Gold \ Predicted | FOUND | NOT_FOUND | AMBIGUOUS | CONFLICT | ABSTAIN |
+|---|---:|---:|---:|---:|---:|
+| FOUND | Correct accept | Missed value | Deferred | Deferred | Deferred |
+| NOT_FOUND | Hallucinated value | Correct absence | Over-cautious | Confused | Over-cautious |
+| AMBIGUOUS | False certainty | False absence | Correct deferral | Wrong route | Acceptable deferral |
+| CONFLICT | False resolution | False absence | Wrong route | Correct conflict | Acceptable deferral |
+
+Count errors by cell and slice. A high `FOUND`/`NOT_FOUND` false-positive cell on high-impact fields is more severe than a deferral on a low-impact field. Report the matrix for each field and for the high-risk subset.
+
+### Threshold selection and selective prediction
+
+Confidence thresholds decide what is auto-accepted, sent to review, escalated to a teacher, or abstained. Never select thresholds on the test set. Use this sequence:
+
+1. **Choose confidence definition and calibration.** If the model emits a confidence, calibrate it on a validation set (for example fit temperature scaling or isotonic/bin calibration, then store the calibration artifact and version). If the model has no reliable confidence, use routing signals such as validator failures, OCR quality, conflict flags and evidence alignment instead of inventing a probability.
+2. **Set operating constraints.** Define acceptable false-positive rate for high-impact fields, minimum coverage/auto-accept rate, maximum review capacity and latency budget.
+3. **Sweep thresholds on validation data.** For each threshold, compute coverage (fraction auto-accepted), precision/grounded precision among accepted, recall, review volume and cost. Plot or tabulate the trade-off.
+4. **Pick operating points by slice.** One global threshold can be too risky for `coverageLimit` and too conservative for `policyNumber`. Define field/slice-specific policies and test their combined effect.
+5. **Freeze and evaluate on test.** Report performance at the chosen policy and compare with baseline and fallback routes. If the policy requires tuning after test results, create a new validation split/dataset version rather than reusing test.
+
+A small table illustrates the trade-off:
+
+| Threshold (confidence ≥) | Coverage | Accepted precision | Review volume | High-risk false positives | Decision |
+|---:|---:|---:|---:|---:|---|
+| 0.70 | 86% | 0.93 | 9% | 8 | Too risky for high-impact |
+| 0.80 | 72% | 0.96 | 18% | 3 | Viable with review capacity |
+| 0.90 | 55% | 0.985 | 29% | 1 | Conservative; review queue too large |
+
+The numbers are illustrative. The correct point depends on risk tolerance and review economics; the table makes that trade-off explicit and auditable.
+
+### Calibration in document extraction
+
+Calibration asks whether confidence predicts correctness: among predictions with confidence around 0.8, roughly 80% should be correct on held-out data. For LLM-generated structured outputs, self-reported confidence is often poorly calibrated and can be affected by prompt wording, model family and document slice. Prefer calibrating derived scores on frozen validation data and evaluate calibration separately for each slice and field.
+
+Compute expected calibration error by binning predictions:
+
+```python
+def expected_calibration_error(pairs, bins=10):
+    """pairs: list of (confidence, correct) on held-out data."""
+    bucket_totals = [0] * bins
+    bucket_conf = [0.0] * bins
+    bucket_correct = [0.0] * bins
+    for confidence, correct in pairs:
+        index = min(int(confidence * bins), bins - 1)
+        bucket_totals[index] += 1
+        bucket_conf[index] += confidence
+        bucket_correct[index] += 1.0 if correct else 0.0
+    n = sum(bucket_totals)
+    ece = 0.0
+    for total, conf_sum, correct_sum in zip(bucket_totals, bucket_conf, bucket_correct):
+        if total == 0:
+            continue
+        ece += (total / n) * abs(correct_sum / total - conf_sum / total)
+    return ece
+```
+
+Report ECE with bin counts; sparse bins make ECE unstable. Compare calibration before/after any scaling on a held-out split, and do not assume the calibrated confidence is transferable across fields or document families without checking.
+
+### Error taxonomy and root-cause analysis
+
+Group errors by cause so teams know where to invest. A useful taxonomy for document intelligence:
+
+1. **Source/parsing loss:** missing page/table, OCR/glyph error, reading-order error, truncated text.
+2. **Evidence mismatch:** right value but wrong span/page, quote absent, quote supports a different qualifier/row.
+3. **Semantic/definition error:** value violates task definition, wrong field selection, wrong unit/currency/date order.
+4. **Status/routing error:** false `FOUND` on absent/ambiguous/conflict evidence; false `NOT_FOUND`; failed abstention.
+5. **Output-contract error:** malformed JSON, missing required candidate, invalid enum.
+6. **Model/adaptation error:** systematic drift, overfitting, quantization/regression on a slice, teacher error inheritance.
+7. **Operational error:** timeout/retry exhaustion, model/parser version mismatch, stale cache serving old parse.
+
+Analyze a stratified sample of errors per slice and assign one primary cause plus optional contributing causes. Report counts and severity, not only examples. For each cause, state the owner and likely intervention: parser fix, contract clarification, retrieval improvement, data collection/review, training adjustment or routing/fallback. This converts an evaluation failure into an actionable backlog.
+
+### Slice-based evaluation and sample-size sanity
+
+Performance averages can hide catastrophic failures on rare slices. Always report:
+
+- by field and risk tier;
+- by document family/template;
+- by page type/quality (native, scan, table-heavy, rotated);
+- by status (missing/ambiguous/conflict) and evidence-validity;
+- by temporal cohort/new template cohort;
+- by model route (primary, teacher, fallback).
+
+Check sample sizes per slice. A slice with 12 field decisions cannot support a precise point estimate; report the count and confidence interval or mark it exploratory. Do not promote a model because a 3-example slice looks perfect. If a slice matters but is too small, expand the frozen gold set deliberately before making release claims.
+
+### Automated evaluation harness and release gates
+
+Codify evaluation so candidates cannot silently change metric definitions:
+
+```python
+def grounded_f1(predictions, gold):
+    tp = fp = fn = 0
+    for pred in predictions:
+        expected = gold[pred["exampleId"]]
+        predicted_accept = pred["status"] == "FOUND" and pred.get("evidenceValid") is True
+        true_accept = expected["status"] == "FOUND"
+        if predicted_accept and true_accept and pred["normalizedValue"] == expected["normalizedValue"]:
+            tp += 1
+        elif predicted_accept:
+            fp += 1
+        elif true_accept:
+            fn += 1
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {"tp": tp, "fp": fp, "fn": fn, "precision": precision, "recall": recall, "f1": f1}
+```
+
+Real harnesses should read immutable prediction/evaluation artifacts, record dataset and model hashes, fail on missing predictions, and emit machine-readable reports with every gate result. Gates should include hard blockers on high-impact slices, evidence support and schema validity, plus warning gates for cost/latency. A module that fails any hard gate must be rejected even if aggregate F1 improves; the release policy should make this automatic rather than a meeting decision.
+
+### Failure modes in evaluation itself
+
+- **Test-set tuning:** repeatedly choosing prompts/thresholds on the frozen test set turns it into validation data; keep an untouched final set or rotate with a new dataset version.
+- **Metric gaming:** optimizing exact match on easy fields while ignoring evidence alignment or conflict routing; gate on grounded F1 and high-risk slices.
+- **Annotation drift:** gold labels created under an old task version evaluated under a new definition; pin version and audit label eligibility.
+- **Small-slice overreaction:** treating a few errors as a trend without confidence intervals; report counts and sample size.
+- **Silent denominator changes:** reclassifying `NOT_FOUND` as excluded can inflate precision; publish denominators and status rules.
+- **Missing cost:** reporting quality without review/escalation cost hides the true operational trade-off.
+
+Evaluation should conclude with both a go/no-go decision and a clear learning agenda: which slices failed, what caused the errors, and which intervention should be tested next on a new frozen evaluation cycle.
+
+### Implementation checklist
+
+Before accepting an evaluation report, confirm: metric definitions, status normalization and denominators are pinned; test data was not used for threshold or prompt selection; each slice reports counts and confidence intervals where appropriate; high-impact fields have separate gates; grounded F1 and evidence support are reported beside value metrics; calibration and threshold trade-offs are documented; error analysis assigns root causes and owners; cost includes escalation and review; and the frozen evaluation artifact matches the candidate bundle hash. If any hard gate fails, the decision is blocked regardless of aggregate improvement. Re-run after remediation on a new frozen evaluation cycle rather than editing the existing results.
 
 ## Common mistakes and trade-offs
 

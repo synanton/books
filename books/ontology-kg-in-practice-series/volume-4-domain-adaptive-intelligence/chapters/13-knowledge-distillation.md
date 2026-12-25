@@ -144,6 +144,155 @@ The student's training target must match its runtime output contract. If the stu
 
 DocuSign reports two different comparisons that are worth keeping separate. Against its teacher, the fine-tuned student was described as trailing by about 1 F1 percentage point while costing roughly one hundredth and running at about a quarter of the latency. Against the non-fine-tuned frontier model it replaced in production, the vendor reports roughly one twentieth of the cost, about eight times throughput, a 7-percentage-point accuracy gain and roughly half the inference time, while retiring a custom post-processing patch [RES-DOCUSIGN-SLM]. These are vendor-reported production results on DocuSign's corpus and should be labelled as such; the right lesson is the comparison methodology, not the numbers. A credible distillation report compares both against the teacher and against the previous production baseline, identifies what changed (teacher prompts, student unified prompt, training data, SFT/RFT stage) and verifies that safety/evidence gates did not regress. It should also record teacher and student licensing and data-use constraints.
 
+## Engineering methodology: objectives, data selection and training
+
+Distillation is an optimization problem plus a data-selection policy. The objective determines what the student is encouraged to imitate; the dataset determines which behaviours are demonstrated; the evaluation determines whether the imitation is useful rather than merely faithful to teacher mistakes.
+
+### Distillation objectives and their assumptions
+
+For classification or token-level tasks with a fixed label space and teacher probability distribution, classical knowledge distillation combines a hard-label loss with a softened teacher distribution:
+
+```text
+softmax_T(z_i) = exp(z_i / T) / sum_j exp(z_j / T)
+
+L_KD = alpha * CE(y_hard, p_student) + (1 - alpha) * T^2 * KL(p_teacher^T || p_student^T)
+```
+
+Here `T` controls distribution softness, `alpha` balances hard labels and teacher guidance, and the `T^2` factor compensates gradient scale when temperature changes. This objective assumes the teacher and student share a compatible output space—same classes or tokenizer/vocabulary. For generative document extraction, that assumption often fails: the student generates structured JSON over a different tokenizer, and teacher token probabilities are unavailable through an API. The practical alternatives are:
+
+| Method | Signal transferred | Requirements | Limits |
+|---|---|---|---|
+| Hard-label pseudo-labeling | Teacher value/status/evidence output | Teacher outputs and filtering | Copies systematic errors; ignores teacher uncertainty |
+| Soft-logit / probability distillation | Full or top-k class/token distribution | Access to logits and compatible output space | Expensive storage; mismatched tokenizers; one-to-many mappings |
+| Sequence/response distillation | Teacher token sequences or structured JSON | Teacher completions; schema-aware filtering | Exposure bias; teacher errors become targets |
+| Rationale/intermediate distillation | Teacher explanations, field-level reasoning, evidence selection | Filtered rationales and target format | Student may memorize rationales instead of grounding; evidence must be checked |
+| Multi-teacher / routed distillation | Different teachers for different slices | Agreement and per-slice validation | More lineage/complexity; conflicting teachers |
+
+If teacher logits are unavailable, do not pretend a temperature-scaled KL term is being optimized. Use filtered hard targets and measure whether token weighting, field-level sampling or rationale supervision improves held-out performance. If logits are available, verify vocabulary alignment exactly; a shifted tokenizer makes soft targets meaningless.
+
+### Weighting and filtering supervision
+
+Not every token or field deserves equal loss. A field-level extraction example can weight value tokens more than boilerplate JSON keys, and high-impact/rare slices may receive sampling weight—but weighting changes the training distribution and must be evaluated. A practical scheme:
+
+1. **Exclude invalid targets.** Schema-invalid or evidence-unsupported teacher outputs never enter the loss; their failure reasons are logged for prompt/parser improvement.
+2. **Quarantine conflict.** Teacher outputs that conflict with rules, gold or another teacher go to review rather than being averaged into a label.
+3. **Balance by slice and field.** Cap dominant fields/templates so rare `CONFLICT`/`NOT_FOUND` and scanned slices are represented; report the effective sampling weights.
+4. **Mix gold anchors.** Include reviewed gold examples (or repeat them/weight them) so the student's output space and evidence style are anchored to verified labels.
+5. **Score confidence separately.** If the teacher produces confidence or agreement across samples, use it to prioritise review or sample weighting, but never as a substitute for validation.
+
+A compact filtered distillation corpus can be represented per example:
+
+```json
+{
+  "exampleId": "dist-ex-00421-waterDamageCoverage-01",
+  "documentId": "doc-00421",
+  "groupIds": ["pkt-00421", "ent-88ac"],
+  "field": "waterDamageCoverage",
+  "inputPromptId": "prompt-teacher-v3.2",
+  "target": {"status": "FOUND", "value": "EXCLUDED_UNLESS_SUDDEN_BURST", "evidence": [{"page": 3, "quote": "Water damage caused by seepage is excluded unless caused by a sudden pipe burst."}]},
+  "labelOrigin": "teacher_silver",
+  "teacherModel": "large-model-x@2026-01-01",
+  "validation": {"schema": "pass", "evidence": "pass", "semantic": "pass", "fieldAlignment": "pass"},
+  "review": {"status": "not_reviewed"},
+  "samplingWeight": 0.7,
+  "eligibility": "train",
+  "contractVersion": "policy-field-extraction@2.1.0"
+}
+```
+
+### Worked teacher-to-student example
+
+Suppose the distillation pool contains 2,000 teacher proposals across 120 packets, of which 1,500 pass all validators, 300 are gold-reviewed and 200 are filtered out. After deduplication and group-safe splitting, the training set has 1,100 silver + 280 gold, the dev set 80 packets' worth, and the test set is the frozen gold set untouched by generation. The experiment compares:
+
+- **A. Prompt-only student baseline:** `fieldF1=0.84`, `evidenceSupport=0.82`.
+- **B. Gold-only LoRA:** `fieldF1=0.88`, `evidenceSupport=0.87`.
+- **C. Gold + filtered teacher LoRA:** `fieldF1=0.90`, `evidenceSupport=0.89`, but `floodExclusion` scope errors rise from 2/10 to 3/10.
+- **D. Teacher on all traffic:** `fieldF1=0.92`, but cost per document is much higher and latency budgets fail.
+
+The reasonable conclusion is not “C replaces the teacher everywhere.” C is a candidate for slices where it matches or beats B and where error inheritance is controlled; the teacher remains a fallback for `floodExclusion`, conflicts and novel templates; and the canary monitors the known inherited slice. Run a per-slice comparison table and write the decision with explicit limitations.
+
+### Decision rule: when distillation beats alternatives
+
+Use distillation when all of the following are true:
+
+- teacher quality on frozen gold is materially above the prompt-only student baseline for the target slices;
+- teacher outputs can be validated and filtered at scale, with acceptable accepted-label yield;
+- the student runtime/cost target matters enough that teacher-per-request routing is undesirable or infeasible;
+- student training data covers the target slices and enough gold exists to anchor/verify quality;
+- the student can learn the evidence/output contract without copying teacher errors that are unacceptable for high-impact fields.
+
+Prefer prompt/retrieval/contract fixes when the gap is caused by missing evidence or ambiguous definitions. Prefer a simple teacher/escalation route when only a small fraction of traffic needs high-end reasoning. Prefer direct gold fine-tuning when gold data already covers the slice and teacher labels add little beyond noise or cost. Use distillation mainly to **extend coverage** from scarce gold to a broader distribution of phrasing/layouts, with filters and holdout evaluation that prove error inheritance is controlled.
+
+### Training configuration and evaluation hooks
+
+A distillation run should reuse the reproducible training configuration from Chapter 12 and add explicit teacher provenance. Minimum experiment record:
+
+```yaml
+runId: distill-2026-12-23-01
+studentBase: small-instruct-2@abc123
+teacher: large-model-x@2026-01-01
+teacherPrompt: extract-with-ontology@3.2
+dataset:
+  version: ds-distill-2026-12-23
+  manifestHash: sha256:...
+  goldFraction: 0.20
+  filteringPolicy: validators-v2@1.0
+objective: hard_label_response
+training:
+  method: lora
+  rank: 16
+  alpha: 32
+  epochs: 2
+  learningRate: 0.0002
+  seed: 17
+evaluation:
+  frozenTestSet: ds-2026-12-22/test/gold
+  compare: [prompt-only, gold-only, teacher]
+```
+
+Log teacher-filter reasons and student error inheritance by slice. If the student improves average F1 but degrades a high-impact slice or evidence support, the run fails the gate regardless of aggregate score. Keep the teacher version pinned; if a provider updates the teacher, the distillation dataset must be rebuilt/versioned and re-evaluated rather than silently mixing teacher generations.
+
+### Failure modes and limitations
+
+- **Teacher style, not language ability:** the student may learn the teacher's phrasing patterns or hallucinated formatting while missing true extraction skill; evaluate on evidence alignment and unseen templates.
+- **Exposure bias:** student generation conditions on its own previous tokens at inference; teacher-forced training on long JSON can drift. Use structured/field-level targets and validate complete outputs.
+- **Scope-loss amplification:** a teacher that drops qualifiers can teach the student to systematically drop them; filter and add contrastive negative fixtures or gold corrections.
+- **Teacher–student mismatch:** strong reasoners may use knowledge the small model lacks; ensure prompts/evidence are available to the student at inference.
+- **Data contamination:** teacher prompts may include evaluation documents or few-shot examples; exclude holdouts and version prompts/retrieval.
+- **Distillation is not compression without loss:** a smaller student may be cheaper but less calibrated or weaker on rare slices. Evaluate calibration, abstention and review rate, not only F1.
+
+The result of distillation is a tested student candidate plus evidence of what it learned and what it did not. That candidate then enters the evaluation and release machinery of Chapters 14 and 15.
+
+### Handling teacher disagreement and confidence
+
+When multiple teacher calls or prompts disagree, do not average structured extraction values:
+
+- **Normalize first:** compare values after deterministic date/currency/string normalization so formatting differences are not mistaken for substantive disagreements.
+- **Separate status from value:** one teacher may say `FOUND(2500000)`, another `AMBIGUOUS`; that is a status conflict requiring review or a targeted evidence retrieval, not a vote.
+- **Use agreement as a triage signal:** agreement across independent prompts/samples raises priority for silver eligibility; disagreement lowers trust or routes to a human. Agreement alone is not validation because correlated teacher errors can agree.
+- **Keep evidence:** if teachers agree on a value but cite different pages/spans, preserve both citations and validate which span actually supports the field. A wrong table row can be copied consistently by two calls.
+- **Cost-aware sampling:** reserve multiple samples for high-impact, ambiguous or novel-template cases; do not triple every easy field when budget is finite.
+
+A small quality dashboard for the distillation dry run should report: proposals received, validator pass rate by field/slice, accepted silver count, disagreement rate, human override rate on sampled silver, teacher–student disagreement after training, and per-slice performance on the real frozen test set. These numbers tell you whether the teacher corpus is increasing coverage or just increasing volume.
+
+### Evaluating distillation without fooling yourself
+
+Compare at least four systems on identical frozen gold data: prompt-only student, gold-only fine-tune, student trained with filtered teacher data, and teacher itself. For each, report field/evidence metrics, high-risk false positives, abstention/conflict routing, calibration if available, latency, and cost per accepted field/document. Stratify by template, scan quality, field and slice; include a sample of teacher outputs that were filtered out to inspect systematic failure causes.
+
+Check these traps explicitly:
+
+- **Teacher test leakage:** if teacher prompts included evaluation examples or retrieved from an index containing them, the test is contaminated.
+- **Filter optimism:** validation filters may reject the teacher's hard cases, leaving silver data biased toward easy documents; evaluate the student on the unfiltered real distribution.
+- **Metric shift:** a student trained on teacher outputs may learn the teacher's JSON style and improve exact-match while still failing grounded evidence; gate on grounded F1 and evidence support.
+- **Inherited omission:** if the teacher rarely emits `NOT_FOUND` or `CONFLICT`, the student may become overconfident; include reviewed negatives/conflicts and report status confusion.
+- **Teacher unavailable in inference:** if the student prompt/context differs from training distributions, test the exact serving template and parser outputs, not idealized teacher context.
+
+If student gains disappear on real data or only transfer to teacher-generated fixtures, do not ship; record the negative result and route the budget to gold review, parser improvements or a narrower teacher escalation policy.
+
+### Implementation checklist
+
+Before scaling teacher supervision, confirm: teacher prompts are versioned and match the task contract; teacher outputs are filtered by schema, evidence, semantic and risk validators; every accepted silver example retains document, parser, teacher, prompt and validation lineage; source-group splits prevent train/test leakage; gold anchors are mixed with teacher labels; the teacher's error slices are compared with the student's after training; and evaluation includes real frozen data with grounded evidence and abstention metrics. Also record the negative cases: proposals rejected by each validator, teacher disagreement and review overrides. A distillation run that improves a synthetic benchmark but cannot show accepted-label yield, error inheritance analysis and real holdout gains should be archived as an experiment rather than promoted. Use the teacher as a scalable supervisor, not as an unreviewed oracle. Document the accepted-label yield and cost per useful label; a corpus that fails validation too often is a signal to repair the teacher prompt, retrieval or task contract before spending compute on student training. Report yielded labels per 1,000 input tokens and per review hour so supervision quality and economic viability are visible together.
+
 ## Common mistakes and trade-offs
 
 - Calling pseudo-labeling "distillation" and expecting logit-level benefits without logits.

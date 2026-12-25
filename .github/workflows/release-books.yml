@@ -61,6 +61,9 @@ jobs:
             texlive-latex-extra \
             texlive-xetex
 
+      - name: Validate shared schema fixtures
+        run: python3 publishers/schema_validation.py
+
       - name: Run publisher unit tests
         run: python3 -m unittest discover -s publishers/tests -v
 
@@ -80,6 +83,9 @@ jobs:
 
       - name: Audit Volume IV evidence consistency
         run: python3 publishers/audit_evidence.py
+
+      - name: Audit Volume IV cross-chapter consistency
+        run: python3 publishers/audit_volume4_consistency.py
 
       - name: Build and validate all four volumes
         run: python publishers/build_books.py

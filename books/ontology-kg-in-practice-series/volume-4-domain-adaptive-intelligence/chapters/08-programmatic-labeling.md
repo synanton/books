@@ -43,7 +43,7 @@ For a batch of 120 synthetic packets, define several labeling functions. Each fu
     {"id": "lf_policy_regex", "field": "policyNumber", "type": "regex", "rule": "\\bPL-[0-9]{4}\\b", "version": "1.2"},
     {"id": "lf_table_header", "field": "coverageLimit", "type": "table", "rule": "row where coverage = Commercial General Liability", "version": "1.0"},
     {"id": "lf_date_label", "field": "effectivePeriod", "type": "rule", "rule": "line starts with Policy Period:", "version": "1.1"},
-    {"id": "lf_small_slm", "field": "effectivePeriod", "type": "model", "model": "policy-slm-4.2.0", "threshold": 0.80},
+    {"id": "lf_small_slm", "field": "effectivePeriod", "type": "model", "model": "policy-slm@4.2.0", "threshold": 0.80},
     {"id": "lf_teacher_flood", "field": "floodExclusion", "type": "teacher", "model": "large-model-x", "promptVersion": "3.2"},
     {"id": "lf_reference_zone", "field": "locationZone", "type": "reference-table", "rule": "lookup policy location list", "version": "2026-11"}
   ]

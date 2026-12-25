@@ -189,6 +189,217 @@ Separate deployment permission from model-training permission; otherwise an engi
 
 In a production document system, a model version is only one of many artifacts that affect answer quality. DocuSign's vendor reports show iterative prompt/teacher/student generations and evaluation-platform changes [RES-DOCUSIGN-SLM]; Octus reports per-document processing jobs with observable state and idempotent re-runs as extraction improves [RES-OCTUS-DOC-PIPELINE]; TDS recommends relational storage of query logs, raw LLM JSON and typed results so cost, evaluation and audit read from one base [RES-TDS-DOC-INTEL]. A registry that stops at model weights is therefore incomplete. Record parser/OCR/layout versions, extraction schema/task versions, teacher prompt and SME guideline versions, evaluation dataset/test-set hashes, synthetic-judge models, routing policy, queue/lane configuration and review policy. These extra lineage fields let an incident reviewer answer "which version of which stage produced this value?" and let teams safely re-run an archive when a parser or model improves.
 
+## Engineering methodology: reproducible bundles, promotion gates and rollback
+
+A model registry is the control plane between experimentation and production. It should answer four questions without reading chat logs or asking an engineer: what exactly is running, what produced it, why was it allowed to run, and how do we safely stop or replace it? The answer is an immutable artifact bundle plus an append-only event history and executable policies.
+
+### What belongs in a model artifact bundle
+
+Treat the deployable unit as a bundle rather than a single weights file. At minimum record:
+
+| Component | Example | Why it must be pinned |
+|---|---|---|
+| Base model | name + revision/commit/digest | Same adapter on a different base behaves differently |
+| Adapter/weights | file hashes, merge status, rank/config | Defines the learned change actually shipped |
+| Tokenizer | revision, vocabulary files, special tokens | Chat-template or tokenization drift changes outputs |
+| Prompt/task config | prompt template hash, task contract, ontology release, output schema | Inference is a function of prompt + contract, not weights alone |
+| Runtime | Python, framework/library versions, quantization, device settings | Kernel/quantization differences can shift outputs/latency |
+| Training data | dataset version + manifest hashes, split policy | Needed to reproduce and audit lineage |
+| Training config | config digest, seed, optimizer/scheduler, code commit | Explains how the artifact was produced |
+| Evaluation | frozen set version, report digest, gate policy version, slice metrics | Evidence that gates were applied to the exact artifact |
+| Governance | license/terms review, privacy/security approval, approver roles/timestamps | Authority to operate in a given environment |
+| Serving policy | routing thresholds, fallbacks, batch limits, canary plan, rollback target | Defines safe deployment envelope |
+
+A manifest can reference an OCI image, model-weights checksum and external configs rather than copying bytes, but every reference must be immutable (digest or commit, never a floating tag). Hashing the manifest itself gives a compact release identity:
+
+```json
+{
+  "bundleId": "policy-slm@4.2.0",
+  "manifestVersion": "1.0.0",
+  "artifactDigest": "sha256:7d2f...",
+  "components": {
+    "baseModel": {"name": "small-instruct-2", "revision": "abc123", "digest": "sha256:aa11..."},
+    "adapter": {"path": "adapters/policy-slm-4.2.0", "method": "lora", "digest": "sha256:3b90..."},
+    "tokenizer": {"revision": "tok-456", "digest": "sha256:cc22..."},
+    "runtimeImage": "registry.example/policy-slm@sha256:de33...",
+    "promptTemplate": {"id": "extract-policy-fields", "version": "3.1.0", "digest": "sha256:ee44..."}
+  },
+  "contracts": {
+    "task": "policy-field-extraction@2.1.0",
+    "ontology": "insurance-core:2026-04",
+    "outputSchema": "extraction-result@2.0.0"
+  },
+  "lineage": {
+    "dataset": {"version": "ds-2027-01-15", "manifestDigest": "sha256:ff55..."},
+    "trainingRun": "ft-2027-01-14-01",
+    "trainingConfigDigest": "sha256:4c91...",
+    "codeCommit": "git:1a2b3c4"
+  },
+  "evaluation": {
+    "reportId": "eval-report-2027-01-15-01",
+    "reportDigest": "sha256:7788...",
+    "gatePolicy": "volume4-release-gates@1.0.0",
+    "result": "PASS"
+  }
+}
+```
+
+A **model card** is the human-readable companion, not a replacement for the manifest. Include intended use, out-of-scope uses, training/evaluation data summary, slice metrics, calibration/abstention behaviour, known limitations, security/privacy notes, license and contact/owner. Version the model card with the bundle; if an evaluation is added later, append a new report rather than editing old claims silently.
+
+### Registry state machine and approval matrix
+
+Stages should be monotonic for an artifact revision; promoting a new model creates a new artifact/version pair rather than mutating an old one. A practical state machine:
+
+```text
+TRAINING -> CANDIDATE -> VALIDATED -> STAGED -> SHADOW -> CANARY -> PRODUCTION
+                                  \-> REJECTED
+PRODUCTION -> DEPRECATED -> RETIRED (or ROLLED_BACK to previous production)
+```
+
+Every transition records actor/service identity, timestamp, reason, evidence references (evaluation report, approval IDs) and policy version. A transition that requires an unsatisfied gate fails closed; dashboards can show warnings, but the registry API must reject promotion.
+
+Example approval matrix for high-impact extraction:
+
+| Promotion step | Required evidence | Approval authority | Automatic checks |
+|---|---|---|---|
+| TRAINING → CANDIDATE | reproducible training record, dataset hash | ML engineer/service account | artifact integrity, schema/semantic validators |
+| CANDIDATE → VALIDATED | frozen evaluation report | Model-risk reviewer | all hard gates, evidence support, high-risk slices |
+| VALIDATED → STAGED | security/privacy review, license check | Security/privacy + domain steward | no unreviewed PII/retention issue; contracts pinned |
+| STAGED → SHADOW | deployment manifest, rollback target | Release owner | image/config digest, resource limits, baseline version exists |
+| SHADOW → CANARY | shadow comparison acceptable, monitoring ready | Release owner + model-risk | latency/error budget, canary traffic policy |
+| CANARY → PRODUCTION | canary metrics pass, incident/rollback plan validated | Release owner + business/domain owner | canary duration, guardrail metrics, rollback controller healthy |
+| PRODUCTION → ROLLBACK | alert/incident/manual decision | On-call + release owner (as policy) | rollback target ready, traffic switch succeeds |
+
+Separate roles prevent self-approval. For low-risk internal experiments, governance can be lighter, but the same evidence fields should exist so a later promotion does not need archaeology.
+
+### Shadow, canary and rollback mechanics
+
+**Shadow deployment** runs the candidate on a copy of live traffic without affecting user-visible results. Compare candidate and baseline on the same documents, recording field/status/evidence differences, validator failures, latency and cost. Shadow is useful for detecting schema/model mismatches before exposing users to errors; it must still respect data access and retention rules even if outputs are discarded.
+
+**Canary deployment** sends a small, controlled fraction of eligible traffic to the candidate. Define:
+
+- eligible routes/slices and excluded high-risk routes;
+- traffic fraction and ramp schedule (for example 1% → 5% → 25% → 100%);
+- guardrail metrics and windows: high-risk false-positive rate, evidence support, schema failure rate, abstention/conflict routing, p95 latency, error/timeout rate;
+- minimum sample size per guardrail before ramp-up;
+- automated and manual rollback triggers;
+- comparison baseline and a feedback channel for reviewers.
+
+Measurements must compare canary and baseline on comparable traffic, accounting for route mix; sending only easy printed pages to canary makes quality look better than production. Keep high-risk exclusions in place until separate evidence supports them.
+
+A rollback is a first-class tested operation, not an emergency guess. The registry keeps the previous production bundle, tokenizer/config, routing policy and database/feature compatibility notes. Practice rollback before launch: switch traffic to previous production, verify requests succeed, verify in-flight queue behavior and confirm telemetry shows the baseline version. Model rollback may also require reverting prompt/parser/schema versions if the candidate bundle changed them; version the entire serving configuration, not only weights.
+
+```yaml
+# canary-policy.yaml (illustrative)
+releaseId: rel-2027-01-16-policy-slm-4.3.0
+baseline: policy-slm@4.2.0
+candidate: policy-slm@4.3.0
+trafficSchedule: [0.01, 0.05, 0.25, 1.0]
+eligibleRoutes: [printed-text, clean-table]
+excludedRoutes: [high-risk-exclusion, low-ocr-confidence]
+guardrails:
+  highRiskFalsePositiveRate: "<= 0.02"
+  evidenceSupport: ">= 0.95"
+  schemaFailureRate: "<= 0.005"
+  p95LatencyMs: "<= 900"
+  timeoutRate: "<= 0.002"
+rollback:
+  automaticOn: [guardrailBreachFor5m, errorBudgetExhausted]
+  target: policy-slm@4.2.0
+  restorePromptVersion: "3.0.0"
+```
+
+### Reproducibility, artifact hygiene and failure scenarios
+
+A release is reproducible when rebuilding from the recorded inputs produces an equivalent bundle and evaluation. Check:
+
+- no mutable `latest` tags or unpinned model downloads;
+- dataset manifests and code commits referenced by digest/commit;
+- training/evaluation random seeds and deterministic data ordering where expected;
+- container/runtime version plus hardware assumptions for latency-sensitive claims;
+- evaluation scripts and gate policy versioned with the release;
+- checksums verified at load time before serving traffic;
+- access controls on registry/production promotion; audit log immutable.
+
+Common failure scenarios and controls:
+
+| Failure | Early signal | Control |
+|---|---|---|
+| Adapter trained against different tokenizer/base | Smoke test output drift; tokenizer hash mismatch | Verify bundle component digests before staging |
+| Evaluation report edited or reused from old artifact | Report digest mismatch; artifact digest differs | Registry stores report hash and artifact hash; gate checks equality |
+| Stale parser/prompt in serving container | Outputs change after deploy despite same weights | Bundle includes prompt/template/parser profile and image digest |
+| Canary accidentally gets only easy routes | Route mix skew; no hard-case signal | Compare route distribution; predefine eligible/excluded routes and sample |
+| Rollback target incompatible with new schema | Rollback requests fail validation | Test previous bundle against current request/contract before canary |
+| Silent provider/model update | Output or latency shift; version metadata missing | Pin where possible; record provider version; monitor distribution |
+
+### Audit queries the registry should answer
+
+At any time, an engineer or auditor should be able to query:
+
+1. Which model bundle and routing policy served document `doc-00421` at a given timestamp?
+2. Which dataset version, training config and code commit produced that bundle?
+3. Which evaluation report and gate results authorised promotion, and who approved it?
+4. Which documents were processed during canary and what differences were observed versus baseline?
+5. What was the previous production bundle during rollout, and was rollback tested?
+6. Which models remain in production/staging/canary, and are any deprecated with unsafe dependencies?
+
+If answering any of these requires manual reconstruction from notebooks or chat history, the registry is incomplete. Provenance standards such as PROV-O provide a vocabulary for these links [STD-PROV-O], and NIST AI 600-1 motivates documenting risk controls and human oversight [STD-NIST-GENAI]; the practical implementation is a typed, append-only registry whose transitions are enforced by code.
+
+### Model card template and a complete release record
+
+The model card should let a new engineer or auditor understand fitness without reading training notebooks:
+
+```yaml
+# model-card.yaml (illustrative)
+bundleId: policy-slm@4.3.0
+task: policy-field-extraction@2.1.0
+ontology: insurance-core:2026-04
+intendedUse:
+  - extract evidence-backed policy fields from commercial policy packets
+  - auto-accept only fields passing configured validators and risk policy
+outOfScope:
+  - legal advice or coverage decisions
+  - documents outside approved families/languages
+trainingData:
+  datasetVersion: ds-2027-01-15
+  labelOrigins: {human_gold: 380, teacher_silver: 1480, synthetic: 120}
+evaluation:
+  report: eval-report-2027-01-15-01
+  frozenSet: ds-2026-12-22/test/gold
+  sliceHighlights:
+    highRiskFalsePositiveRate: 0.011
+    evidenceSupport: 0.956
+    scannedSliceF1: 0.85
+limitations:
+  - handwriting slice not represented
+  - low-OCR-confidence regions require review
+security:
+  piiHandling: "document evidence may contain personal data; use approved storage/retention"
+  dataResidency: "approved-region-only"
+license:
+  baseModel: "verified-commercial"
+  adapter: "internal"
+ownership: {owner: "document-intelligence-team", escalation: "ml-platform-oncall"}
+```
+
+The release record in the registry links this card to the exact artifact digest, previous production version, approvals, canary schedule, monitoring dashboard and tested rollback target. If the canary requires a different prompt/parser profile than staging, create a new bundle/release record; do not mutate the evaluated bundle in place.
+
+### Deprecation, migration and compatibility
+
+Retiring a model version is as important as promoting one. Before deprecating production `policy-slm@4.2.0` in favour of `@4.3.0`:
+
+1. Confirm no active requests/routes still pin the old version; move remaining eligible traffic gradually and record the route map.
+2. Keep a read-only archived bundle (weights/adapter, tokenizer, configs, image digest) and its evaluation reports for audit and rollback.
+3. Announce contract changes: if the new bundle requires `taskContract@2.2.0` or a new output schema, update consumers and migration tests before switching traffic.
+4. Retain data-lineage mappings; deleting source documents under retention rules must not orphan the model's provenance record.
+5. Set a deprecation date and owner; remove credentials/serving capacity only when rollback and audit windows expire.
+
+For pipeline-wide versioning, pin one compatibility set per request: parser profile, task/ontology/schema, prompt template, model bundle, router policy and retrieval index version. A request that mixes a new parser with an old prompt/model may produce valid-looking JSON with different meaning. Registry checks and integration tests should reject incompatible combinations before they reach production.
+
+### Implementation checklist
+
+Before approving promotion, verify: the bundle manifest includes base model, adapter, tokenizer, prompt/template, runtime image, task/ontology/schema versions and all component digests; the evaluation report hash is linked to that exact bundle; dataset lineage and training config are immutable; required role approvals are present without self-approval conflicts; a previous production rollback target has been tested against the current request contract; canary routing excludes high-risk routes until separately validated; guardrail metrics have sample-size rules and automatic rollback triggers; and audit queries can reconstruct the serving version for any past request. After promotion, keep deprecated artifacts readable and review rollback readiness on a schedule. The registry is trustworthy only when every production transition passes through these checks rather than around them. Schedule periodic rollback drills and manifest audits so the controls remain exercised before an incident forces them to be used. Back up registry metadata and artifact references under the same retention policy as audit logs, and test restoration so provenance survives storage failures.
+
 ## Common mistakes and trade-offs
 
 - Uploading weights without tokenizer/config/base-model/dataset lineage.

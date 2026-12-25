@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Audit cross-chapter document/field/dataset/model consistency for Volume IV."""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+V4 = (
+    ROOT
+    / "books"
+    / "ontology-kg-in-practice-series"
+    / "volume-4-domain-adaptive-intelligence"
+)
+CHAPTERS = V4 / "chapters"
+SCHEMAS = ROOT / "books" / "ontology-kg-in-practice-series" / "shared" / "schemas"
+DIAGRAM = (
+    ROOT
+    / "books"
+    / "ontology-kg-in-practice-series"
+    / "shared"
+    / "diagrams"
+    / "v4-artifact-handoffs.dot"
+)
+
+ALLOWED_DOC_IDS = {
+    "doc-00421", "doc-00422", "doc-00423", "doc-00424",
+    "doc-00431", "doc-00432", "doc-00433", "doc-00434",
+    "doc-00499", "doc-00500",
+}
+ALLOWED_DATASETS = {"ds-2026-12-22", "ds-2026-12-23", "ds-2027-01-15"}
+ALLOWED_MODEL_VERSIONS = {"4.1.3", "4.2.0", "4.3.0", "4.3.0-rc1"}
+CANONICAL_FIELDS = {
+    "policyNumber", "insuredName", "effectivePeriod",
+    "coverageLimit", "waterDamageCoverage",
+}
+REQUIRED_SCHEMA_FILES = {
+    "README.md",
+    "evidence-ref.schema.json",
+    "task-contract.schema.json",
+    "extraction-result.schema.json",
+}
+DOC_RE = re.compile(r"\bdoc-\d{5}\b")
+DATASET_RE = re.compile(r"\bds-\d{4}-\d{2}-\d{2}\b")
+MODEL_RE = re.compile(r"policy-slm@(\d+\.\d+\.\d+(?:-rc\d+)?)")
+NONCANONICAL_MODEL_RE = re.compile(r"policy-slm-\d+\.\d+\.\d+(?:-rc\d+)?")
+
+
+def main() -> int:
+    errors: list[str] = []
+    chapter_files = sorted(CHAPTERS.glob("*.md"))
+    if len(chapter_files) != 20:
+        errors.append(f"expected 20 chapters; found {len(chapter_files)}")
+    texts = {path.name: path.read_text(encoding="utf-8") for path in chapter_files}
+
+    doc_counts: dict[str, int] = {}
+    dataset_counts: dict[str, int] = {}
+    model_versions: set[str] = set()
+    all_text = "\n".join(texts.values())
+
+    for name, text in texts.items():
+        for doc_id in DOC_RE.findall(text):
+            doc_counts[doc_id] = doc_counts.get(doc_id, 0) + 1
+            if doc_id not in ALLOWED_DOC_IDS:
+                errors.append(f"{name}: unexpected document ID {doc_id}")
+        for dataset in DATASET_RE.findall(text):
+            dataset_counts[dataset] = dataset_counts.get(dataset, 0) + 1
+            if dataset not in ALLOWED_DATASETS:
+                errors.append(f"{name}: unexpected dataset version {dataset}")
+        for match in MODEL_RE.finditer(text):
+            version = match.group(1)
+            model_versions.add(version)
+            if version not in ALLOWED_MODEL_VERSIONS:
+                errors.append(f"{name}: unexpected policy-slm version {version}")
+        for line in text.splitlines():
+            for match in NONCANONICAL_MODEL_RE.finditer(line):
+                # Release IDs and adapter paths intentionally use hyphenated names.
+                if "releaseId" in line or "adapters/" in line:
+                    continue
+                errors.append(
+                    f"{name}: model identifier should use policy-slm@version: {match.group(0)}"
+                )
+
+    if "doc-00421" not in doc_counts:
+        errors.append("canonical document doc-00421 is missing")
+    for chapter_name in (
+        "01-domain-adaptive-intelligence.md",
+        "02-documents-as-multimodal-evidence.md",
+        "05-schema-guided-extraction.md",
+        "19-deterministic-dispatch-corpus-intelligence.md",
+        "20-adaptive-insurance-capstone.md",
+    ):
+        if "doc-00421" not in texts.get(chapter_name, ""):
+            errors.append(f"{chapter_name}: canonical doc-00421 example missing")
+    for field in sorted(CANONICAL_FIELDS):
+        if field not in all_text:
+            errors.append(f"canonical field {field!r} missing from Volume IV chapters")
+    if "coverage_limit_cgl" in all_text:
+        errors.append("stale field alias coverage_limit_cgl remains in Volume IV")
+
+    for filename in sorted(REQUIRED_SCHEMA_FILES):
+        if not (SCHEMAS / filename).is_file():
+            errors.append(f"shared schema file missing: {filename}")
+
+    if not DIAGRAM.is_file():
+        errors.append(f"artifact handoff diagram source missing: {DIAGRAM.relative_to(ROOT)}")
+    else:
+        dot = DIAGRAM.read_text(encoding="utf-8")
+        for number in range(1, 21):
+            if not re.search(rf"\bCh{number}\b", dot):
+                errors.append(f"artifact handoff diagram missing chapter Ch{number}")
+        if dot.count("Introduced:") < 15 or dot.count("Consumed:") < 15:
+            errors.append("artifact handoff diagram must label introduced/consumed chapters")
+        ch1 = texts.get("01-domain-adaptive-intelligence.md", "")
+        if "v4-artifact-handoffs.svg" not in ch1:
+            errors.append("Chapter 1 does not embed the artifact handoff diagram")
+        if "v4-artifact-handoffs.dot" not in ch1:
+            errors.append("Chapter 1 does not cite the artifact handoff diagram source")
+
+    if errors:
+        for error in errors:
+            print(f"ERROR: {error}", file=sys.stderr)
+        print(
+            f"Volume IV cross-chapter consistency audit failed with {len(errors)} error(s).",
+            file=sys.stderr,
+        )
+        return 1
+
+    print(
+        "Volume IV cross-chapter consistency audit passed: "
+        f"{len(chapter_files)} chapters, {len(doc_counts)} document IDs, "
+        f"{len(dataset_counts)} dataset versions, {len(model_versions)} model versions, "
+        f"{len(CANONICAL_FIELDS)} canonical fields."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

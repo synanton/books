@@ -9,7 +9,7 @@ digraph capstone_service {
   review [label="Expert review\ncorrect coverage meaning", fillcolor="#FFF4E6", color="#B45309"];
   dataset [label="Candidate dataset\nversioned + split-safe", fillcolor="#EEF0F3", color="#334E68"];
   train [label="Adapter fine-tune\n+ evaluation vs baseline", fillcolor="#EAF5EA", color="#2F6B3A"];
-  registry [label="Registry + canary\nmodel policy-slm-4.2.0", fillcolor="#E8EDF5", color="#174A7E"];
+  registry [label="Registry + canary\nmodel policy-slm@4.2.0", fillcolor="#E8EDF5", color="#174A7E"];
   prod [label="Production response\naccepted assertion + evidence", fillcolor="#E6F6FA", color="#0E7490"];
   drift [label="Drift + retrain loop\nreview next active batch", fillcolor="#FDECEC", color="#B42318"];
 

@@ -1,0 +1,28 @@
+digraph artifact_handoffs {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.22", ranksep="0.22", size="7.0,10.0", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=9.5, penwidth=1.2, margin="0.10,0.045", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=8.5, fontcolor="#52606D"];
+
+  a01 [label="Lifecycle scope & evidence charter\nIntroduced: Ch1\nConsumed: Ch2, Ch3, Ch4, Ch5, Ch6, Ch7, Ch8, Ch9, Ch10, Ch11, Ch12, Ch13, Ch14, Ch15, Ch16, Ch17, Ch18, Ch19, Ch20", fillcolor="#E8F3F1", color="#0F766E"];
+  a02 [label="Source & evidence bundle (doc-00421)\nIntroduced: Ch2\nConsumed: Ch3, Ch4, Ch5, Ch7, Ch10, Ch14, Ch18, Ch19, Ch20", fillcolor="#E8F3F1", color="#0F766E"];
+  a03 [label="Ontology, task contract & shared schemas\nIntroduced: Ch3\nConsumed: Ch4, Ch5, Ch6, Ch7, Ch10, Ch12, Ch14, Ch15, Ch20", fillcolor="#EAF2FB", color="#1D4ED8"];
+  a04 [label="Parser manifest & parsed representation\nIntroduced: Ch4\nConsumed: Ch5, Ch7, Ch10, Ch14, Ch19, Ch20", fillcolor="#EAF2FB", color="#1D4ED8"];
+  a05 [label="Validated extraction candidate & evidence\nIntroduced: Ch5\nConsumed: Ch6, Ch7, Ch9, Ch10, Ch14, Ch15, Ch20", fillcolor="#EAF2FB", color="#1D4ED8"];
+  a06 [label="Benchmark report & model card\nIntroduced: Ch6\nConsumed: Ch7, Ch12, Ch14, Ch15, Ch20", fillcolor="#F3F0FA", color="#6B4FA0"];
+  a07 [label="Teacher silver proposals & validation ledger\nIntroduced: Ch7\nConsumed: Ch8, Ch10, Ch11, Ch13, Ch14, Ch20", fillcolor="#F3F0FA", color="#6B4FA0"];
+  a08 [label="Labeling functions & human review events\nIntroduced: Ch8, Ch9\nConsumed: Ch10, Ch12, Ch13, Ch14, Ch20", fillcolor="#EAF5EA", color="#2F6B3A"];
+  a09 [label="Frozen datasets, splits & lineage\nIntroduced: Ch10\nConsumed: Ch12, Ch13, Ch14, Ch15, Ch17, Ch20", fillcolor="#EAF5EA", color="#2F6B3A"];
+  a10 [label="Synthetic augmentation manifests\nIntroduced: Ch11\nConsumed: Ch12, Ch14, Ch20", fillcolor="#EAF5EA", color="#2F6B3A"];
+  a11 [label="Fine-tuned or distilled student candidate\nIntroduced: Ch12, Ch13\nConsumed: Ch14, Ch15, Ch17, Ch20", fillcolor="#F3F0FA", color="#6B4FA0"];
+  a12 [label="Frozen evaluation report & gate decisions\nIntroduced: Ch14\nConsumed: Ch15, Ch16, Ch17, Ch20", fillcolor="#EAF5EA", color="#2F6B3A"];
+  a13 [label="Registry release, canary & rollback policy\nIntroduced: Ch15\nConsumed: Ch16, Ch17, Ch18, Ch19, Ch20", fillcolor="#E8EDF5", color="#174A7E"];
+  a14 [label="Routing telemetry & drift learning cycle\nIntroduced: Ch16, Ch17\nConsumed: Ch18, Ch19, Ch20", fillcolor="#E6F6FA", color="#0E7490"];
+  a15 [label="Threat model & privacy/governance controls\nIntroduced: Ch18\nConsumed: Ch19, Ch20", fillcolor="#FDECEC", color="#B42318"];
+  a16 [label="Dispatch audit log & corpus index\nIntroduced: Ch19\nConsumed: Ch20", fillcolor="#E6F6FA", color="#0E7490"];
+  a17 [label="Integrated service response & verification record\nIntroduced: Ch20\nTerminal chapter artifact", fillcolor="#E8EDF5", color="#174A7E"];
+
+  a01 -> a02 -> a03 -> a04 -> a05 -> a06 -> a07 -> a08 -> a09 -> a10 -> a11 -> a12 -> a13 -> a14 -> a15 -> a16 -> a17;
+  a05 -> a08 [label="review/error cases", style=dotted];
+  a07 -> a09 [label="filtered labels", style=dashed];
+  a12 -> a11 [label="failed gates trigger revision", style=dotted, constraint=false];
+}
