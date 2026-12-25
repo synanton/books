@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 1–10 and basic data-generation/testing experience.
 
+
+## Background and source context
+
+**Why it matters.** Some document layouts and edge cases are too rare or too expensive to collect in sufficient numbers for training. Synthetic examples can fill measured coverage gaps—for example, a rare endorsement template or a scanned page variation—when constraints ensure the generated documents are valid and privacy-safe. They cannot prove real-world performance, and they must not be mixed into a gold test set.
+
+**Where the ideas come from.** Data documentation practice from Datasheets for Datasets emphasizes recording how data was generated, selected, and limited [RES-DATASHEETS]. Document-model research such as Donut illustrates both the promise and the difficulty of learning document structure directly from images [RES-DONUT], which is a reminder that synthetic page renderings can accidentally teach artifacts of the generator instead of domain semantics. This chapter therefore treats augmentation as a controlled, versioned engineering step tied to a measured gap.
+
 ## Why synthetic data needs controls
 
 Synthetic examples can expand rare document layouts, low-resource languages, edge-case wording, or scanned-page variations when real examples are scarce. They cannot manufacture real-world validity. A generator can introduce impossible policy wording, inconsistent dates, wrong table geometry, private-data leakage, or a stylistic artifact that a model learns instead of the intended domain rule [RES-DATASHEETS] [RES-DONUT].

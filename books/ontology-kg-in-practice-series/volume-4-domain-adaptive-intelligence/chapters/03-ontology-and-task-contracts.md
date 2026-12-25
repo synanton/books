@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapter 1 and basic data modeling. RDF/OWL and SHACL are introduced only as optional standards, not as mandatory technology.
 
+
+## Background and source context
+
+**Why it matters.** The same word can mean different things in different teams, and a JSON object can be shaped correctly while still carrying the wrong meaning. An ontology gives domain concepts and relationships stable names. A task contract states what this particular extraction job wants and what evidence it requires. A wire schema states only how the answer is serialized. Keeping these layers distinct lets a team change an API format without silently changing what "active customer" or "coverage limit" means.
+
+**Where the ideas come from.** Semantic-web standards provide reusable building blocks: RDF for graph statements, RDF Schema and OWL for classes and relationships, SHACL for validation shapes, and JSON-LD for carrying linked-data meaning in JSON [STD-RDF] [STD-OWL2] [STD-SHACL] [STD-JSONLD]. This chapter does not require a full semantic-web stack; it borrows the separation of meaning, constraints, and serialization and applies it to a practical insurance extraction contract.
+
 ## Three layers that must not collapse
 
 A document-intelligence system needs three different contracts:

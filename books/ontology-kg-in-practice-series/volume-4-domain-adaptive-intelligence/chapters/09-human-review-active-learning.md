@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 1–8 and basic annotation/QA experience.
 
+
+## Background and source context
+
+**Why it matters.** A model should be able to say "I am not sure" and have that uncertainty handled by an accountable person. Human review is the point where a domain expert examines the source evidence, applies business definitions, and records a decision that later becomes trustworthy training data or a released result. Active learning is the companion question: when review time is limited, which examples should people look at first?
+
+**Where the ideas come from.** Active learning is a long-standing ML idea: select examples where uncertainty, impact, or representativeness suggests the next label will teach the most. Human-centered evaluation and dataset documentation work, such as Datasheets for Datasets, emphasizes recording how data was collected and what limitations it carries [RES-DATASHEETS]. Programmatic-labeling practice from Snorkel highlights conflict and agreement signals as useful review triggers [RES-SNORKEL-PROGRAMMATIC], while NIST AI 600-1 frames human oversight as part of risk management for generative AI [STD-NIST-GENAI]. This chapter combines those threads into a structured review-event and batch-selection design.
+
 ## Why review is a system interface, not a checkbox
 
 Human review in document pipelines is often treated as "someone approves the output." That loses the most valuable information: which evidence the reviewer used, which definition was ambiguous, what rule the reviewer applied, and how confident they were. A useful review is an append-only event linking an evidence-bearing candidate to a reviewer, an authority boundary, a decision, and a reason code [RES-DATASHEETS].

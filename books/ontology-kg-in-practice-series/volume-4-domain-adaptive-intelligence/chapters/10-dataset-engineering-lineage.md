@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 1–9 and basic data-versioning concepts.
 
+
+## Background and source context
+
+**Why it matters.** A model's reported accuracy depends as much on how data was assembled and split as on the model architecture. In document collections, pages from the same policy, renewed templates, and near-duplicate forms can leak information between training and test sets. A dataset is therefore more than a folder of files: it is a versioned artifact with a purpose, inclusion rules, label statuses, split policy, and provenance.
+
+**Where the ideas come from.** Datasheets for Datasets motivates structured documentation of motivation, composition, collection, preprocessing, uses, and limits [RES-DATASHEETS]. Provenance modeling, represented in standards such as PROV-O, reminds us to record which sources, activities, and versions led to derived artifacts [STD-PROV-O]. This chapter turns those principles into a practical dataset card and leakage checklist for synthetic insurance packets.
+
 ## Why dataset engineering determines model credibility
 
 A model is only as credible as the dataset used to train and evaluate it. Two documents from the same policy renewal, two pages from one packet, or two synthetic variants generated from one template can land on opposite sides of a random split and create false confidence. Document datasets need grouping, deduplication, lineage, and explicit label-status policy [RES-DATASHEETS].

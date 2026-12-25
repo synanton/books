@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 1–17 and basic security/privacy awareness.
 
+
+## Background and source context
+
+**Why it matters.** A document-adaptation pipeline creates many copies and derived artifacts: OCR text, prompts, model responses, annotations, embeddings, checkpoints, evaluation logs, and registry records. Protecting only the original PDF leaves most of the exposure untouched. Security and privacy therefore have to follow the data through every processor, region, retention period, and human review step.
+
+**Where the ideas come from.** NIST AI 600-1 provides a risk-management profile for generative AI, emphasizing governance, documentation, testing, and oversight [STD-NIST-GENAI]. Datasheets for Datasets encourages transparent documentation of data origin, use, and limitations [RES-DATASHEETS]. Model registries support access control and artifact lineage [DOC-MLFLOW-REGISTRY], and provenance vocabularies such as PROV-O provide a structured way to record sources and activities [STD-PROV-O]. This chapter translates those principles into a practical artifact/processor inventory, threat model, and incident-response runbook.
+
 ## Why adaptation expands the threat surface
 
 A document-processing pipeline creates many derived artifacts: OCR text, layout coordinates, prompts, extracted candidates, evidence spans, teacher rationales, annotations, embeddings, training datasets, checkpoints, adapters, evaluation reports, and logs. A control that protects only the original PDF is insufficient. External teachers and shared model hosting can also move content across tenant/region boundaries if not explicitly designed.

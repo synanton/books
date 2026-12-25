@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are basic software engineering, JSON, APIs, and introductory machine-learning concepts. The examples use the synthetic commercial-insurance packet `doc-00421` reused throughout this volume; none of its data is real.
 
+
+## Background and source context
+
+**Why it matters.** Most organizations do not start with a research agenda; they start with a backlog of policies, forms, and reports that people read one at a time. A domain-adaptive system tries to make that reading repeatable without pretending a model's guess is automatically correct. The goal is practical: extract the right fields, preserve the page evidence behind them, route uncertain cases to experts, and learn only from reviewed outcomes.
+
+**Where the ideas come from.** The lifecycle combines three traditions. Document-AI engineering focuses on reliably locating information in layouts and forms. Weak supervision and distillation research focuses on turning imperfect signals and larger models into usable training data for smaller models. Risk-management frameworks such as NIST AI 600-1 focus on documented oversight, evaluation, and controlled deployment. Vendor reports from DocuSign and Snorkel describe real-world examples of smaller-model extraction and programmatic data development, but they are vendor-reported cases rather than independent benchmarks [RES-DOCUSIGN-SLM] [RES-SNORKEL-DISTILL] [STD-NIST-GENAI]. The section that follows turns these ideas into a concrete packet trace so the rest of the chapter has a shared reference point.
+
 ## Why a lifecycle view matters
 
 A team that equates domain adaptation with "fine-tune a model on our documents" usually discovers too late that it has no stable evidence, no review record, no leakage-safe test set, and no way to compare a new model with the old one. The hard part of document intelligence is not the training command. It is keeping the path from an immutable source page to an accepted business assertion observable and reversible.

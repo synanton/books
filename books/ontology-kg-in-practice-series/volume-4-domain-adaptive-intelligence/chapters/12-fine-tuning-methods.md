@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 6–11 and basic ML training concepts (loss, optimizer, epoch, validation).
 
+
+## Background and source context
+
+**Why it matters.** When a prompt-only model sits consistently below the quality bar on a specific document slice, adapting model weights or adding a small trainable adapter may help. The decision is not automatic: fine-tuning brings training cost, versioning, evaluation, and deployment complexity. This chapter helps readers compare prompt-only, full fine-tuning, LoRA, and QLoRA using the same data and metrics before choosing an adaptation method.
+
+**Where the ideas come from.** LoRA is a parameter-efficient fine-tuning method that adds trainable low-rank updates while keeping most base weights fixed [RES-LORA]. QLoRA combines quantized base-model storage with trainable adapters to reduce memory requirements during fine-tuning [RES-QLORA]. Libraries such as Hugging Face PEFT provide implementations of these adapter methods [DOC-HF-PEFT]. The chapter presents the conceptual mechanics and a reproducible experiment record; it does not claim that any method improves your task without local slice-based evaluation.
+
 ## Why method choice is an engineering decision
 
 Full fine-tuning updates most base-model weights. Parameter-efficient fine-tuning (PEFT) trains a small number of additional or selected parameters. LoRA (Low-Rank Adaptation) adds trainable low-rank matrices to selected layers while keeping base weights frozen [RES-LORA]. QLoRA combines quantized base weights with LoRA adapters to reduce memory during fine-tuning [RES-QLORA]. The Hugging Face PEFT library provides common LoRA implementations, but API and configuration details must be checked against the pinned version [DOC-HF-PEFT].

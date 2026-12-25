@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 6–15 and basic service-reliability/cost concepts.
 
+
+## Background and source context
+
+**Why it matters.** No single component is best for every document. A small specialized model may handle routine schedules cheaply; a teacher model may help with unusual endorsements; a validator may catch unsupported fields; and a person may need to decide high-impact conflicts. Routing decides which component sees each request, so it directly affects quality, latency, cost, and safety.
+
+**Where the ideas come from.** DocuSign's vendor engineering case illustrates the economic motivation for using a smaller model where it is adequate [RES-DOCUSIGN-SLM]. Evaluation tooling such as MLflow Evaluation helps compare model behavior across runs and slices [DOC-MLFLOW-EVAL]. Risk frameworks such as NIST AI 600-1 encourage documented thresholds and human oversight for higher-impact cases [STD-NIST-GENAI]. This chapter turns those motivations into field-level routing rules, explicit fallback chains, and cost accounting per accepted field.
+
 ## Why routing is a product decision
 
 A production document service rarely uses one model for every page. A small specialized model may handle routine policy schedules cheaply; a teacher handles novel endorsements or uncertain cases; a validator rejects malformed or unsupported candidates; a reviewer resolves high-impact conflicts. The routing layer decides which component sees which document, and that decision is part of the product's quality and cost envelope [RES-DOCUSIGN-SLM] [DOC-MLFLOW-EVAL].

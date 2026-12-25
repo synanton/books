@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 1–2 and basic data-pipeline experience.
 
+
+## Background and source context
+
+**Why it matters.** A model can only reason over the text and layout the parser gives it. If a parser drops a table header, changes a date, or sends a low-quality scan through without warning, later steps may produce a confident but ungrounded answer. Parsing is therefore not an invisible technical preprocessing step; it is where source evidence first becomes structured enough to validate and review.
+
+**Where the ideas come from.** Document parsing combines classical PDF/text extraction, OCR, and layout understanding. Layout-aware models such as LayoutLMv3 introduce geometry into text models [RES-LAYOUTLMV3], while OCR-free approaches such as Donut explore direct page-to-output learning [RES-DONUT]. Empirical work in this space shows that document format and scan quality materially affect performance. That motivates the chapter's conservative engineering advice: record parser and OCR versions, preserve coordinates and warnings, and evaluate each stage separately instead of blaming a downstream model for an upstream extraction loss.
+
 ## Why parsing is a model boundary
 
 A domain-specific extraction model only sees what the parser hands it. If the parser drops a table header, reorders a two-column page incorrectly, turns a scanned signature into garbage, or normalizes dates into an ambiguous format, the model cannot recover the lost meaning. Parser quality is therefore an evidence-quality gate, not an implementation detail [RES-LAYOUTLMV3] [RES-DONUT].

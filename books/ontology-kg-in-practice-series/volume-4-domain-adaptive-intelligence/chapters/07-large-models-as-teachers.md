@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 3–6 and basic prompt/api experience.
 
+
+## Background and source context
+
+**Why it matters.** Most organizations have far more unlabeled documents than expert-reviewed labels. A larger model can help bridge that gap by proposing answers for difficult cases, explaining ambiguous language, or suggesting edge cases. But a teacher's answer is a candidate label, not ground truth. Using teacher output safely requires a clear separation between silver proposals, validated candidates, and expert-approved gold data.
+
+**Where the ideas come from.** Distillation and weak-supervision discussions from Snorkel describe several ways larger-model behavior can be turned into smaller-model training signal [RES-SNORKEL-DISTILL]; DocuSign's vendor engineering report discusses a small model taking on work previously associated with a larger model [RES-DOCUSIGN-SLM]. Both are vendor-reported examples and need local validation. The teaching contract in this chapter is an engineering recommendation built around those ideas: give the teacher definitions and evidence, require structured output and abstention, validate the result, and never silently promote a teacher proposal to gold.
+
 ## Why teacher models are useful but not authoritative
 
 Large models can recognize patterns, explain ambiguous fields, and generate candidate extractions or rationales for long-tail documents. Those outputs can accelerate supervision when expert labeling is scarce. They are not truth: teacher quality depends on prompt, context window, model revision, retrieval/evidence, and domain definitions. A teacher can be confidently wrong, cite a plausible sentence that does not support the value, or invent a coverage rule not present in the document [RES-DOCUSIGN-SLM] [RES-SNORKEL-DISTILL].

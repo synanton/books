@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 1–14 and basic CI/CD/release-engineering concepts.
 
+
+## Background and source context
+
+**Why it matters.** A trained model is not just a weights file. It depends on a base model version, tokenizer, prompt, training dataset, configuration, runtime, evaluation, and approvals. Without a registry, a team cannot reliably answer which model produced a given assertion, what changed between releases, or how to roll back safely. Release management turns model adaptation into an auditable engineering lifecycle.
+
+**Where the ideas come from.** Model-registry systems such as MLflow Model Registry provide standard concepts such as model versions, stages or aliases, lineage, and transitions [DOC-MLFLOW-REGISTRY]. NIST AI 600-1 emphasizes documented risk management and human review for generative AI systems [STD-NIST-GENAI], while provenance standards such as PROV-O offer a vocabulary for linking artifacts to their sources and activities [STD-PROV-O]. This chapter applies those ideas to a policy-extraction model family and a small, testable promotion workflow.
+
 ## Why a registry is not just a file store
 
 A model is not only a set of weights. For document intelligence it is a bundle of: base model revision, tokenizer, task prompt/decoder config, training dataset and preprocessing, adapters, evaluation results, security/privacy review, license status, runtime dependencies, and approved routing policy. Without a registry, teams cannot answer "which model produced this assertion?" or "what changed between Tuesday and Friday?" [DOC-MLFLOW-REGISTRY] [STD-PROV-O].

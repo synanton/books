@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapter 1 and basic JSON/data modeling. No prior OCR or layout-model experience is required.
 
+
+## Background and source context
+
+**Why it matters.** People read documents using layout as well as words: a table header tells us what a number means, a footnote changes an exclusion, and a checkbox can change legal scope. A model that receives only flattened text loses those cues before it starts. Multimodal evidence keeps the original page image, text spans, coordinates, and table structure together so a reviewer can see why a field was extracted.
+
+**Where the ideas come from.** Document-AI research has developed layout-aware and image-aware models that learn from both text and geometry. LayoutLMv3 jointly pre-trains on text and image layout [RES-LAYOUTLMV3]; Donut showed that some document tasks can be learned from page images without a separate OCR pipeline [RES-DONUT]; SlimDoc explores compacting document transformer models for deployment [RES-SLIMDOC]. Those papers motivate the representation choices in this chapter, while the evidence contract itself is an engineering recommendation: model outputs are useful only when they can be traced back to a page and region a person can inspect.
+
 ## Why multimodal evidence matters
 
 A page's meaning often lives in structure. "2,500,000" is not a coverage limit until it is paired with "Commercial General Liability Limit" on the same schedule; "excluded" may apply only to the row beside it; a checkbox, initials box, or stamp can change the legal scope. Flattening a page into plain text early in the pipeline destroys the geometry needed to interpret and audit those relations [RES-LAYOUTLMV3].

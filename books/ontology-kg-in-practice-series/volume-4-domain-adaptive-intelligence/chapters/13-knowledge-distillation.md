@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 6–12 and basic model-training experience.
 
+
+## Background and source context
+
+**Why it matters.** A large teacher model may be effective but too expensive or too slow to serve every document. Distillation tries to transfer some of that capability to a smaller student model. In document extraction, the transfer usually happens through filtered teacher outputs, structured labels, or reasoning traces; the student is then evaluated against the same frozen evidence and risk slices as any other candidate.
+
+**Where the ideas come from.** Snorkel's discussion of distill approaches covers different ways large-model capability can be transferred for enterprise use [RES-SNORKEL-DISTILL]; DocuSign's vendor case reports a smaller model taking over document work at scale [RES-DOCUSIGN-SLM]; SlimDoc shows a lightweight distillation approach for document transformer models [RES-SLIMDOC]. These sources motivate the technique but are not evidence that a particular student will inherit a teacher's strengths without its errors. The chapter therefore makes filtering, lineage, and error-inheritance evaluation part of the method.
+
 ## Three meanings of "distillation" that are often mixed
 
 The word "distillation" covers several different techniques:

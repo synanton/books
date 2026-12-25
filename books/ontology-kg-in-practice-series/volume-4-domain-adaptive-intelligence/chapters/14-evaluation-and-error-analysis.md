@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 1–13 and basic statistics/testing concepts.
 
+
+## Background and source context
+
+**Why it matters.** A single "accuracy" number is a poor guide for document systems that affect real decisions. A model can be right about a common field and wrong about a rare exclusion, or can return a value without the source evidence a reviewer needs. Evaluation must therefore separate value correctness, evidence support, uncertainty handling, slice behavior, and operational cost.
+
+**Where the ideas come from.** Evaluation tooling such as MLflow Evaluation documents structured ways to record metrics and compare runs [DOC-MLFLOW-EVAL]. RAGAS focuses on automated evaluation for retrieval-augmented generation [RES-RAGAS], which illustrates the broader idea of measuring components and grounding—not just final text. NIST AI 600-1 provides a risk-based vocabulary for documenting evaluation and limitations [STD-NIST-GENAI]. This chapter adapts those ideas into a field-extraction evaluation suite with a frozen gold set, an error taxonomy, and explicit gates.
+
 ## Why single accuracy hides risk
 
 A model can look accurate on average while failing on the rare exclusions or low-quality scans that matter most. Or it can be wrong on the value and wrong on the evidence, making review impossible. Evaluation must measure at least four different properties:

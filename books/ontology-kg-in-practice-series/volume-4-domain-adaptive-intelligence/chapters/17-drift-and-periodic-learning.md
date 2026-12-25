@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 9–16 and basic monitoring/statistics.
 
+
+## Background and source context
+
+**Why it matters.** Document populations change: insurers issue new endorsement templates, scanners vary, rules evolve, and business definitions get clarified. A model that was accurate on a frozen test set can become less reliable simply because the inputs no longer look like the training data. Drift monitoring helps distinguish "we need new examples" from "a parser changed" or "the definition is ambiguous."
+
+**Where the ideas come from.** Model registries such as MLflow Model Registry track released versions and lineage, making comparisons across time possible [DOC-MLFLOW-REGISTRY]. NIST AI 600-1 frames ongoing monitoring, risk review, and human oversight as parts of the generative-AI lifecycle [STD-NIST-GENAI]. This chapter builds a diagnostic drift report and a periodic learning-cycle record so teams can decide between monitoring, parser repair, definition clarification, or retraining instead of treating every alert as a request to fine-tune.
+
 ## Why drift is more than "the model got worse"
 
 Document pipelines encounter several kinds of change:

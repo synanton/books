@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 3–7 and basic probability/statistics.
 
+
+## Background and source context
+
+**Why it matters.** Expert labels are expensive, while documents contain many deterministic signals: a policy number follows a pattern, a table header gives context to a value, and a date label usually introduces a date. Programmatic labeling turns those partial signals into votes that can cover many documents quickly. The point is not to assume the rules are always right; it is to combine imperfect sources transparently, measure disagreements, and route uncertain cases to people.
+
+**Where the ideas come from.** Snorkel's programmatic data-development approach popularized the idea of labeling functions that vote or abstain and a combiner that learns or applies reliability weights [RES-SNORKEL-PROGRAMMATIC]. In document processing, those functions may be regular expressions, table readers, reference lookups, small classifiers, or teacher models. This chapter applies the idea with one extra discipline from the book's overall design: preserve source lineage and field-specific evidence for every vote, so the resulting silver data can be audited and versioned.
+
 ## Why weak supervision belongs in document intelligence
 
 Expert labels are expensive and slow. Documents also carry deterministic structure that a general model wastes effort learning: policy numbers follow a pattern, dates appear under labels, a table row has a known header, and an endorsement keyword signals scope. Programmatic labeling combines rules, dictionaries, regexes, small classifiers, schema validators, and model predictions into silver supervision. The point is not to pretend imperfect sources are correct; it is to measure and combine them transparently [RES-SNORKEL-PROGRAMMATIC].

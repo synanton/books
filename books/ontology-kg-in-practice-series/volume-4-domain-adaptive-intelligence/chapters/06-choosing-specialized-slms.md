@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 1–5 and introductory ML concepts (training/validation/test, metrics, quantization basics).
 
+
+## Background and source context
+
+**Why it matters.** Not every document task needs the largest model. A small model can be cheaper, faster, and easier to run in a private environment when the task is narrow and the output contract is explicit. The engineering question is not "which model is most impressive?" but "which model meets the accuracy, evidence, latency, memory, and licensing constraints for this specific slice of documents?"
+
+**Where the ideas come from.** DocuSign's vendor case describes using a smaller model for a large-scale document task [RES-DOCUSIGN-SLM], while SlimDoc reports a lightweight distillation approach for document transformers [RES-SLIMDOC]. LayoutLMv3 and Donut represent complementary document-model families: one combines text and layout signals, the other learns from page images directly [RES-LAYOUTLMV3] [RES-DONUT]. Those works motivate comparing model families on the same frozen task set, but they do not remove the need to measure your own slices, costs, and deployment constraints.
+
 ## Why model selection is a task-design problem
 
 "Which small model is best for insurance documents?" has no useful answer without a task profile. Policy-number extraction, table binding, exclusions reasoning, and full-page classification have different inputs, outputs, error costs, and evidence needs. A token classifier may be ideal for a fixed label set; an instruction SLM may handle variable field descriptions; a layout-aware document transformer may beat both when geometry is essential [RES-LAYOUTLMV3] [RES-DONUT].

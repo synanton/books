@@ -12,6 +12,20 @@ The continuous case study is commercial insurance policy and endorsement process
 
 Software engineers, ML engineers, data scientists, solution architects, domain experts, and technical leaders. Readers should understand APIs, JSON, and basic ML concepts.
 
+## How each chapter is organized
+
+Each chapter is written for a reader who may be new to the topic, so the sections follow a consistent learning sequence:
+
+- **Learning objectives and prerequisites** describe the skill and the minimum background needed.
+- **Background and source context** explains in plain language why the topic matters and where its ideas come from, citing the relevant research, vendor-reported cases, or standards.
+- **Why this matters / conceptual sections** define the problem and key terms before the technical detail.
+- **Data trace: input → intermediate → output** shows a concrete synthetic insurance example, including the artifacts and evidence produced at each step.
+- **Verification and review** turns the chapter's idea into checks a team can run and evidence it can inspect.
+- **Implementation notes** translate the concept into practical engineering rules, failure cases, and reproducibility practices.
+- **Common mistakes, exercises, summary, and references** consolidate the lesson and provide an exercise with an observable expected outcome.
+
+The history behind a method is part of understanding its limits. Vendor case studies are labelled as vendor-reported, research papers are scoped to their datasets and settings, and the synthetic examples are teaching artifacts—not evidence of a deployed production system.
+
 ## Reference architecture
 
 ```text

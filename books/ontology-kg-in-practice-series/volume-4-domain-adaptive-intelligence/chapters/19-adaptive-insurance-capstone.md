@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 1–18. The capstone uses the synthetic packet `doc-00421`, policy `PL-2048`, and model identifiers introduced earlier; no real insurer or customer data is involved.
 
+
+## Background and source context
+
+**Why it matters.** Individual chapters show pieces of the puzzle: parsing, contracts, extraction, teacher supervision, human review, datasets, fine-tuning, evaluation, registry, routing, drift, and security. The capstone brings them together on one synthetic insurance packet so a reader can see how the pieces hand evidence and versions to one another—and where an implementation must stop rather than guess.
+
+**Where the ideas come from.** The capstone is an engineering reference for Synanton's domain-adaptive document-intelligence capability, bounded by the Synanton component responsibilities recorded in Volume II [CE-REPO] [ON-REPO] [GL-REPO] [SYN-MATURITY]. It is also informed by vendor-reported small-model and distillation practice from DocuSign and Snorkel [RES-DOCUSIGN-SLM], model-registry concepts from MLflow [DOC-MLFLOW-REGISTRY], and risk-management guidance from NIST AI 600-1 [STD-NIST-GENAI]. It intentionally remains a synthetic design and verification exercise, not a claim of deployed production behavior.
+
 ## Service scope and boundary
 
 The capstone is an **adaptive commercial-insurance document service** that processes synthetic policy packets and endorsements. It has four business outputs:

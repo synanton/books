@@ -11,6 +11,13 @@ After this chapter, you should be able to:
 
 Prerequisites are Chapters 1–4. Familiarity with JSON Schema and basic Python-like pseudocode is sufficient.
 
+
+## Background and source context
+
+**Why it matters.** Asking a generative model to "extract the policy details" invites plausible free text, missing evidence, and inconsistent field names. A schema-guided request narrows the job: produce a structured candidate for each requested field, attach the supporting source span, and state whether the value was found, missing, ambiguous, or conflicting. The model still proposes; validators and people remain responsible for what becomes accepted.
+
+**Where the ideas come from.** The extract–define–canonicalize line of work in knowledge-graph construction separates candidate extraction from explicit definition and canonicalization, rather than treating one generated string as final truth [RES-EDC-2024]. Service-contract practice offers the complementary idea of typed interfaces and explicit schemas through OpenAPI-style specifications [STD-OPENAPI]. This chapter adapts those ideas to document fields: define the output contract first, then require evidence and semantic checks before a candidate is routed to acceptance or review.
+
 ## Why schema-guided extraction is safer than free-form answering
 
 A general model asked "extract the insurance details from this packet" will produce plausible prose or JSON, but the output may omit uncertainty, invent a field, merge two coverage rows, or cite no evidence. Schema-guided extraction constrains the output space:
