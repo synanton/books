@@ -4,6 +4,10 @@ A complete, synthetic companion example for the two-book series. It demonstrates
 
 The runtime is offline and deterministic: no model calls, GPUs, external documents, network loaders, or Synanton repositories are used.
 
+## Prerequisites
+
+Python 3.12 and the pinned packages in `requirements.txt`; dependency installation needs a package cache or package-index access. The runtime itself is offline and deterministic.
+
 ## Run
 
 From this directory (`examples/generic-insurance/`):
@@ -25,6 +29,10 @@ Trusted graph: build/trusted_graph.ttl (142 triples)
 ```
 
 See `verification.json` and `VERIFICATION.md` for the executed commands, versions, and final results.
+
+## Verification
+
+Run the commands above and compare with the expected summary; see [`VERIFICATION.md`](VERIFICATION.md) and `verification.json` for the recorded environment, test results, and limitations.
 
 ## What the example represents
 

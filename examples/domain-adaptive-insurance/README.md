@@ -11,6 +11,10 @@ A small, offline companion for **Volume IV: Domain Adaptive Intelligence**. It v
 
 All data is synthetic. The teacher/model behavior is represented by recorded fixtures, not live calls.
 
+## Prerequisites
+
+Python 3.12 with the standard library only; no network, GPU, external model, or vendor account is required. All data is synthetic.
+
 ## Run
 
 ```bash
@@ -37,6 +41,10 @@ PASS: Domain Adaptive Intelligence synthetic capstone fixtures
 - Review fields: floodExclusion
 - Dataset: ds-2027-01-15; release: rel-2027-01-20-policy-slm-4.3.0
 ```
+
+## Verification
+
+Run the commands above and compare the output with the expected summary; see [`VERIFICATION.md`](VERIFICATION.md) for the recorded run, test count, and limitations. A failing command or changed expected outcome indicates an implementation/fixture mismatch.
 
 ## Files
 

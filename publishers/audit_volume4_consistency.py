@@ -77,7 +77,7 @@ def main() -> int:
         for line in text.splitlines():
             for match in NONCANONICAL_MODEL_RE.finditer(line):
                 # Release IDs and adapter paths intentionally use hyphenated names.
-                if "releaseId" in line or "adapters/" in line:
+                if any(marker in line for marker in ("releaseId", "eventId", "adapters/")):
                     continue
                 errors.append(
                     f"{name}: model identifier should use policy-slm@version: {match.group(0)}"
