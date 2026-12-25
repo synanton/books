@@ -166,6 +166,89 @@ Clip `p_i` away from 0/1 and calibrate on a held-out gold sample. Record `margin
 
 Production supervision is not only about combining votes; it is also about choosing which documents receive attention. DocuSign's vendor report describes a sampling pipeline using three signal families: diversity across agreement/extraction types and sources, user-feedback corrections, and known error patterns with deliberate oversampling of failure cases [RES-DOCUSIGN-SLM]. The custom-extraction report adds that user-provided examples and acceptance/revision feedback become part of the evaluation and improvement loop [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. TDS contributes another kind of programmatic asset: an expert dictionary that encodes synonyms, disambiguations and cross-product equivalences (for example, "franchise" = "deductible") which a generic embedding or frequency model cannot recover reliably [RES-TDS-DOC-INTEL]. In data-engineering terms, these dictionaries and sampling signals should be versioned alongside labeling functions and teacher outputs, so a change in coverage or vocabulary can be evaluated like a model change.
 
+## Deep dive: building a labeling-function portfolio
+
+Programmatic labeling works best when treated as a small software project with coverage, precision and versioning metrics. Start with rules that encode unambiguous domain structure, measure their behaviour on a gold sample, and only then add noisier heuristics or teacher-derived voters.
+
+### Insurance labeling functions in practice
+
+A useful portfolio mixes complementary signals rather than many variations of one rule:
+
+| Labeling function | Signal used | Example output | Strengths | Failure risks |
+|---|---|---|---|---|
+| `lf_policy_number_regex` | Pattern near policy-number label | `PL-2048` | Precise on typed documents | Pattern variants; avoid matching invoice IDs |
+| `lf_table_row_cgl_limit` | Table structure/header + row matching | `Money(2500000, USD)` | Preserves header relationship | Merged cells, wrong row, continuation tables |
+| `lf_date_range_pattern` | Explicit period phrase | `PolicyPeriod(2026-01-01, 2026-12-31)` | Deterministic normalization | Ambiguous date order; excludes dates with qualifiers |
+| `lf_expert_dictionary` | Curated synonyms/ontology terms | maps “franchise” to `deductible` | Encodes domain vocabulary | Dictionary drift; scope-dependent terms |
+| `lf_endorsement_override` | Page/document role + effective date | conflict candidate | Captures multi-document precedence | Missing endorsement links; wrong authority |
+| `lf_teacher_silver` | Teacher proposal passing validators | candidate value + evidence | Handles unseen phrasing | Correlated with other teacher rules; cost |
+| `lf_prior_template_match` | Versioned template/form geometry | field extraction from fixed form | Very high precision on known template | Brittle when layout version changes; never generalize |
+
+Each function should return a structured vote: `{value, decision, evidence, reason, version}` or `ABSTAIN`. Abstention is not a failure; it is the mechanism that lets a precise rule participate without pretending to cover every case.
+
+### Conflict handling and aggregation
+
+Conflicting votes fall into two categories:
+
+- **Value conflict:** two functions propose different values for the same field. This may mean one rule is wrong, the rules target different definitions/versions, or the document contains a genuine conflict. Route high-impact or unexplained conflicts to review; do not let a combiner average money amounts or dates.
+- **Scope conflict:** functions propose the same value with different qualifiers or evidence pages (for example, base schedule vs endorsement). Preserve both evidence sets and record which rule/selection applies.
+
+A practical aggregation strategy starts simple:
+
+1. Keep precise rules as hard constraints or high-weight voters; a `Money` candidate from a validated CGL table row should not be outvoted by a regex that lacks table context.
+2. Train/calibrate per-function precision on a stratified gold sample, not on documents that generated the rules.
+3. Use a weighted vote or probabilistic label model only when functions are meaningfully independent. Three prompts to the same teacher model are not three independent sources.
+4. Record a confidence/agreement score and a `silver_eligible` flag per field; fields with single-source votes, low precision or high conflict stay out of training or go to review.
+
+A minimal evidence-aware combiner looks like this:
+
+```python
+import math
+from collections import defaultdict
+
+def aggregate_votes(votes, precision, min_sources=2):
+    """Illustrative combiner; reasons are retained for audit."""
+    scores = defaultdict(float)
+    sources = defaultdict(set)
+    for vote in votes:
+        if vote["decision"] != "FOUND":
+            continue
+        p = precision[vote["lf_id"]]
+        # log-odds vote clipped away from certainty
+        weight = max(min(p, 0.99), 0.51)
+        scores[vote["value_key"]] += math.log(weight / (1 - weight))
+        sources[vote["value_key"]].add(vote["lf_id"])
+    if not scores:
+        return {"decision": "ABSTAIN", "reason": "no_votes"}
+    ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
+    value, score = ranked[0]
+    second = ranked[1][1] if len(ranked) > 1 else float("-inf")
+    margin = score - second
+    if len(sources[value]) < min_sources:
+        return {"decision": "NEEDS_REVIEW", "value": value, "reason": "below_source_quorum"}
+    if margin < 0.5:
+        return {"decision": "CONFLICT", "reason": "low_margin"}
+    return {"decision": "SILVER", "value": value, "score": score, "sources": sorted(sources[value])}
+```
+
+The example is deliberately simple; production combiners need calibrated precision, independence checks, abstention handling and field-specific rules (value equality for money/date must be normalized before voting). The key design property is that every output exposes which sources voted and why it stopped at silver versus review.
+
+### Estimating precision without a full gold set
+
+If gold labels are expensive, use a stratified audited sample to estimate each function's precision with uncertainty intervals. Sample both firing and non-firing cases; a rule with high precision on 20 easy positives may fail on rare negatives. Track precision separately by document family, page type and field. Label-function precision is not transferable across tasks: `lf_policy_number_regex` may be near-perfect on one insurer's templates and poor on another's.
+
+Additional diagnostics:
+
+- **Coverage:** fraction of eligible fields where the function votes. High precision with 2% coverage is a niche assistant, not a backbone.
+- **Conflict rate:** fraction of cases with disagreeing votes; high conflict lowers usable silver yield.
+- **Abstention rate:** expected, but track whether abstention clusters in a slice that should be supported.
+- **Drift:** monitor firing rate and precision over time; a template update can silently change a regex's behaviour.
+- **Leakage:** check that labeling functions do not use a field whose ground truth is derived from the target label or from future time.
+
+### Versioning and review loop
+
+Store each function as code plus metadata: owner, version, target fields, required evidence, test fixtures, precision estimate and last evaluation date. Changes to regexes, dictionaries, precision weights or quorum thresholds create a new silver dataset version. Keep a review queue for low-margin conflicts and single-source candidates; those examples are the most informative for improving either a labeling function or the task contract. When a rule repeatedly fails on a slice, prefer fixing the parser/contract or sending the slice to teacher/human review over layering exception regexes indefinitely.
+
 ## Common mistakes and trade-offs
 
 - Counting teacher output and LLM-derived regex as independent when they share the same error source.

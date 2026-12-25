@@ -201,6 +201,91 @@ Measure reviewer calibration with duplicate tasks and periodic gold audits. If a
 
 DocuSign's custom-extraction workflow adds a practical human gate called Test for Accuracy: before activating a user-defined field across a large backlog, the user runs a small controlled sample and manually verifies or corrects the normalized outputs [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. For standard fields, legal SMEs and independent annotators created triple-annotated evaluation data and used panel review to resolve disagreements [RES-DOCUSIGN-SLM]. In production, acceptance and revision telemetry gives an online signal of field health; the vendor reports high acceptance rates and describes a future feedback loop where user corrections become persistent rules rather than triggering a full retraining [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. The review lesson is to separate three artifacts: candidate extraction, human adjudication event, and the downstream use of corrected examples. A TFA-style sample saves review effort by testing the definition and extraction contract on a small slice before spending review time on a full archive.
 
+## Deep dive: operating a review system that stays trustworthy
+
+A review queue is a production system with arrival rates, service times, quality controls and feedback effects. Treating it as an infinite source of free labels leads to reviewer burnout, inconsistent labels and training data that reflects queue selection rather than document reality.
+
+### Queue design and prioritization
+
+Separate **mandatory review** from **optional sampling**:
+
+- **Mandatory:** high-impact fields, unsupported/conflicting evidence, policy-required approvals, low-confidence spans on critical text, novel document templates.
+- **Optional:** uncertainty sampling for model improvement, disagreement sampling between models, coverage exploration for rare slices, calibration audits.
+
+A review task should include the source page crop, exact quote, bbox, parser warnings, candidate value, competing candidates, task definition, allowed statuses and reason codes. Hide the model's confidence when it could anchor the reviewer, or show it only with clear labelling; the reviewer should judge the evidence first. For high-impact fields, require an explicit approve/reject/correct action rather than accepting the pre-filled value by pressing Enter.
+
+Routing rules should make risk explicit:
+
+```yaml
+review_policy:
+  version: "1.2.0"
+  mandatory:
+    - field in [coverageLimit, waterDamageCoverage]
+    - status in [AMBIGUOUS, CONFLICT]
+    - evidence.validator == "FAIL"
+    - parser.critical_region_warning == true
+  sampling:
+    uncertainty: 0.10
+    random_audit: 0.02
+    new_template_exploration: 0.05
+  authority:
+    second_review_required: [coverageLimit]
+    allowed_reviewers: [licensed_underwriter, senior_claims_reviewer]
+  sla:
+    high_risk_hours: 4
+    standard_hours: 48
+```
+
+The exact percentages and thresholds are illustrative; measure queue capacity and cost before setting them.
+
+### Disagreement, adjudication and agreement metrics
+
+When two reviewers (or a reviewer and the teacher) disagree, preserve both positions as events and route to an adjudicator with authority to resolve. Do not overwrite the first event. Record the reason codes behind disagreement—different evidence spans, different interpretations of a definition, OCR ambiguity, or simple slip—because each implies a different fix (UI, ontology, parser or training).
+
+Useful agreement measures:
+
+- **Exact agreement:** same normalized value/status; simple but sensitive to formatting.
+- **Field-level agreement:** compare after deterministic normalization, separately from evidence agreement.
+- **Cohen's kappa (or a chance-corrected equivalent):** adjusts for agreement expected by chance on categorical decisions; interpret per field/status, not as one global number. Low prevalence can make kappa unstable; report raw agreement and sample size alongside it.
+- **Evidence agreement:** do reviewers cite the same page/span? High value agreement with low evidence agreement signals the value may be guessed from prior knowledge or wrong evidence.
+- **Adjudication rate and override rate:** disagreements that reach adjudication, and how often the adjudicator changes the first reviewer's label.
+
+Calibration is different from agreement. Reviewers need calibration sessions on known gold examples, and model confidence needs calibration against observed correctness on frozen data. For model probabilities, compute reliability bins or expected calibration error on held-out slices and choose thresholds after calibration, not from raw softmax/logprob values. A confidence threshold that works on clean native PDFs may be poorly calibrated on scans.
+
+### Annotation economics and capacity
+
+Estimate review cost per useful label:
+
+```text
+cost_per_gold_label = reviewer_time_cost / usable_gold_labels_after_qa
+```
+
+Include queue wait, context switching, duplicate/second review, adjudication, onboarding and rework. Track:
+
+- tasks completed per reviewer hour; p50/p95 handling time by field/risk;
+- queue age and SLA misses; backlog by document family;
+- acceptance/correction rates and reason-code distribution;
+- duplicate review disagreement and adjudication rework;
+- percent of reviewed items that actually enter training/evaluation (yield);
+- reviewer fatigue signals: rising handling time, higher skip/abstain rates, more internal corrections.
+
+If uncertainty sampling floods reviewers with near-duplicate easy cases, the queue becomes expensive with little information gain. Stratify batches by field, slice and reason; cap low-value tasks; rotate reviewers to avoid fatigue; and feed quality metrics back to the reviewer training process. The review policy should reserve capacity for mandatory high-risk items before allocating optional active-learning quotas.
+
+### Preventing feedback loops
+
+Review data affects future models, which affect future candidates, which affect what reviewers see. Guard against self-reinforcing loops:
+
+1. **Keep a frozen holdout** that is never used for active learning selection or training.
+2. **Include random/audit samples** so the model does not only learn from its own uncertain cases.
+3. **Do not use reviewer corrections as ground truth automatically** for fields where reviewers disagree or lack evidence; route to adjudication.
+4. **Track provenance:** an example selected because the model was uncertain is not a random production sample; do not use its review rate to estimate production accuracy without reweighting.
+5. **Monitor label drift:** if reviewer decisions change systematically, check contract definitions, guidelines and UI before fine-tuning on the new labels.
+6. **Separate evaluation approvals from training labels:** a high-impact review approval is not automatically a training example for a different task/version.
+
+### Practical review exercise
+
+Build a 12-item review batch for the synthetic packets containing: four clean cases, three conflicts, two low-OCR pages, two evidence mismatches and one novel template. Assign a priority score and expected route using the policy above. Have two reviewers independently label the batch, compute exact/field/evidence agreement, resolve disagreements through recorded adjudication events, and identify which items should become gold, which should become additional parser/contract work, and which should not enter training. This exercise exposes whether the review interface and definitions produce usable evidence, not merely whether reviewers can pick a value.
+
 ## Common mistakes and trade-offs
 
 - Showing the predicted value before evidence; reviewer anchoring biases labels.

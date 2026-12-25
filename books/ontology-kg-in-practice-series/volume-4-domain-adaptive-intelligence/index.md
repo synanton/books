@@ -21,8 +21,10 @@ Each chapter is written for a reader who may be new to the topic, so the section
 - **Why this matters / conceptual sections** define the problem and key terms before the technical detail.
 - **Data trace: input → intermediate → output** shows a concrete synthetic insurance example, including the artifacts and evidence produced at each step.
 - **Verification and review** turns the chapter's idea into checks a team can run and evidence it can inspect.
-- **Implementation notes** translate the concept into practical engineering rules, failure cases, and reproducibility practices.
+- **Implementation notes and deep dives** translate the concept into practical engineering rules, architecture decisions, code/schema walkthroughs, failure cases, and reproducibility practices.
 - **Common mistakes, exercises, summary, and references** consolidate the lesson and provide an exercise with an observable expected outcome.
+
+Reusable JSON Schemas for evidence references, task contracts, and extraction results live in [`../shared/schemas/`](../shared/schemas/README.md); the examples in Chapters 2–10 reuse these contract names and fields.
 
 The history behind a method is part of understanding its limits. Vendor case studies are labelled as vendor-reported, research papers are scoped to their datasets and settings, and the synthetic examples are teaching artifacts—not evidence of a deployed production system.
 

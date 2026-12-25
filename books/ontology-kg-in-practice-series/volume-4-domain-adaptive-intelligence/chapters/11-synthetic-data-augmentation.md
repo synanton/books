@@ -170,6 +170,81 @@ Version generators with the synthetic dataset so a later bug fix does not silent
 
 When a customer defines a brand-new field, no pre-labeled ground truth exists. DocuSign reports two offline evaluation strategies: repurposing existing internal annotated datasets as if they were custom fields, and generating synthetic candidate fields from real documents using an internal taxonomy; it also uses LLM-as-a-judge utilities to assess semantic correctness while accounting for model nondeterminism [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. This is a useful distinction for synthetic-data design: generated fields/documents can test a pipeline's behavior before activation, but they are not evidence of real-world accuracy and must remain separate from gold test sets. They also need lineage back to the real documents or taxonomy used to seed them so reviewers can inspect whether sensitive content was copied. The chapter's synthetic augmentation rules—domain constraints, privacy checks, generator versioning and train-only role—apply directly; a synthetic candidate field should be marked as evaluation scaffolding, not as a production ground-truth label.
 
+## Deep dive: controlled synthetic data and acceptance gates
+
+Synthetic data is useful when real examples are scarce, expensive or restricted—but it changes the distribution in ways that are easy to miss. The goal is not “more documents”; it is coverage of controlled variations that the model must handle, with provenance and an evaluation plan that detects synthetic-to-real failure.
+
+### Where synthetic data helps
+
+- **Rare events:** an endorsement type, exclusion phrase or table layout that appears only a few times in gold data.
+- **Known failure modes:** simulate OCR slips on a critical digit, merged table headers, dropped footnotes or contradictory dates to test robustness.
+- **Stress tests:** create negative examples and near-misses that a model should abstain on or route to review.
+- **Unit-style fixtures:** small deterministic examples for validators, parsers and labeling functions.
+- **Privacy-safe coverage:** approximate document structure when real source documents cannot be used for development.
+
+Synthetic data is usually a poor substitute for real production distribution. Use it to complement a real gold core and evaluate on real holdout data; never report synthetic-only accuracy as evidence of production quality.
+
+### Generation strategies and trade-offs
+
+| Strategy | What it produces | Useful for | Main risks |
+|---|---|---|---|
+| Template variation | Re-render known policy structures with new field values/layout jitter | Testing schema/contract generalization | Overfitting to generator vocabulary; template bias |
+| Controlled perturbation | Modify real or synthetic text: synonyms, date formats, OCR-like character swaps, table reflow | Robustness to surface variation | Unrealistic errors; corrupted ground truth if perturbation not tracked |
+| Rare-event synthesis | Generate a new endorsement/exclusion clause from structured rules + human review | Filling slice gaps | Unnatural clauses; label semantics drift |
+| Negative generation | Omit a field, add conflicting evidence or wrong table row | Training/calibration for `NOT_FOUND`/`CONFLICT`/abstention | Ambiguous negatives; false negatives in labels |
+| Teacher-generated examples | Use teacher with constrained templates to create additional cases | Broad phrasing coverage | Teacher bias amplified; contamination of evaluation |
+| Retrieval-composed documents | Combine pages/tables from a controlled fixture library | Multi-page/long-context tests | Unrealistic document coherence; attachment precedence errors |
+
+Every synthetic generator needs a manifest: generator version, seed, input fixture IDs, transformation parameters, output digests, intended slice/tags and whether the output is intended for training, validation or tests only. A synthetic example must never have a label that is merely the generator's assumed label without a contract validator or reviewer check; distinguishing “known by construction” from “verified against source” matters.
+
+### A controlled augmentation pipeline
+
+1. **Specify the gap:** which slice/field/status is underrepresented, and why? Sample from real error analysis or evaluation slices.
+2. **Choose a bounded operator:** for example, table header drop, date format variation, digit OCR confusion, endorsement insertion. Keep the operator deterministic and versioned.
+3. **Preserve ground truth or mark uncertainty:** if a transformation makes the correct answer ambiguous (for example, smearing a critical digit), the resulting label is `AMBIGUOUS` or excluded, not the original value.
+4. **Validate with the same pipeline:** run parser, schema, evidence and semantic validators on synthetic outputs; a synthetic case that fails the contract is a fixture for bug diagnosis, not a training label.
+5. **Measure distribution distance:** compare vocabulary, field/status balance, page lengths, table complexity and template mix against real data. Report mismatches rather than treating synthetic as distributionally identical.
+6. **Split carefully:** synthetic variants derived from a real document inherit its group ID and split; never place a synthetic variant in train while its source is in test. Keep dedicated synthetic-only test slices clearly labelled for robustness measurement.
+7. **Evaluate synthetic-to-real transfer:** train with and without the synthetic batch on the same real train split and compare on real frozen evaluation slices. If synthetic data improves a synthetic benchmark but hurts real slices, reject it.
+
+A compact augmentation manifest:
+
+```json
+{
+  "generator": "policy-perturb@1.4.0",
+  "seed": 20261225,
+  "sourceFixture": "doc-00421",
+  "sourceGroup": "pkt-00421",
+  "operators": [
+    {"name": "format_date", "from": "2026-01-01", "to": "01/01/2026"},
+    {"name": "ocr_swap_digit", "page": 3, "token": "Seepage", "to": "Seepaqe", "severity": "medium"}
+  ],
+  "intendedSplit": "train",
+  "labelPolicy": "retain_if_meaning_unchanged_else_ambiguous",
+  "validatorStatus": "pass",
+  "outputHash": "sha256:..."
+}
+```
+
+### Privacy, contamination and quality gates
+
+Synthetic generation can still leak data if it copies real snippets, memorizes rare identifiers or uses a model trained on private documents. Apply the same data-classification and retention rules as real documents; redact or synthesize identifiers rather than perturbing real ones. For LLM-based generators, document provider data-use terms, prompt retention and whether generated content may reproduce training data.
+
+Contamination is a subtle risk: if a generator uses a teacher or retrieval model that saw evaluation documents, synthetic training data can encode evaluation information. Keep evaluation documents out of generation prompts and maintain a held-out real set created before generator runs.
+
+Acceptance checklist for a synthetic batch:
+
+- **Purpose and slice documented:** which real gap does it target, and which split is it eligible for?
+- **Ground truth verified:** each label is either known by deterministic construction and verified by validators or reviewed; ambiguous transformations are labeled `AMBIGUOUS`/excluded.
+- **No real-set contamination:** source documents and evaluation fixtures not used as generator prompts unless explicitly permitted and tracked.
+- **Privacy reviewed:** identifiers removed or fictional; no memorized real personal data; retention understood.
+- **Distribution report attached:** vocabulary/template/length/table complexity differences from real data measured and explained.
+- **Leakage checks passed:** source-group inheritance and duplicate checks prevent train/test contamination.
+- **Real-transfer evaluation planned:** a comparison on real frozen data is defined before training; synthetic-only gains are not sufficient.
+- **Rollback path:** synthetic data version can be removed from a future dataset without rewriting old snapshots.
+
+A useful rule is to treat synthetic examples as **fixtures and augmentation**, not as a substitute for domain gold. They are best at exposing brittle components and filling controlled gaps; the real evaluation set remains the arbiter of production quality.
+
 ## Common mistakes and trade-offs
 
 - Generating synthetic data before measuring a real coverage gap.

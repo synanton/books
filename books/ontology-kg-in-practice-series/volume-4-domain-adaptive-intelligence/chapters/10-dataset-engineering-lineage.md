@@ -179,6 +179,138 @@ Run checks on `policyCluster`, `templateFamily`, `textSimilarityCluster`, and so
 
 DocuSign's vendor reports state that real-time inference data and training data are separated, raw identifiable customer data is not used for training, and training data passes through a compliance/anonymization process [RES-DOCUSIGN-SLM]. The sampling pipeline also selects documents for diversity, user feedback and known error patterns across extraction types [RES-DOCUSIGN-SLM], while custom fields add user-provided examples and synthetic candidate fields to evaluation [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. These are dataset-lineage facts, not just privacy notes: consent/anonymization status, sampling signal, document family and error slice belong in the dataset card and should be reproduced when a new model is evaluated. TDS's corpus-index design offers a complementary operational dataset: one typed row per document built by a hierarchical question cascade from curated cascade/concept/doctype/nomenclature tables [RES-TDS-DOC-INTEL]. That index supports filtering, auditability and cost control; it should be versioned separately from training datasets because its purpose is retrieval and routing, not supervision.
 
+## Deep dive: dataset schema, grouping and release mechanics
+
+A training dataset is a release artifact, not a folder of JSONL. The dataset contract should make each example traceable to a source document, parser version, contract version, teacher/reviewer event and split decision. If a reviewer or auditor cannot reconstruct why an example is in the training split and not the test split, the dataset is not ready for model training.
+
+### A practical dataset record
+
+Store examples in an immutable snapshot directory with a manifest that points to content-addressed or copied records. A single record can look like this:
+
+```json
+{
+  "exampleId": "ex-00421-coverageLimit-001",
+  "documentId": "doc-00421",
+  "groupIds": {"packetId": "pkt-00421", "insuredEntityId": "ent-88ac", "templateId": "policy-packet-v3"},
+  "split": "train",
+  "taskVersion": "2.1.0",
+  "ontologyRelease": "insurance-core:2026-04",
+  "schemaVersion": "extraction-result@2.0.0",
+  "source": {
+    "sha256": "9b1e...c72a",
+    "pages": [1],
+    "parserVersion": "pdf-layout-1.4.2"
+  },
+  "field": "coverageLimit",
+  "input": {
+    "evidence": [{"segmentId": "seg-00421-p1", "quote": "Commercial General Liability | USD 2,500,000"}],
+    "contextRefs": ["table:p1-t1"]
+  },
+  "label": {
+    "status": "FOUND",
+    "value": {"amount": 2500000, "currency": "USD"},
+    "evidence": [{"page": 1, "quote": "Commercial General Liability | USD 2,500,000", "tableId": "p1-t1", "row": 1}],
+    "labelOrigin": "human_gold",
+    "reviewEventId": "rev-00421-008",
+    "authority": "senior_underwriter"
+  },
+  "createdAt": "2026-12-22",
+  "checksum": "sha256:2f9c..."
+}
+```
+
+`labelOrigin` must distinguish `human_gold`, `teacher_silver`, `programmatic_silver`, `synthetic` and `rejected_candidate`. The record's evidence block is input context; the label's evidence is the approved citation. Do not collapse them, because a model may have seen a different context than the reviewer used to approve the label, and future debugging needs both.
+
+The dataset manifest should capture:
+
+```json
+{
+  "datasetId": "ds-2027-01-15",
+  "version": "1.0.0",
+  "status": "frozen",
+  "createdAt": "2027-01-15",
+  "taskVersion": "2.1.0",
+  "ontologyRelease": "insurance-core:2026-04",
+  "sourceCutoff": "2027-01-14",
+  "recordCounts": {"train": 1240, "validation": 310, "test": 310},
+  "splitPolicy": {
+    "groupBy": ["packetId", "insuredEntityId"],
+    "temporalHoldout": true,
+    "dedupKey": ["source.sha256", "taskVersion", "field"]
+  },
+  "labelOriginCounts": {"human_gold": 380, "teacher_silver": 1420, "programmatic_silver": 60},
+  "classBalance": {"FOUND": 1520, "NOT_FOUND": 210, "AMBIGUOUS": 70, "CONFLICT": 60},
+  "fileHashes": {"examples.jsonl": "sha256:...", "manifest.json": "sha256:..."},
+  "exclusions": ["packets with unreadable page 2", "duplicate template family"]
+}
+```
+
+### Grouping, deduplication and leakage
+
+The unit of grouping must be broader than the example. In document extraction, one packet can produce many field examples, and the same document may appear under two filenames or as a re-rendered scan. Grouping by `packetId` alone is insufficient if an insured entity or template appears across multiple packets. Define the group keys in advance and assert that no group appears in more than one split.
+
+Leakage checks should include:
+
+- **Content leakage:** identical or near-duplicate document digests/text across splits; normalize whitespace and test shingle similarity for re-rendered copies.
+- **Entity/group leakage:** same policy, insured party, endorsement chain or claim appears in train and test.
+- **Template leakage:** the same form/template version appears in both; report whether the test measures template generalization or field generalization.
+- **Temporal leakage:** future documents/events used in training to predict earlier ones, especially in drift evaluation.
+- **Label leakage:** a feature or context field derived from the target label itself; remove it before training.
+- **Cross-task leakage:** a derived field's label computed using a field that is also a model input in the same task.
+
+Deduplication must preserve meaning. Two policy pages can have identical boilerplate but different bboxes or page numbers; do not deduplicate blindly. Instead, store a canonical content hash for exact duplicates and record the duplicate group; choose one representative per split group for training, while retaining provenance for audit.
+
+### Temporal splits and evolving contracts
+
+For a system that will be retrained over time, random splits overestimate performance. Prefer:
+
+- **Rolling temporal evaluation:** train on documents before a cutoff, validate on the next slice, test on a later slice. This measures generalization to future document versions.
+- **Grouped holdout:** reserve an entire document family, template or entity type that will never appear in training until final evaluation.
+- **Version-aware splits:** never put labels from task version 2.1.0 in a test set evaluated under task version 2.2.0 without accounting for the definition change.
+- **Replay sets:** maintain a fixed regression set of high-value and known-failure examples to compare every candidate release.
+
+A split assignment must be deterministic from a pinned splitter version and a seed-free hash of group IDs; if split membership changes between runs, artifacts cannot be compared. A practical scheme is:
+
+```python
+import hashlib
+
+def stable_bucket(group_id: str, salt: str) -> float:
+    digest = hashlib.sha256(f"{salt}:{group_id}".encode()).digest()
+    return int.from_bytes(digest[:8], "big") / 2**64
+
+def split_for(group_id: str, dataset_version: str) -> str:
+    bucket = stable_bucket(group_id, dataset_version)
+    if bucket < 0.70:
+        return "train"
+    if bucket < 0.85:
+        return "validation"
+    return "test"
+```
+
+The proportions are illustrative; the important properties are group-level assignment, deterministic reproducibility, and recording the salt/dataset version. Once an evaluation snapshot is frozen, do not re-bucket it when adding new data; extend a new dataset version instead.
+
+### Immutable snapshots and release workflow
+
+A dataset release should have a dead-simple lifecycle:
+
+1. **Collect events:** reviewed gold, eligible silver, rejected candidates and metadata into a candidate store.
+2. **Normalize schema:** validate records against the pinned dataset schema; quarantine malformed records with reason codes.
+3. **Build groups and deduplicate:** compute group keys, canonical hashes and duplicate clusters.
+4. **Split deterministically:** assign groups to train/validation/test according to the split policy; run leakage assertions.
+5. **Generate manifest and card:** counts, label-origin mix, slice coverage, exclusions, known limitations and checksums.
+6. **Freeze:** write the dataset snapshot to immutable storage; mark as `frozen` and reference its hash in training runs.
+7. **Supersede, don't mutate:** corrections or new examples create a new dataset version; keep old versions readable for reproducing earlier evaluation.
+
+Dataset cards should state provenance and limitations: what documents are included, what is excluded, how labels were produced, who reviewed them, what agreement/quality metrics were observed, and which known biases or gaps remain. This is essential both for engineering review and for downstream users deciding whether a model trained on the dataset fits their documents.
+
+### Production checks
+
+- Assert test-set hashes and group sets do not overlap training groups; fail the release if leakage checks fail.
+- Compare label-origin and slice distributions between train and production samples; large shifts invalidate evaluation assumptions.
+- Track retention and access-control requirements for source documents and derived text; deleting a source under policy must propagate to derived records or be documented as an allowed derived retention.
+- Preserve the mapping from model version to dataset version and split manifest; retraining from an unversioned dataset is not reproducible.
+- Include negative and abstention examples deliberately; a dataset of only accepted positives teaches overconfidence and poor `NOT_FOUND` behaviour.
+
 ## Common mistakes and trade-offs
 
 - Randomly splitting pages or packets from one policy.
