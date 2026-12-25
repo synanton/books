@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synanton.example/schemas/volume-4/evidence-ref-1.0.0.json",
+  "title": "Evidence reference",
+  "type": "object",
+  "required": [
+    "documentId",
+    "sourceSha256",
+    "page",
+    "quote",
+    "parserVersion"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "documentId": {
+      "type": "string",
+      "pattern": "^doc-[0-9]+$"
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "quote": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bbox": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "tableId": {
+      "type": "string"
+    },
+    "row": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "column": {
+      "type": "string"
+    },
+    "startOffset": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "endOffset": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "parserVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ocrConfidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

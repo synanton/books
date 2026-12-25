@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synanton.example/schemas/volume-4/task-contract-1.0.0.json",
+  "title": "Extraction task contract",
+  "type": "object",
+  "required": [
+    "kind",
+    "name",
+    "version",
+    "ontologyRelease",
+    "outputSchema",
+    "fields"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "TaskContract"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "ontologyRelease": {
+      "type": "string",
+      "minLength": 1
+    },
+    "outputSchema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "documentFamilies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fields": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "concept",
+          "valueType",
+          "evidenceRequired"
+        ],
+        "properties": {
+          "concept": {
+            "type": "string"
+          },
+          "valueType": {
+            "type": "string"
+          },
+          "evidenceRequired": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "selectionRule": {
+            "type": "string"
+          },
+          "allowedValues": {
+            "type": "array"
+          },
+          "allowedStatuses": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "FOUND",
+                "NOT_FOUND",
+                "AMBIGUOUS",
+                "CONFLICT",
+                "ABSTAIN",
+                "REJECTED"
+              ]
+            }
+          },
+          "conflictRoute": {
+            "type": "string"
+          },
+          "validation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "routes": {
+      "type": "object"
+    }
+  }
+}

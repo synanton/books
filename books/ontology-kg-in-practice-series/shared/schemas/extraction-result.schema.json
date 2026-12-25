@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synanton.example/schemas/volume-4/extraction-result-1.0.0.json",
+  "title": "Schema-guided extraction result",
+  "type": "object",
+  "required": [
+    "documentId",
+    "taskVersion",
+    "ontologyRelease",
+    "candidates"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "documentId": {
+      "type": "string",
+      "pattern": "^doc-[0-9]+$"
+    },
+    "taskVersion": {
+      "type": "string"
+    },
+    "ontologyRelease": {
+      "type": "string"
+    },
+    "modelVersion": {
+      "type": "string"
+    },
+    "parserVersion": {
+      "type": "string"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "field",
+          "status",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "FOUND",
+              "NOT_FOUND",
+              "AMBIGUOUS",
+              "CONFLICT",
+              "ABSTAIN",
+              "REJECTED"
+            ]
+          },
+          "value": {},
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "evidence-ref.schema.json"
+            }
+          },
+          "reason": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "route": {
+            "enum": [
+              "ACCEPT",
+              "RETRY_SCHEMA",
+              "ESCALATE",
+              "HUMAN_REVIEW",
+              "REJECT"
+            ]
+          },
+          "validatorResults": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  }
+}
