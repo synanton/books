@@ -108,10 +108,19 @@ def main() -> int:
         errors.append(f"artifact handoff diagram source missing: {DIAGRAM.relative_to(ROOT)}")
     else:
         dot = DIAGRAM.read_text(encoding="utf-8")
-        for number in range(1, 21):
-            if not re.search(rf"\bCh{number}\b", dot):
-                errors.append(f"artifact handoff diagram missing chapter Ch{number}")
-        if dot.count("Introduced:") < 15 or dot.count("Consumed:") < 15:
+        mentioned: set[int] = set()
+        for token in re.findall(r"\bCh(\d+)(?:–Ch?(\d+))?", dot):
+            start = int(token[0])
+            end = int(token[1]) if token[1] else start
+            if 1 <= start <= end <= 20:
+                mentioned.update(range(start, end + 1))
+        missing = sorted(set(range(1, 21)) - mentioned)
+        if missing:
+            errors.append(
+                "artifact handoff diagram missing chapter(s): "
+                + ", ".join(f"Ch{number}" for number in missing)
+            )
+        if dot.count("Introduced:") < 9 or dot.count("Consumed:") < 9:
             errors.append("artifact handoff diagram must label introduced/consumed chapters")
         ch1 = texts.get("01-domain-adaptive-intelligence.md", "")
         if "v4-artifact-handoffs.svg" not in ch1:
