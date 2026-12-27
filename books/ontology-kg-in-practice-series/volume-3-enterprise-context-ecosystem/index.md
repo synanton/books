@@ -38,6 +38,10 @@ Product features change quickly. This volume therefore separates official docume
 
 The vendor-neutral Northstar scenario, synthetic data, ontology, provider-neutral context tools, and local tests live in [`examples/enterprise-context-ecosystem/`](../../../examples/enterprise-context-ecosystem/README.md). The core labs run offline without a cloud account. Vendor quick starts are optional guided walkthroughs with prerequisites, likely charges, cleanup, and an explicit tested-status statement.
 
+### Model-internals companion
+
+For the technical background behind enterprise AI and agent architectures—tokenization, Transformer blocks, attention/KV cache, quantization/pruning, distillation, LoRA/QLoRA, and specialized-model evaluation—see the standalone companion [**LLM Explained Visually**](../../companions/llm-explained-visually/book.md) ([editorial contract](../../companions/llm-explained-visually/editorial-contract.md)). Volume III keeps ownership of context products, context architecture, authorization, and governed actions rather than repeating model-internals explanations.
+
 ## Contents
 
 ### Part I — The Context Problem

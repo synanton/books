@@ -16,7 +16,9 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -160,6 +162,21 @@ VOLUMES = (
         stem="volume-4-domain-adaptive-intelligence",
     ),
 )
+
+
+COMPANION_DIR = ROOT / "books" / "companions" / "llm-explained-visually"
+COMPANION_ID = "llm-explained-visually"
+COMPANION_TITLE = "LLM Explained Visually"
+COMPANION_SUBTITLE = "From Tokens to Specialized Small Language Models"
+COMPANION_STEM = "llm-explained-visually"
+COMPANION_EXPECTED_CHAPTERS = 21
+COMPANION_EXPECTED_FIGURES = 16
+COMPANION_CHAPTER_RE = re.compile(r"^## (\d+)\. (.+?)\s*$", re.MULTILINE)
+COMPANION_FIGURE_RE = re.compile(
+    r"^!\[([^\]]+)\]\(((?:assets/)?diagrams/[^)]+\.svg)\)\{#(fig-[a-z0-9-]+)\}$",
+    re.MULTILINE,
+)
+COMPANION_IMAGE_RE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
 
 
 class BuildError(RuntimeError):
@@ -428,6 +445,471 @@ def validate_verification_dates(root: Path = ROOT) -> list[str]:
                     f"than the build date {TODAY}"
                 )
     return errors
+
+
+def companion_inventory(book_text: str) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
+    chapters: list[dict] = []
+    for match in COMPANION_CHAPTER_RE.finditer(book_text):
+        line = book_text[: match.start()].count("\n") + 1
+        chapters.append(
+            {"number": int(match.group(1)), "title": match.group(2).strip(), "line": line}
+        )
+    figures: list[dict] = []
+    for match in COMPANION_FIGURE_RE.finditer(book_text):
+        line = book_text[: match.start()].count("\n") + 1
+        svg = match.group(2)
+        figures.append(
+            {
+                "id": match.group(3),
+                "caption": match.group(1),
+                "svg": svg,
+                "dot": svg.replace(".svg", ".dot"),
+                "line": line,
+            }
+        )
+    if "### Recommended primary sources" not in book_text:
+        raise BuildError("companion manuscript missing recommended primary sources")
+    ref_section = book_text.split("### Recommended primary sources", 1)[1]
+    primary_text, docs_text = ref_section.split("Useful documentation:", 1)
+    primary: list[dict] = []
+    for line in primary_text.splitlines():
+        match = re.match(r"^(\d+)\. (.+?)\s+(https?://\S+)$", line.strip())
+        if match:
+            primary.append(
+                {
+                    "number": int(match.group(1)),
+                    "citation": match.group(2),
+                    "url": match.group(3),
+                }
+            )
+    documentation: list[dict] = []
+    for line in docs_text.splitlines():
+        match = re.match(r"^-\s+(.+?):\s+(https?://\S+)$", line.strip())
+        if match:
+            documentation.append({"name": match.group(1), "url": match.group(2)})
+    return chapters, figures, primary, documentation
+
+
+def validate_companion_manuscript() -> dict:
+    if not COMPANION_DIR.is_dir():
+        raise BuildError(f"missing companion directory: {COMPANION_DIR}")
+    book_path = COMPANION_DIR / "book.md"
+    metadata_path = COMPANION_DIR / "metadata.yaml"
+    provenance_path = COMPANION_DIR / "PROVENANCE.json"
+    for required in (book_path, metadata_path, provenance_path, COMPANION_DIR / "editorial-contract.md"):
+        if not required.is_file():
+            raise BuildError(f"missing companion file: {required}")
+    errors: list[str] = []
+    book_text = book_path.read_text(encoding="utf-8")
+    metadata_text = metadata_path.read_text(encoding="utf-8")
+    provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+    chapters, figures, primary_refs, documentation_refs = companion_inventory(book_text)
+
+    if len(chapters) != COMPANION_EXPECTED_CHAPTERS:
+        errors.append(
+            f"companion has {len(chapters)} numbered chapters; expected {COMPANION_EXPECTED_CHAPTERS}"
+        )
+    if [chapter["number"] for chapter in chapters] != list(range(1, COMPANION_EXPECTED_CHAPTERS + 1)):
+        errors.append("companion chapter numbering is not continuous 1..21")
+    if len(figures) != COMPANION_EXPECTED_FIGURES:
+        errors.append(f"companion has {len(figures)} figures; expected {COMPANION_EXPECTED_FIGURES}")
+    figure_ids = [figure["id"] for figure in figures]
+    if len(figure_ids) != len(set(figure_ids)):
+        errors.append("companion figure IDs are not unique")
+    for figure in figures:
+        for key in ("svg", "dot"):
+            asset = COMPANION_DIR / figure[key]
+            if not asset.is_file() or asset.stat().st_size == 0:
+                errors.append(f"companion figure missing asset: {figure[key]}")
+    for label, target in local_links(book_text):
+        path_part = unquote(target.split("#", 1)[0])
+        if not path_part:
+            continue
+        resolved = (book_path.parent / path_part).resolve()
+        if not resolved.exists():
+            errors.append(f"companion broken local link {target!r} ({label})")
+    if "docs/books/llm-explained-visually/" in book_text:
+        errors.append("companion manuscript retains source-repository path literals")
+    if not metadata_text.startswith("---\n"):
+        errors.append("companion metadata.yaml lacks YAML front matter")
+    for key in ("title", "subtitle", "author", "date", "lang", "rights", "publisher", "description"):
+        if not re.search(rf"^{key}:\s*\S", metadata_text, re.MULTILINE):
+            errors.append(f"companion metadata missing {key}")
+
+    if provenance.get("source", {}).get("revision") != "e0e83197c6e4b021e7d43584d152d813fb4c1b4d":
+        errors.append("companion provenance source revision mismatch")
+    if provenance.get("canonical", {}).get("book_sha256") != sha256(book_path):
+        errors.append("companion book.md hash differs from PROVENANCE.json")
+    if provenance.get("canonical", {}).get("metadata_sha256") != sha256(metadata_path):
+        errors.append("companion metadata.yaml hash differs from PROVENANCE.json")
+    if provenance.get("chapter_inventory") != chapters:
+        errors.append("companion chapter inventory differs from PROVENANCE.json")
+    if provenance.get("figure_inventory") != figures:
+        errors.append("companion figure inventory differs from PROVENANCE.json")
+    reference_inventory = provenance.get("reference_inventory", {})
+    if reference_inventory.get("recommended_primary_sources") != primary_refs:
+        errors.append("companion primary reference inventory differs from PROVENANCE.json")
+    if reference_inventory.get("useful_documentation") != documentation_refs:
+        errors.append("companion documentation inventory differs from PROVENANCE.json")
+    if len(primary_refs) != 28 or len(documentation_refs) != 6:
+        errors.append("companion reference inventory changed unexpectedly")
+    experiment_paths = (
+        "experiments/run_tokenizer_experiment.py",
+        "experiments/run_attention_head_experiment.py",
+        "experiments/run_multimodal_token_budget.py",
+        "experiments/corpus/manifest.json",
+        "experiments/tokenizer_experiment_results.json",
+        "experiments/attention_head_experiment_results.json",
+        "experiments/multimodal_token_budget_results.json",
+    )
+    for relative in experiment_paths:
+        if not (COMPANION_DIR / relative).is_file():
+            errors.append(f"companion experiment artifact missing: {relative}")
+    for result_name in (
+        "tokenizer_experiment_results.json",
+        "attention_head_experiment_results.json",
+        "multimodal_token_budget_results.json",
+    ):
+        result_path = COMPANION_DIR / "experiments" / result_name
+        if result_path.is_file():
+            try:
+                json.loads(result_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                errors.append(f"companion result JSON invalid: {result_name}: {exc}")
+    if errors:
+        raise BuildError("companion validation failed:\n- " + "\n- ".join(errors))
+    return {
+        "chapters": chapters,
+        "figures": figures,
+        "primary_reference_count": len(primary_refs),
+        "documentation_reference_count": len(documentation_refs),
+        "provenance": provenance,
+    }
+
+
+def _svg_signature(svg_text: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    root = ET.fromstring(svg_text)
+    titles: list[str] = []
+    texts: list[str] = []
+    for element in root.iter():
+        local_name = element.tag.rsplit("}", 1)[-1]
+        value = "".join(element.itertext()).strip()
+        if not value:
+            continue
+        if local_name == "title":
+            titles.append(value)
+        elif local_name == "text":
+            texts.append(value)
+    return tuple(sorted(titles)), tuple(sorted(texts))
+
+
+def render_companion_diagrams() -> int:
+    diagrams_dir = COMPANION_DIR / "assets" / "diagrams"
+    dots = sorted(diagrams_dir.glob("*.dot"))
+    if len(dots) != COMPANION_EXPECTED_FIGURES:
+        raise BuildError(
+            f"companion has {len(dots)} Graphviz sources; expected {COMPANION_EXPECTED_FIGURES}"
+        )
+    main_diagram_names = {path.stem for path in DIAGRAMS.glob("*.dot")}
+    companion_names = {dot.stem for dot in dots}
+    collisions = sorted(main_diagram_names & companion_names)
+    if collisions:
+        raise BuildError(f"companion/main diagram filename collisions: {collisions}")
+    for dot in dots:
+        svg = dot.with_suffix(".svg")
+        if not svg.is_file():
+            raise BuildError(f"companion diagram missing committed SVG: {svg}")
+        committed = svg.read_text(encoding="utf-8")
+        try:
+            committed_signature = _svg_signature(committed)
+        except ET.ParseError as exc:
+            raise BuildError(f"companion diagram invalid SVG {svg}: {exc}") from exc
+        with tempfile.TemporaryDirectory() as tmpdir:
+            generated_svg = Path(tmpdir) / f"{dot.stem}.svg"
+            run(["dot", "-Tsvg", str(dot), "-o", str(generated_svg)], cwd=ROOT)
+            try:
+                generated_signature = _svg_signature(generated_svg.read_text(encoding="utf-8"))
+            except ET.ParseError as exc:
+                raise BuildError(f"Graphviz produced invalid SVG for {dot}: {exc}") from exc
+        if committed_signature != generated_signature:
+            raise BuildError(
+                f"companion SVG out of date: {svg}; regenerate from {dot.name}"
+            )
+        dest_svg = DIAGRAM_DIST / f"{dot.stem}.svg"
+        dest_pdf = DIAGRAM_DIST / f"{dot.stem}.pdf"
+        dest_png = DIAGRAM_DIST / f"{dot.stem}.png"
+        for destination in (dest_svg, dest_pdf, dest_png):
+            if destination.exists():
+                raise BuildError(f"diagram output collision: {destination}")
+        shutil.copy2(svg, dest_svg)
+        run(["dot", "-Tpdf", str(dot), "-o", str(dest_pdf)], cwd=ROOT)
+        run(["dot", "-Gdpi=200", "-Tpng", str(dot), "-o", str(dest_png)], cwd=ROOT)
+        for destination in (dest_svg, dest_pdf, dest_png):
+            if not destination.is_file() or destination.stat().st_size == 0:
+                raise BuildError(f"companion diagram rendering failed: {destination}")
+    return len(dots)
+
+
+def assemble_companion() -> str:
+    metadata_text = (COMPANION_DIR / "metadata.yaml").read_text(encoding="utf-8").rstrip()
+    book_text = (COMPANION_DIR / "book.md").read_text(encoding="utf-8")
+    body = book_text.replace("](assets/diagrams/", "](diagrams/")
+    if body.count("](diagrams/") < COMPANION_EXPECTED_FIGURES:
+        raise BuildError("companion diagram path packaging failed")
+    return metadata_text + "\n\n" + body.rstrip() + "\n"
+
+
+def companion_pandoc_base() -> list[str]:
+    return [
+        "pandoc",
+        "--from=markdown+smart+tex_math_single_backslash+pipe_tables+task_lists+implicit_figures+autolink_bare_uris",
+        "--toc",
+        "--toc-depth=2",
+        f"--lua-filter={DIAGRAM_FILTER}",
+    ]
+
+
+def build_companion_formats(markdown_path: Path) -> dict:
+    html_path = DIST / f"{COMPANION_STEM}.html"
+    epub_path = DIST / f"{COMPANION_STEM}.epub"
+    pdf_path = DIST / f"{COMPANION_STEM}.pdf"
+    for path in (html_path, epub_path, pdf_path):
+        path.unlink(missing_ok=True)
+    commands: list[str] = []
+    html_cmd = [
+        *companion_pandoc_base(),
+        "--standalone",
+        "--embed-resources",
+        f"--css={CSS}",
+        f"--output={html_path}",
+        str(markdown_path),
+    ]
+    run(html_cmd, cwd=DIST)
+    commands.append(" ".join(html_cmd))
+    epub_cmd = [
+        *companion_pandoc_base(),
+        "--epub-chapter-level=2",
+        f"--css={CSS}",
+        f"--output={epub_path}",
+        str(markdown_path),
+    ]
+    run(epub_cmd, cwd=DIST)
+    commands.append(" ".join(epub_cmd))
+    pdf_cmd = [
+        *companion_pandoc_base(),
+        "--top-level-division=chapter",
+        "--pdf-engine=xelatex",
+        "--no-highlight",
+        "-Vdocumentclass=report",
+        "-Vclassoption=oneside",
+        "-Vgeometry:a4paper",
+        "-Vgeometry:margin=20mm",
+        "-Vmainfont=DejaVu Serif",
+        "-Vmonofont=DejaVu Sans Mono",
+        "-Vfontsize=10pt",
+        "-Vcolorlinks=true",
+        "-Vlinkcolor=blue",
+        "-Vurlcolor=blue",
+        f"--include-in-header={PDF_FIGURE_HEADER}",
+        f"--output={pdf_path}",
+        str(markdown_path),
+    ]
+    try:
+        run(pdf_cmd, cwd=DIST, timeout=600)
+    except BuildError as exc:
+        raise BuildError(
+            f"companion PDF generation requires XeLaTeX; no alternate PDF converter is configured. {exc}"
+        ) from exc
+    commands.append(" ".join(pdf_cmd))
+    return {
+        "formats": {
+            "markdown": str(markdown_path.relative_to(ROOT)),
+            "html": str(html_path.relative_to(ROOT)),
+            "epub": str(epub_path.relative_to(ROOT)),
+            "pdf": str(pdf_path.relative_to(ROOT)),
+        },
+        "paths": {
+            "markdown": markdown_path,
+            "html": html_path,
+            "epub": epub_path,
+            "pdf": pdf_path,
+        },
+        "commands": commands,
+        "pdf_engine": "pandoc+xelatex",
+    }
+
+
+def validate_companion_markdown(path: Path, inventory: dict) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    errors: list[str] = []
+    if not text.startswith("---\n"):
+        errors.append("missing preserved YAML metadata")
+    if text.count("```") % 2:
+        errors.append("unbalanced code fences")
+    chapters = COMPANION_CHAPTER_RE.findall(text)
+    if len(chapters) != COMPANION_EXPECTED_CHAPTERS:
+        errors.append(
+            f"found {len(chapters)} chapter headings; expected {COMPANION_EXPECTED_CHAPTERS}"
+        )
+    if [int(number) for number, _ in chapters] != list(range(1, COMPANION_EXPECTED_CHAPTERS + 1)):
+        errors.append("chapter numbering is not continuous")
+    figure_matches = COMPANION_FIGURE_RE.findall(text)
+    if len(figure_matches) != COMPANION_EXPECTED_FIGURES:
+        errors.append(
+            f"found {len(figure_matches)} figure declarations; expected {COMPANION_EXPECTED_FIGURES}"
+        )
+    for target in COMPANION_IMAGE_RE.findall(text):
+        path_part = unquote(target.split("#", 1)[0])
+        if path_part.startswith(("http://", "https://", "data:")):
+            continue
+        if not (path.parent / path_part).is_file():
+            errors.append(f"missing packaged figure: {target}")
+    remaining_links = [
+        target for _, target in local_links(text) if not target.startswith("diagrams/")
+    ]
+    if remaining_links:
+        errors.append(
+            "assembled Markdown still contains non-package relative links: "
+            + ", ".join(remaining_links[:5])
+        )
+    return errors
+
+
+def validate_companion_html(path: Path, inventory: dict) -> list[str]:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    errors: list[str] = []
+    if "<html" not in text.lower() or "</html>" not in text.lower():
+        errors.append("not a complete HTML document")
+    if 'id="TOC"' not in text and "Table of Contents" not in text:
+        errors.append("missing table of contents")
+    image_count = text.count("<img")
+    if image_count < COMPANION_EXPECTED_FIGURES:
+        errors.append(f"HTML contains {image_count} images; expected at least 16")
+    for target in re.findall(r'<img\b[^>]*\bsrc\s*=\s*["\']([^"\']+)["\']', text, re.IGNORECASE):
+        if target.startswith(("data:", "http://", "https://")):
+            continue
+        if not (path.parent / unquote(target)).is_file():
+            errors.append(f"HTML missing packaged image: {target}")
+    for needle in (COMPANION_TITLE, COMPANION_SUBTITLE):
+        if needle not in text:
+            errors.append(f"HTML missing {needle!r}")
+    return errors
+
+
+def validate_companion_epub(path: Path, inventory: dict) -> list[str]:
+    errors: list[str] = []
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            name_set = set(names)
+            bad = archive.testzip()
+            if bad:
+                errors.append(f"corrupt ZIP member: {bad}")
+            if "mimetype" not in names:
+                errors.append("missing mimetype")
+            if not any(name.endswith("content.opf") for name in names):
+                errors.append("missing package document")
+            nav_name = next((name for name in names if name.endswith("nav.xhtml")), None)
+            if nav_name is None:
+                errors.append("missing navigation document")
+            content = [name for name in names if name.endswith((".xhtml", ".html"))]
+            if len(content) < 3:
+                errors.append("too few XHTML documents")
+            media = [name for name in names if "/media/" in name or name.startswith("media/")]
+            if len(media) < COMPANION_EXPECTED_FIGURES:
+                errors.append(
+                    f"EPUB contains {len(media)} media files; expected at least 16"
+                )
+            for media_name in media:
+                payload = archive.read(media_name)
+                if not payload:
+                    errors.append(f"EPUB media file is empty: {media_name}")
+                if media_name.lower().endswith(".svg") and b"<svg" not in payload.lower():
+                    errors.append(f"EPUB SVG media is not valid SVG text: {media_name}")
+
+            def resolve_local(source_name: str, target: str) -> str | None:
+                if not target or target.startswith(("http://", "https://", "mailto:", "data:", "#")):
+                    return None
+                target = target.split("#", 1)[0]
+                if not target:
+                    return None
+                return posixpath.normpath(posixpath.join(posixpath.dirname(source_name), target))
+
+            if nav_name is not None:
+                nav_text = archive.read(nav_name).decode("utf-8", errors="replace")
+                if "<nav" not in nav_text.lower():
+                    errors.append("EPUB navigation document has no nav element")
+                nav_targets: set[str] = set()
+                for href in re.findall(r'href="([^"]+)"', nav_text):
+                    resolved = resolve_local(nav_name, href)
+                    if resolved is None:
+                        continue
+                    if resolved not in name_set:
+                        errors.append(f"EPUB nav target missing: {href} -> {resolved}")
+                    elif resolved.endswith((".xhtml", ".html")) and resolved != nav_name:
+                        nav_targets.add(resolved)
+                if len(nav_targets) < COMPANION_EXPECTED_CHAPTERS:
+                    errors.append(
+                        f"EPUB nav links to {len(nav_targets)} content documents; expected at least 21"
+                    )
+            for content_name in content:
+                content_text = archive.read(content_name).decode("utf-8", errors="replace")
+                for target in re.findall(r'(?:src|href)="([^"]+)"', content_text):
+                    resolved = resolve_local(content_name, target)
+                    if resolved is None:
+                        continue
+                    if resolved not in name_set:
+                        errors.append(
+                            f"EPUB content reference missing in {content_name}: {target} -> {resolved}"
+                        )
+            opf = next((name for name in names if name.endswith("content.opf")), None)
+            if opf:
+                metadata_text = archive.read(opf).decode("utf-8", errors="replace")
+                title_pages = [name for name in names if name.endswith("title_page.xhtml")]
+                for name in title_pages:
+                    metadata_text += archive.read(name).decode("utf-8", errors="replace")
+                for needle in (COMPANION_TITLE, COMPANION_SUBTITLE):
+                    if needle not in metadata_text:
+                        errors.append(f"metadata missing {needle!r}")
+    except zipfile.BadZipFile:
+        errors.append("invalid EPUB ZIP archive")
+    return errors
+
+
+def validate_companion_pdf(path: Path, inventory: dict) -> tuple[list[str], dict]:
+    errors: list[str] = []
+    info: dict = {}
+    completed = run(["pdfinfo", str(path)])
+    for line in completed.stdout.splitlines():
+        if ":" in line:
+            key, value = line.split(":", 1)
+            if key.strip() in {"Pages", "Page size", "Title"}:
+                info[key.strip()] = value.strip()
+    pages = int(info.get("Pages", "0").split()[0]) if info.get("Pages") else 0
+    if pages < 30:
+        errors.append(f"PDF has unexpectedly few pages: {pages}")
+    extracted = run(["pdftotext", "-layout", str(path), "-"])
+    text = extracted.stdout
+    if len(text) < 50000:
+        errors.append(f"PDF extracted text is unexpectedly short: {len(text)} characters")
+    for needle in (COMPANION_TITLE, "Glossary and Further Reading", "Conclusion"):
+        if needle not in text:
+            errors.append(f"PDF missing expected section/title: {needle!r}")
+    normalized = re.sub(r"-\s+", "-", re.sub(r"\s+", " ", text))
+    caption_hits = 0
+    for figure in inventory["figures"]:
+        caption = re.sub(r"-\s+", "-", re.sub(r"\s+", " ", figure["caption"])).strip()
+        if caption in normalized:
+            caption_hits += 1
+    if caption_hits < COMPANION_EXPECTED_FIGURES:
+        errors.append(
+            f"PDF contains {caption_hits} of {COMPANION_EXPECTED_FIGURES} figure captions"
+        )
+    raster_images = run(["pdfimages", "-list", str(path)]).stdout.splitlines()[2:]
+    info["raster_images"] = len([line for line in raster_images if line.strip()])
+    info["figure_captions"] = caption_hits
+    info["extracted_characters"] = len(text)
+    return errors, info
 
 
 def validate_local_links(volume: Volume) -> list[dict]:
@@ -810,7 +1292,16 @@ def main() -> int:
     # A successful build must publish only the editions produced by the current
     # VOLUMES configuration. Remove stale volume outputs left by renamed or
     # retired editions so release assembly cannot accidentally package them.
-    for pattern in ("volume-*.pdf", "volume-*.epub", "volume-*.html", "volume-*.md"):
+    for pattern in (
+        "volume-*.pdf",
+        "volume-*.epub",
+        "volume-*.html",
+        "volume-*.md",
+        f"{COMPANION_STEM}.pdf",
+        f"{COMPANION_STEM}.epub",
+        f"{COMPANION_STEM}.html",
+        f"{COMPANION_STEM}.md",
+    ):
         for stale_output in DIST.glob(pattern):
             stale_output.unlink()
     if not CSS.is_file():
@@ -829,9 +1320,11 @@ def main() -> int:
             "verification record validation failed:\n- "
             + "\n- ".join(verification_errors)
         )
+    companion_data = validate_companion_manuscript()
     run([sys.executable, str(DIAGRAM_SCRIPT)], cwd=ROOT, timeout=300)
     shutil.rmtree(DIAGRAM_DIST, ignore_errors=True)
     DIAGRAM_DIST.mkdir(parents=True, exist_ok=True)
+    companion_figure_count = render_companion_diagrams()
     diagram_sources = sorted(DIAGRAMS.glob("*.dot"))
     sources = read_jsonl(SOURCE_CATALOG, "source_id")
     read_jsonl(CLAIM_REGISTER, "claim_id")
@@ -852,6 +1345,7 @@ def main() -> int:
         "product_status_checked_at": product_status.get("checked_at"),
         "repository_baselines": status["repositories"],
         "volumes": {},
+        "companions": {},
         "blocking_errors": [],
         "limitations": [],
     }
@@ -923,11 +1417,75 @@ def main() -> int:
             },
         }
 
+    companion_markdown_path = DIST / f"{COMPANION_STEM}.md"
+    companion_markdown_path.write_text(assemble_companion(), encoding="utf-8")
+    companion_markdown_errors = validate_companion_markdown(companion_markdown_path, companion_data)
+    if companion_markdown_errors:
+        raise BuildError(
+            f"{COMPANION_ID}: assembled Markdown invalid: {companion_markdown_errors}"
+        )
+    companion_output = build_companion_formats(companion_markdown_path)
+    companion_format_errors = {
+        "html": validate_companion_html(companion_output["paths"]["html"], companion_data),
+        "epub": validate_companion_epub(companion_output["paths"]["epub"], companion_data),
+    }
+    companion_pdf_errors, companion_pdf_info = validate_companion_pdf(
+        companion_output["paths"]["pdf"], companion_data
+    )
+    companion_format_errors["pdf"] = companion_pdf_errors
+    all_companion_errors = [
+        error
+        for errors in companion_format_errors.values()
+        for error in errors
+    ]
+    if all_companion_errors:
+        raise BuildError(
+            f"{COMPANION_ID}: publication validation failed: {all_companion_errors}"
+        )
+    companion_files = {}
+    for format_name, path in companion_output["paths"].items():
+        companion_files[format_name] = {
+            "path": str(path.relative_to(ROOT)),
+            "bytes": path.stat().st_size,
+            "sha256": sha256(path),
+        }
+    report["companions"][COMPANION_ID] = {
+        "title": COMPANION_TITLE,
+        "subtitle": COMPANION_SUBTITLE,
+        "source_path": str((COMPANION_DIR / "book.md").relative_to(ROOT)),
+        "canonical_location": str(COMPANION_DIR.relative_to(ROOT)),
+        "source_revision": companion_data["provenance"]["source"]["revision"],
+        "chapter_count": len(companion_data["chapters"]),
+        "diagram_count": companion_figure_count,
+        "chapters": companion_data["chapters"],
+        "figures": companion_data["figures"],
+        "reference_counts": {
+            "primary_sources": companion_data["primary_reference_count"],
+            "documentation": companion_data["documentation_reference_count"],
+        },
+        "word_count_markdown": len(companion_markdown_path.read_text(encoding="utf-8").split()),
+        "pdf_engine": companion_output["pdf_engine"],
+        "pdf": companion_pdf_info,
+        "commands": companion_output["commands"],
+        "files": companion_files,
+        "experiments": companion_data["provenance"].get("experiments", {}),
+        "validation": {
+            "manuscript": "passed",
+            "markdown": "passed",
+            "html": "passed",
+            "epub_structural": "passed",
+            "pdf": "passed",
+            "diagram_sources_and_svg": "passed",
+            "chapter_figure_reference_inventory": "passed",
+        },
+    }
+
     report["limitations"] = [
         "EPUBCheck is not installed. EPUB validation is structural (ZIP, package, navigation, metadata, XHTML presence), not full conformance.",
         "PDF verification checks page count and extractable text with pdfinfo/pdftotext; it does not establish visual perfection.",
-        "All four volumes remain technical drafts until independent human editorial and technical approval.",
+        "All four volumes and the LLM Explained Visually companion remain technical drafts until independent human editorial and technical approval.",
         "Volume III product status and quick starts are date-scoped documentation reviews; no cloud tenant walkthrough is claimed as independently executed, while the vendor-neutral Northstar labs are tested in the repository.",
+        "LLM Explained Visually experiments are preserved recorded results; the publisher build validates their provenance/files but does not rerun the tokenizer/attention-head scripts or download model weights.",
     ]
     (DIST / "build-report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -978,11 +1536,41 @@ def main() -> int:
                 lines.extend(["```bash", command, "```"])
         lines.append("")
 
+    companion_item = report["companions"][COMPANION_ID]
+    lines.extend(
+        [
+            f"### Companion: {COMPANION_TITLE}",
+            "",
+            f"- Chapters: {companion_item['chapter_count']}",
+            f"- Figures: {companion_item['diagram_count']}",
+            f"- Markdown words: {companion_item['word_count_markdown']:,}",
+            f"- PDF engine: {companion_item['pdf_engine']}",
+            f"- PDF pages: {companion_item['pdf'].get('Pages', 'unknown')}",
+            f"- Source revision: `{companion_item['source_revision']}`",
+            "",
+            "| Format | File | Size | SHA-256 |",
+            "|---|---|---:|---|",
+        ]
+    )
+    for format_name, file_info in companion_item["files"].items():
+        lines.append(
+            f"| {format_name.upper()} | `{file_info['path']}` | "
+            f"{file_info['bytes']:,} B | `{file_info['sha256']}` |"
+        )
+    lines.extend(
+        [
+            "",
+            "Recorded companion experiments are inventoried in `PROVENANCE.json` and are not rerun by the publisher build.",
+            "",
+        ]
+    )
     lines.extend(["## Validation", ""])
     lines.append(
         "The build rendered every Graphviz source in SVG, PDF, and PNG; validated chapter counts, "
         "required section headings, balanced code fences, source-ID resolution, local links, diagram "
-        "assets, assembled chapter numbering, embedded HTML/EPUB images, and PDF page/text/image extraction."
+        "assets, assembled chapter numbering, embedded HTML/EPUB images, and PDF page/text/image extraction. "
+        "The LLM Explained Visually companion was validated for metadata, chapter/figure/reference inventories, "
+        "Graphviz source/SVG sync, Markdown/HTML/EPUB/PDF rendering, and local links."
     )
     lines.extend(["", "## Limitations", ""])
     lines.extend(f"- {item}" for item in report["limitations"])
@@ -995,6 +1583,12 @@ def main() -> int:
             f"- {volume.title}: {item['chapter_count']} chapters, "
             f"{item['word_count_markdown']:,} words, {item['pdf'].get('Pages')} PDF pages"
         )
+    print(
+        f"- {COMPANION_TITLE}: {companion_item['chapter_count']} chapters, "
+        f"{companion_item['diagram_count']} figures, "
+        f"{companion_item['word_count_markdown']:,} words, "
+        f"{companion_item['pdf'].get('Pages')} PDF pages"
+    )
     print(f"Report: {DIST / 'build-report.json'}")
     return 0
 

@@ -66,6 +66,10 @@ Examine model adaptation, canonical semantic normalization, reproducible knowled
 17. [Canonical Semantic Normalization for Efficient Information Extraction](chapters/17-canonical-semantic-normalization.md)
 18. [From Local Graphlets to Compositional Knowledge Graphs](chapters/18-local-graphlets-compositional-knowledge-graphs.md)
 
+## Companion reference: model internals
+
+This volume explains knowledge representation, semantic standards, evidence, validation, and graph construction—not Transformer internals. For tokenization, embeddings, attention/QKV, KV cache, quantization/pruning, distillation, LoRA/QLoRA, and head-specialization fundamentals, use the standalone companion [**LLM Explained Visually**](../../companions/llm-explained-visually/book.md) ([editorial contract](../../companions/llm-explained-visually/editorial-contract.md)). Model-internals teaching belongs to that companion so this volume stays focused on trustworthy knowledge engineering.
+
 ## Evidence convention
 
 Source IDs resolve in each chapter’s references and in `knowledge-base/sources/source-catalog.jsonl`. See `../shared/evidence-status.md` for claim and execution labels.

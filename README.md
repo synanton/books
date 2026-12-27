@@ -2,11 +2,11 @@
 
 A practical, research-backed engineering series for building trustworthy, AI-ready knowledge systems—from source documents and evidence to governed knowledge graphs, enterprise context, and domain-adaptive intelligence.
 
-This repository combines four technical volumes with standards and research references, source-grounded explanations, worked examples, Synanton case studies, and reproducible publication tooling. The publishing workspace also provides a foundation for the proposed **Ebook Agent Builder** in [`ebook_plan.md`](ebook_plan.md).
+This repository combines four technical volumes and a standalone model-internals companion with standards and research references, source-grounded explanations, worked examples, Synanton case studies, and reproducible publication tooling. The publishing workspace also provides a foundation for the proposed **Ebook Agent Builder** in [`ebook_plan.md`](ebook_plan.md).
 
 ## Latest publication
 
-[Latest release](https://github.com/synanton/books/releases/latest) publishes all four volumes in PDF, EPUB, HTML, and Markdown (16 assets), built from the tagged source commit with publication validation passed. The editions remain technical drafts pending independent human editorial and technical approval; see the [publication policy](PUBLICATION.md). Volume III product status and quick starts are date-scoped research snapshots. This repository is a book-production workspace—not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
+[Latest release](https://github.com/synanton/books/releases/latest) publishes all four volumes and the **LLM Explained Visually** companion in PDF, EPUB, HTML, and Markdown (20 assets), built from the tagged source commit with publication validation passed. The editions remain technical drafts pending independent human editorial and technical approval; see the [publication policy](PUBLICATION.md). Volume III product status and quick starts are date-scoped research snapshots. This repository is a book-production workspace—not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
 
 ## What this project is for
 
@@ -20,7 +20,7 @@ The books are written for software developers, solution architects, ontology and
 
 ## The book series
 
-The current publication is a standalone four-volume series. It is separate from the earlier three-volume proposal in [`ebook_plan.md`](ebook_plan.md).
+The current publication is a standalone four-volume series plus the **LLM Explained Visually** companion. It is separate from the earlier three-volume proposal in [`ebook_plan.md`](ebook_plan.md).
 
 ### Volume I — From Documents to Trustworthy Knowledge Graphs
 
@@ -100,7 +100,25 @@ A practical engineering reference for Synanton's domain-adaptive document-intell
 
 </details>
 
-**Recommended reading order:** Volume I → Volume II → Volume III → Volume IV. The volumes can also be read independently, depending on your role and immediate goal.
+### Companion — LLM Explained Visually
+
+**From Tokens to Specialized Small Language Models**
+
+A standalone, independently readable technical learning book explaining tokenization, embeddings/positional information, Transformer blocks, attention/QKV, KV cache, MHA/MQA/GQA, memory-aware optimization, quantization/pruning, distillation, LoRA/QLoRA, attention-head specialization, and compact-model design through a continuous railway sorting-yard analogy.
+
+- [Read the companion manuscript](books/companions/llm-explained-visually/book.md) · [Editorial contract](books/companions/llm-explained-visually/editorial-contract.md) · [Provenance](books/companions/llm-explained-visually/PROVENANCE.json)
+- [PDF](https://github.com/synanton/books/releases/latest/download/llm-explained-visually.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/llm-explained-visually.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/llm-explained-visually.html) · [Markdown](https://github.com/synanton/books/releases/latest/download/llm-explained-visually.md)
+
+<details>
+<summary>Companion at a glance</summary>
+
+- 21 chapters across five parts, 16 source-controlled figures, two recorded experiments, and a separate multimodal representation-budget exercise.
+- Owns model-internals teaching; Volumes I–IV link to it instead of duplicating Transformer/tokenization/SLM fundamentals.
+- Recorded experiment outputs, pinned model/library versions, and source revision are preserved in [`books/companions/llm-explained-visually/PROVENANCE.json`](books/companions/llm-explained-visually/PROVENANCE.json); technical/reader review and copy-editing remain pending.
+
+</details>
+
+**Recommended reading order:** Volume I → Volume II → Volume III → Volume IV, with **LLM Explained Visually** available as optional model-internals background at any point. The volumes and companion can also be read independently, depending on your role and immediate goal.
 
 | If you are… | Start with | Focus |
 | --- | --- | --- |
@@ -108,7 +126,8 @@ A practical engineering reference for Synanton's domain-adaptive document-intell
 | A Synanton contributor or solution architect | **Volume II** | Ontony, GraphLab, SCEP, component boundaries, and implementation evidence. |
 | An enterprise or AI-platform architect | **Volume III** | Enterprise context products, ontology and graph architectures, agent runtimes, and governed actions. |
 | Building document intelligence or specialized models | **Volume IV** | SLM extraction, teacher escalation, expert review, datasets, fine-tuning, evaluation, and model promotion. |
-| A researcher or technical reviewer | **Volumes I–IV** | Follow source references, claim evidence, examples, and stated implementation limitations.
+| Learning model internals | **LLM Explained Visually** | Tokenization, attention/KV cache, optimization, fine-tuning, distillation, and head-specialization fundamentals. |
+| A researcher or technical reviewer | **Volumes I–IV + companion** | Follow source references, claim evidence, examples, and stated implementation limitations. |
 
 ## Quick start
 
@@ -118,9 +137,9 @@ Open the PDF or EPUB links above. The generated Markdown editions are also avail
 
 ### Automated builds
 
-GitHub Actions validates relevant pull requests and rebuilds all four volumes after changes reach `main` using [`.github/workflows/build-books.yml`](.github/workflows/build-books.yml). The build workflow runs the Northstar companion labs, builds and validates all volumes, checks product registries and publication outputs, and retains the generated editions as 30-day workflow artifacts.
+GitHub Actions validates relevant pull requests and rebuilds all four volumes and the companion after changes reach `main` using [`.github/workflows/build-books.yml`](.github/workflows/build-books.yml). The build workflow runs the Northstar companion labs, builds and validates all publications, checks product registries and publication outputs, and retains the generated editions as 30-day workflow artifacts.
 
-To publish downloadable editions, create and push a version tag such as `v0.1.0`. The existing [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) workflow rebuilds all four volumes from that exact tagged commit, validates the exact expected volume/format pairs (16 files), prints the release version alongside the build date on each volume's first page, and attaches PDF, EPUB, HTML, and Markdown editions to a GitHub Release whose title matches the tag. It can also be manually dispatched with an explicit short `release_version` input to rebuild an existing release, and removes obsolete optional assets while preserving the publication files. Generated publication files are not committed to the source branch; only the PDF, EPUB, HTML, and Markdown editions are published. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
+To publish downloadable editions, create and push a version tag such as `v0.1.0`. The existing [`.github/workflows/release-books.yml`](.github/workflows/release-books.yml) workflow rebuilds all four volumes and the companion from that exact tagged commit, validates the exact expected publication/format pairs (20 files), prints the release version alongside the build date on each volume's first page, and attaches PDF, EPUB, HTML, and Markdown editions to a GitHub Release whose title matches the tag. It can also be manually dispatched with an explicit short `release_version` input to rebuild an existing release, and removes obsolete optional assets while preserving the publication files. Generated publication files are not committed to the source branch; only the PDF, EPUB, HTML, and Markdown editions are published. See [Publication and licensing policy](PUBLICATION.md) for publication review requirements.
 
 ### Rebuild the publications
 
@@ -130,7 +149,7 @@ From the repository root:
 python3 publishers/build_books.py
 ```
 
-The build script assembles all four volumes, renders diagrams, validates chapter and citation structure, checks local links and publication assets, and writes the generated editions and build reports under `dist/`.
+The build script assembles all four volumes and the standalone companion, renders diagrams, validates chapter/citation/figure structure, checks local links and publication assets, and writes the generated editions and build reports under `dist/`. The companion is reported under `companions` in `dist/build-report.json` and included in release manifests.
 
 **Build prerequisites:** Python 3, Pandoc, Graphviz, XeLaTeX, and Poppler utilities (`pdfinfo` and `pdftotext`). XeLaTeX is the sole PDF engine; LibreOffice is not used. The build date is injected into the publication metadata and the visible front matter on every build.
 
@@ -179,6 +198,7 @@ The recorded execution details and limitations are in [`VERIFICATION.md`](exampl
 | Path | Purpose |
 | --- | --- |
 | `books/ontology-kg-in-practice-series/` | Volume source chapters, indexes, shared editorial contract, evidence rules, and diagram sources. |
+| `books/companions/llm-explained-visually/` | Standalone model-internals companion manuscript, figures, experiments, provenance, and editorial contract. |
 | `examples/generic-insurance/` | Synthetic, offline document-to-RDF capstone, tests, and verification record. |
 | `examples/enterprise-context-ecosystem/` | Synthetic Northstar context labs, ontology/graph fixtures, governed-action demo, tests, and verification record. |
 | `examples/domain-adaptive-insurance/` | Synthetic Volume IV lifecycle and deterministic-dispatch fixtures/tests for evidence, conflict routing, teacher/review separation, dataset leakage checks, evaluation, model promotion, corpus indexing, custom fields, and routing. |
@@ -208,7 +228,8 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 
 ## Current limitations
 
-- All four volumes are technical drafts pending independent human editorial and technical approval.
+- All four volumes and the **LLM Explained Visually** companion are technical drafts pending independent human editorial and technical approval; the companion's edition 0.5 technical review, reader validation, and copy-editing remain pending.
+- Companion experiments are preserved recorded results; the publisher build validates their files/provenance but does not rerun tokenizer/attention-head scripts or download model weights.
 - Volume III product quick starts other than the local Northstar labs are documented walkthroughs, not independently executed tenant runs. Product names, GA/preview status, regions, pricing, and APIs change and must be revalidated before release.
 - Volume III product coverage is a planning-date landscape, not a complete market census or a vendor ranking.
 - EPUB validation is structural; EPUBCheck was not available when the recorded build was produced.
@@ -219,7 +240,7 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 
 ## Next engineering priorities
 
-1. Complete independent technical and editorial review of all four volumes.
+1. Complete independent technical and editorial review of all four volumes and the companion.
 2. Revalidate pinned project claims and Volume III product status/links before each publication.
 3. Close publication-quality gaps, including EPUBCheck and visual PDF/EPUB inspection.
 4. Turn the repeatable research, claim-tracking, chapter, and build conventions into explicit workflows for the planned Ebook Agent Builder.

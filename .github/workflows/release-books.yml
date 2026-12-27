@@ -90,7 +90,7 @@ jobs:
       - name: Run Volume IV final integration gate
         run: python3 publishers/audit_volume4_integration.py
 
-      - name: Build and validate all four volumes
+      - name: Build and validate all four volumes and companion
         run: python publishers/build_books.py
 
       - name: Assemble publication assets
@@ -99,17 +99,18 @@ jobs:
           set -euo pipefail
           mkdir -p release-assets
 
-          expected_volumes=(
+          expected_publications=(
             "volume-1-from-documents-to-trustworthy-knowledge-graphs"
             "volume-2-from-documents-to-trusted-knowledge"
             "volume-3-enterprise-context-ecosystem"
             "volume-4-domain-adaptive-intelligence"
+            "llm-explained-visually"
           )
           formats=(pdf epub html md)
 
-          for volume in "${expected_volumes[@]}"; do
+          for publication in "${expected_publications[@]}"; do
             for format in "${formats[@]}"; do
-              source="dist/${volume}.${format}"
+              source="dist/${publication}.${format}"
               if [[ ! -s "${source}" ]]; then
                 echo "Missing or empty publication: ${source}"
                 exit 1
@@ -119,8 +120,8 @@ jobs:
           done
 
           count=$(find release-assets -maxdepth 1 -type f | wc -l)
-          if [[ "${count}" -ne 16 ]]; then
-            echo "Expected exactly 16 publication files (four volumes x four formats); found ${count}."
+          if [[ "${count}" -ne 20 ]]; then
+            echo "Expected exactly 20 publication files (4 volumes + 1 companion x 4 formats); found ${count}."
             exit 1
           fi
 
@@ -138,9 +139,13 @@ jobs:
               "volume-3-enterprise-context-ecosystem": "volume-3-enterprise-context-ecosystem",
               "volume-4-domain-adaptive-intelligence": "volume-4-domain-adaptive-intelligence",
           }
+          expected_companions = {
+              "llm-explained-visually": "llm-explained-visually",
+          }
           formats = {"pdf": "pdf", "epub": "epub", "html": "html", "md": "markdown"}
           assert set(report["volumes"]) == set(expected_volumes), sorted(report["volumes"])
-          assert len(expected_volumes) * len(formats) == 16
+          assert set(report["companions"]) == set(expected_companions), sorted(report["companions"])
+          assert (len(expected_volumes) + len(expected_companions)) * len(formats) == 20
           for volume_id, stem in expected_volumes.items():
               item = report["volumes"][volume_id]
               for extension, report_key in formats.items():
@@ -151,7 +156,16 @@ jobs:
               markdown = (Path("release-assets") / f"{stem}.md").read_text(encoding="utf-8")
               assert f"Release {release_version}" in markdown, volume_id
               assert f"**Release version:** {release_version}" in markdown, volume_id
-          print("Verified 16 publication assets across 4 volumes with release version " + release_version)
+          for companion_id, stem in expected_companions.items():
+              item = report["companions"][companion_id]
+              for extension, report_key in formats.items():
+                  path = Path(item["files"][report_key]["path"])
+                  assert path.name == f"{stem}.{extension}", path
+                  asset = Path("release-assets") / path.name
+                  assert asset.is_file() and asset.stat().st_size > 0, asset
+              markdown = (Path("release-assets") / f"{stem}.md").read_text(encoding="utf-8")
+              assert "LLM Explained Visually" in markdown, companion_id
+          print("Verified 20 publication assets across 4 volumes and companion with release version " + release_version)
           PY
 
       - name: Remove optional assets from an existing release
@@ -163,7 +177,7 @@ jobs:
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
             while IFS= read -r asset; do
               case "${asset}" in
-                volume-*.pdf|volume-*.epub|volume-*.html|volume-*.md)
+                volume-*.pdf|volume-*.epub|volume-*.html|volume-*.md|llm-explained-visually.*)
                   ;;
                 *)
                   echo "Removing optional release asset: ${asset}"
@@ -193,9 +207,9 @@ jobs:
 
             - Source tag: ${{ env.RELEASE_TAG }}
             - Build validation: passed
-            - Published formats: PDF, EPUB, HTML, Markdown (4 volumes x 4 formats = 16 files)
+            - Published formats: PDF, EPUB, HTML, Markdown (4 volumes + 1 companion x 4 formats = 20 files)
 
-            These volumes remain technical drafts pending the independent human review described in the repository publication policy.
+            These volumes and the LLM Explained Visually companion remain technical drafts pending the independent human review described in the repository publication policy.
           files: release-assets/*
           fail_on_unmatched_files: true
           generate_release_notes: true

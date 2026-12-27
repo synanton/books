@@ -28,7 +28,7 @@ Reusable JSON Schemas for evidence references, task contracts, and extraction re
 
 The history behind a method is part of understanding its limits. Vendor case studies are labelled as vendor-reported, research papers are scoped to their datasets and settings, and the synthetic examples are teaching artifacts—not evidence of a deployed production system.
 
-Model-internals background that this volume deliberately does not repeat—tokenization, embedding/positional mechanics, Transformer blocks, attention, KV cache, quantization/pruning, distillation objectives, LoRA/DoRA and optimization—is developed in the companion book **LLM Explained Visually**. Volume IV focuses on applying those mechanisms inside a governed domain-adaptation lifecycle; Chapters 11 and 14 preserve the graph-first corpus method and the recorded Qwen3-4B QLoRA case study as versioned research artifacts.
+Model-internals background that this volume deliberately does not repeat—tokenization, embedding/positional mechanics, Transformer blocks, attention, KV cache, quantization/pruning, distillation objectives, LoRA/DoRA and optimization—is developed in the standalone companion [**LLM Explained Visually**](../../companions/llm-explained-visually/book.md) ([editorial contract](../../companions/llm-explained-visually/editorial-contract.md)). Volume IV focuses on applying those mechanisms inside a governed domain-adaptation lifecycle; Chapters 11 and 14 preserve the graph-first corpus method and the recorded Qwen3-4B QLoRA case study as versioned research artifacts.
 
 ## Reference architecture
 

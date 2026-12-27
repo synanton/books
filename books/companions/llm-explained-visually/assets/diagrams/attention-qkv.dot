@@ -1,0 +1,27 @@
+digraph attention_qkv {
+  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.35, ranksep=0.30];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.3, margin="0.12,0.06"];
+  edge [color="#5b7f99", arrowsize=0.7];
+
+  X [label="Token representations X"];
+  WQ [label="Projection W_Q"];
+  WK [label="Projection W_K"];
+  WV [label="Projection W_V"];
+  Q [label="Q"];
+  K [label="K"];
+  V [label="V"];
+  SC [label=<Scaled scores<br/>S = QK<sup>T</sup> / sqrt(d<sub>k</sub>)>];
+  MASK [label="Causal mask + softmax"];
+  A [label="Attention weights A"];
+  OUT [label="Output O = A&#183;V"];
+
+  X -> WQ -> Q;
+  X -> WK -> K;
+  X -> WV -> V;
+  Q -> SC;
+  K -> SC;
+  SC -> MASK -> A;
+  A -> OUT;
+  V -> OUT;
+  {rank=same; Q; K; V;}
+}

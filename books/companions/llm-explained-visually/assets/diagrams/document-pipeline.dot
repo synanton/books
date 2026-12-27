@@ -1,0 +1,16 @@
+digraph document_pipeline {
+  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.35, ranksep=0.26];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.3, margin="0.14,0.07"];
+  edge [color="#5b7f99", arrowsize=0.7];
+
+  A [label="Documents\n(PDF, DOCX, HTML, scans)"];
+  B [label="Parsing / OCR\n+ provenance"];
+  C [label="Chunking\nstructure + metadata"];
+  D [label="Retrieval + ontology context"];
+  E [label="SLM inference\nstructured candidate"];
+  F [label="Schema + evidence validation"];
+  G [label="Human / policy gate"];
+
+  A -> B -> C -> D -> E -> F -> G;
+  F -> E [style=dashed, label="reject / retry", fontsize=9];
+}

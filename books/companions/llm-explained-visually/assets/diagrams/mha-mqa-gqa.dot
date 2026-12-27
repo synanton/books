@@ -1,0 +1,45 @@
+digraph head_sharing {
+  graph [rankdir=TB, newrank=true, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.16, ranksep=0.32];
+  node [shape=circle, style="filled", fontname="DejaVu Sans", fontsize=10, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.2, fixedsize=true, width=0.34];
+  edge [color="#5b7f99", arrowsize=0.6];
+
+  subgraph cluster_mha {
+    label="MHA: 8 query heads, 8 KV heads";
+    fontname="DejaVu Sans"; fontsize=11; style="rounded,dashed"; color="#9bb3c5";
+    m_q1 [label="Q1"]; m_q2 [label="Q2"]; m_q3 [label="Q3"]; m_q4 [label="Q4"];
+    m_q5 [label="Q5"]; m_q6 [label="Q6"]; m_q7 [label="Q7"]; m_q8 [label="Q8"];
+    m_k1 [fillcolor="#dce9f2", label="KV1"]; m_k2 [fillcolor="#dce9f2", label="KV2"];
+    m_k3 [fillcolor="#dce9f2", label="KV3"]; m_k4 [fillcolor="#dce9f2", label="KV4"];
+    m_k5 [fillcolor="#dce9f2", label="KV5"]; m_k6 [fillcolor="#dce9f2", label="KV6"];
+    m_k7 [fillcolor="#dce9f2", label="KV7"]; m_k8 [fillcolor="#dce9f2", label="KV8"];
+    {rank=same; m_q1; m_q2; m_q3; m_q4; m_q5; m_q6; m_q7; m_q8;}
+    {rank=same; m_k1; m_k2; m_k3; m_k4; m_k5; m_k6; m_k7; m_k8;}
+    m_q1 -> m_k1; m_q2 -> m_k2; m_q3 -> m_k3; m_q4 -> m_k4;
+    m_q5 -> m_k5; m_q6 -> m_k6; m_q7 -> m_k7; m_q8 -> m_k8;
+  }
+
+  subgraph cluster_gqa {
+    label="GQA: 8 query heads, 2 KV heads";
+    fontname="DejaVu Sans"; fontsize=11; style="rounded,dashed"; color="#9bb3c5";
+    g_q1 [label="Q1"]; g_q2 [label="Q2"]; g_q3 [label="Q3"]; g_q4 [label="Q4"];
+    g_q5 [label="Q5"]; g_q6 [label="Q6"]; g_q7 [label="Q7"]; g_q8 [label="Q8"];
+    g_k1 [fillcolor="#dce9f2", label="KV1"]; g_k2 [fillcolor="#dce9f2", label="KV2"];
+    {rank=same; g_q1; g_q2; g_q3; g_q4; g_q5; g_q6; g_q7; g_q8;}
+    g_q1 -> g_k1; g_q2 -> g_k1; g_q3 -> g_k1; g_q4 -> g_k1;
+    g_q5 -> g_k2; g_q6 -> g_k2; g_q7 -> g_k2; g_q8 -> g_k2;
+  }
+
+  subgraph cluster_mqa {
+    label="MQA: 8 query heads, 1 KV head";
+    fontname="DejaVu Sans"; fontsize=11; style="rounded,dashed"; color="#9bb3c5";
+    a_q1 [label="Q1"]; a_q2 [label="Q2"]; a_q3 [label="Q3"]; a_q4 [label="Q4"];
+    a_q5 [label="Q5"]; a_q6 [label="Q6"]; a_q7 [label="Q7"]; a_q8 [label="Q8"];
+    a_k1 [fillcolor="#dce9f2", label="KV1"];
+    {rank=same; a_q1; a_q2; a_q3; a_q4; a_q5; a_q6; a_q7; a_q8;}
+    a_q1 -> a_k1; a_q2 -> a_k1; a_q3 -> a_k1; a_q4 -> a_k1;
+    a_q5 -> a_k1; a_q6 -> a_k1; a_q7 -> a_k1; a_q8 -> a_k1;
+  }
+
+  m_k1 -> g_q1 [style=invis];
+  g_k1 -> a_q1 [style=invis];
+}

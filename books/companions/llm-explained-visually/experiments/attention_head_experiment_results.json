@@ -1,0 +1,631 @@
+{
+  "model": {
+    "name": "gpt2",
+    "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "tokenizer_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "n_layer": 12,
+    "n_head": 12,
+    "head_dim": 64,
+    "attn_implementation": "eager",
+    "device": "cpu"
+  },
+  "reproducibility": {
+    "torch_seed": 0,
+    "torch_num_threads": 4,
+    "command": "python3 docs/books/llm-explained-visually/experiments/run_attention_head_experiment.py",
+    "note": "Eval-mode CPU inference with fixed seed; no sampling or dropout is active. Per-probe resamples use seed 0 with 2000 bootstrap samples."
+  },
+  "versions": {
+    "python": "3.12.3",
+    "torch": "2.16.0+cpu",
+    "transformers": "5.27.1",
+    "huggingface_hub": "2.8.0"
+  },
+  "controlled_probes": {
+    "previous_token_texts": [
+      "The policy does not cover floods in the basement.",
+      "The client requested a refund after the storm.",
+      "A claim must include photographs and repair invoices.",
+      "Coverage applies only during the active policy period.",
+      "The insurer may deny a claim when evidence is missing.",
+      "The claim was denied because the evidence was missing.",
+      "Section three excludes flood damage from the policy coverage.",
+      "The insured must provide photographs before the company approves the claim."
+    ],
+    "induction_patterns": [
+      [
+        "red",
+        "green",
+        "blue",
+        "yellow"
+      ],
+      [
+        "black",
+        "white",
+        "gold",
+        "silver"
+      ],
+      [
+        "cat",
+        "dog",
+        "bird",
+        "fish"
+      ],
+      [
+        "tree",
+        "rock",
+        "river",
+        "cloud"
+      ],
+      [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      [
+        "red",
+        "black",
+        "blue",
+        "silver"
+      ],
+      [
+        "cat",
+        "tree",
+        "fish",
+        "cloud"
+      ],
+      [
+        "east",
+        "west",
+        "north",
+        "cloud"
+      ]
+    ],
+    "distractors": [
+      "purple",
+      "orange",
+      "brown",
+      "pink",
+      "gold",
+      "yellow",
+      "rock",
+      "south"
+    ],
+    "control_texts": [
+      "The policy does not cover floods in the basement.",
+      "The client requested a refund after the storm.",
+      "A claim must include photographs and repair invoices.",
+      "Coverage applies only during the active policy period.",
+      "The insurer may deny a claim when evidence is missing.",
+      "The claim was denied because the evidence was missing.",
+      "Section three excludes flood damage from the policy coverage.",
+      "The insured must provide photographs before the company approves the claim.",
+      "Under section four, the insured must notify the company within thirty days."
+    ]
+  },
+  "attention_rankings": {
+    "previous_token_top5": [
+      {
+        "layer": 4,
+        "head": 11,
+        "mean_attention": 0.9978,
+        "std_across_probes": 0.0048
+      },
+      {
+        "layer": 2,
+        "head": 2,
+        "mean_attention": 0.5604,
+        "std_across_probes": 0.0398
+      },
+      {
+        "layer": 3,
+        "head": 7,
+        "mean_attention": 0.4583,
+        "std_across_probes": 0.0378
+      },
+      {
+        "layer": 2,
+        "head": 9,
+        "mean_attention": 0.4271,
+        "std_across_probes": 0.0189
+      },
+      {
+        "layer": 3,
+        "head": 2,
+        "mean_attention": 0.4258,
+        "std_across_probes": 0.028
+      }
+    ],
+    "induction_top5": [
+      {
+        "layer": 5,
+        "head": 1,
+        "mean_attention": 0.5651,
+        "std_across_probes": 0.2919
+      },
+      {
+        "layer": 5,
+        "head": 5,
+        "mean_attention": 0.5429,
+        "std_across_probes": 0.1949
+      },
+      {
+        "layer": 7,
+        "head": 10,
+        "mean_attention": 0.455,
+        "std_across_probes": 0.2367
+      },
+      {
+        "layer": 6,
+        "head": 9,
+        "mean_attention": 0.4491,
+        "std_across_probes": 0.2216
+      },
+      {
+        "layer": 5,
+        "head": 8,
+        "mean_attention": 0.2096,
+        "std_across_probes": 0.1173
+      }
+    ]
+  },
+  "selected_heads": {
+    "previous_token_head": {
+      "layer": 4,
+      "head": 11,
+      "mean_attention": 0.9978,
+      "std_across_probes": 0.0048
+    },
+    "induction_head": {
+      "layer": 5,
+      "head": 1,
+      "mean_attention": 0.5651,
+      "std_across_probes": 0.2919
+    }
+  },
+  "baseline": {
+    "induction": {
+      "mean_target_probability": 0.1725,
+      "mean_target_nll": 2.0378,
+      "per_example": [
+        {
+          "pattern": [
+            "red",
+            "green",
+            "blue",
+            "yellow"
+          ],
+          "target_probability": 0.1861,
+          "target_nll": 1.6813
+        },
+        {
+          "pattern": [
+            "black",
+            "white",
+            "gold",
+            "silver"
+          ],
+          "target_probability": 0.2033,
+          "target_nll": 1.593
+        },
+        {
+          "pattern": [
+            "cat",
+            "dog",
+            "bird",
+            "fish"
+          ],
+          "target_probability": 0.2769,
+          "target_nll": 1.2842
+        },
+        {
+          "pattern": [
+            "tree",
+            "rock",
+            "river",
+            "cloud"
+          ],
+          "target_probability": 0.3508,
+          "target_nll": 1.0476
+        },
+        {
+          "pattern": [
+            "north",
+            "south",
+            "east",
+            "west"
+          ],
+          "target_probability": 0.2153,
+          "target_nll": 1.5357
+        },
+        {
+          "pattern": [
+            "red",
+            "black",
+            "blue",
+            "silver"
+          ],
+          "target_probability": 0.0483,
+          "target_nll": 3.0311
+        },
+        {
+          "pattern": [
+            "cat",
+            "tree",
+            "fish",
+            "cloud"
+          ],
+          "target_probability": 0.0675,
+          "target_nll": 2.696
+        },
+        {
+          "pattern": [
+            "east",
+            "west",
+            "north",
+            "cloud"
+          ],
+          "target_probability": 0.0323,
+          "target_nll": 3.4335
+        }
+      ]
+    },
+    "control_mean_nll": 4.8929
+  },
+  "ablation": {
+    "previous_token_head": {
+      "heads": [
+        {
+          "layer": 4,
+          "head": 11
+        }
+      ],
+      "mean_target_probability": 0.1858,
+      "delta_mean_target_probability": 0.0133,
+      "delta_target_probability_std": 0.022,
+      "delta_target_probability_bootstrap_95ci": [
+        0.0003,
+        0.0307
+      ],
+      "delta_mean_target_nll": -0.1066,
+      "delta_target_nll_std": 0.1239,
+      "delta_target_nll_bootstrap_95ci": [
+        -0.1908,
+        -0.0287
+      ],
+      "control_nll": 4.8913,
+      "delta_control_nll": -0.0016
+    },
+    "induction_head": {
+      "heads": [
+        {
+          "layer": 5,
+          "head": 1
+        }
+      ],
+      "mean_target_probability": 0.1849,
+      "delta_mean_target_probability": 0.0124,
+      "delta_target_probability_std": 0.0385,
+      "delta_target_probability_bootstrap_95ci": [
+        -0.0102,
+        0.0419
+      ],
+      "delta_mean_target_nll": -0.0794,
+      "delta_target_nll_std": 0.2022,
+      "delta_target_nll_bootstrap_95ci": [
+        -0.2289,
+        0.0505
+      ],
+      "control_nll": 4.9109,
+      "delta_control_nll": 0.018
+    },
+    "induction_top2_heads": {
+      "heads": [
+        {
+          "layer": 5,
+          "head": 1
+        },
+        {
+          "layer": 5,
+          "head": 5
+        }
+      ],
+      "mean_target_probability": 0.1568,
+      "delta_mean_target_probability": -0.0157,
+      "delta_target_probability_std": 0.0952,
+      "delta_target_probability_bootstrap_95ci": [
+        -0.0779,
+        0.0501
+      ],
+      "delta_mean_target_nll": -0.0838,
+      "delta_target_nll_std": 0.6936,
+      "delta_target_nll_bootstrap_95ci": [
+        -0.5505,
+        0.3525
+      ],
+      "control_nll": 4.9863,
+      "delta_control_nll": 0.0934
+    },
+    "induction_top4_heads": {
+      "heads": [
+        {
+          "layer": 5,
+          "head": 1
+        },
+        {
+          "layer": 5,
+          "head": 5
+        },
+        {
+          "layer": 7,
+          "head": 10
+        },
+        {
+          "layer": 6,
+          "head": 9
+        }
+      ],
+      "mean_target_probability": 0.0864,
+      "delta_mean_target_probability": -0.0861,
+      "delta_target_probability_std": 0.1099,
+      "delta_target_probability_bootstrap_95ci": [
+        -0.1623,
+        -0.0139
+      ],
+      "delta_mean_target_nll": 0.7279,
+      "delta_target_nll_std": 0.7682,
+      "delta_target_nll_bootstrap_95ci": [
+        0.1787,
+        1.2065
+      ],
+      "control_nll": 5.1483,
+      "delta_control_nll": 0.2554
+    },
+    "layer0_head0_control": {
+      "heads": [
+        {
+          "layer": 0,
+          "head": 0
+        }
+      ],
+      "mean_target_probability": 0.1649,
+      "delta_mean_target_probability": -0.0076,
+      "delta_target_probability_std": 0.0246,
+      "delta_target_probability_bootstrap_95ci": [
+        -0.0264,
+        0.0057
+      ],
+      "delta_mean_target_nll": 0.0077,
+      "delta_target_nll_std": 0.1861,
+      "delta_target_nll_bootstrap_95ci": [
+        -0.1221,
+        0.1182
+      ],
+      "control_nll": 5.1623,
+      "delta_control_nll": 0.2694
+    }
+  },
+  "activation_patching": [
+    {
+      "pattern": [
+        "red",
+        "green",
+        "blue",
+        "yellow"
+      ],
+      "clean_margin": 1.6254,
+      "corrupt_margin": -0.4197,
+      "patched": {
+        "induction_head": {
+          "layer": 5,
+          "head": 1,
+          "patched_margin": -0.1698,
+          "restoration_ratio": 0.1222
+        },
+        "previous_token_head": {
+          "layer": 4,
+          "head": 11,
+          "patched_margin": -0.4357,
+          "restoration_ratio": -0.0078
+        }
+      }
+    },
+    {
+      "pattern": [
+        "black",
+        "white",
+        "gold",
+        "silver"
+      ],
+      "clean_margin": 3.9735,
+      "corrupt_margin": -1.8641,
+      "patched": {
+        "induction_head": {
+          "layer": 5,
+          "head": 1,
+          "patched_margin": -1.1455,
+          "restoration_ratio": 0.1231
+        },
+        "previous_token_head": {
+          "layer": 4,
+          "head": 11,
+          "patched_margin": -1.8678,
+          "restoration_ratio": -0.0006
+        }
+      }
+    },
+    {
+      "pattern": [
+        "cat",
+        "dog",
+        "bird",
+        "fish"
+      ],
+      "clean_margin": 7.7266,
+      "corrupt_margin": -1.5257,
+      "patched": {
+        "induction_head": {
+          "layer": 5,
+          "head": 1,
+          "patched_margin": -0.7294,
+          "restoration_ratio": 0.0861
+        },
+        "previous_token_head": {
+          "layer": 4,
+          "head": 11,
+          "patched_margin": -1.6415,
+          "restoration_ratio": -0.0125
+        }
+      }
+    },
+    {
+      "pattern": [
+        "tree",
+        "rock",
+        "river",
+        "cloud"
+      ],
+      "clean_margin": 7.839,
+      "corrupt_margin": -6.3064,
+      "patched": {
+        "induction_head": {
+          "layer": 5,
+          "head": 1,
+          "patched_margin": -5.6567,
+          "restoration_ratio": 0.0459
+        },
+        "previous_token_head": {
+          "layer": 4,
+          "head": 11,
+          "patched_margin": -6.3477,
+          "restoration_ratio": -0.0029
+        }
+      }
+    },
+    {
+      "pattern": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "clean_margin": 8.4626,
+      "corrupt_margin": -0.459,
+      "patched": {
+        "induction_head": {
+          "layer": 5,
+          "head": 1,
+          "patched_margin": -0.02,
+          "restoration_ratio": 0.0492
+        },
+        "previous_token_head": {
+          "layer": 4,
+          "head": 11,
+          "patched_margin": -0.4398,
+          "restoration_ratio": 0.0022
+        }
+      }
+    },
+    {
+      "pattern": [
+        "red",
+        "black",
+        "blue",
+        "silver"
+      ],
+      "clean_margin": 0.3683,
+      "corrupt_margin": -4.1591,
+      "patched": {
+        "induction_head": {
+          "layer": 5,
+          "head": 1,
+          "patched_margin": -3.62,
+          "restoration_ratio": 0.1191
+        },
+        "previous_token_head": {
+          "layer": 4,
+          "head": 11,
+          "patched_margin": -4.1692,
+          "restoration_ratio": -0.0022
+        }
+      }
+    },
+    {
+      "pattern": [
+        "cat",
+        "tree",
+        "fish",
+        "cloud"
+      ],
+      "clean_margin": 3.7587,
+      "corrupt_margin": -5.6479,
+      "patched": {
+        "induction_head": {
+          "layer": 5,
+          "head": 1,
+          "patched_margin": -5.2595,
+          "restoration_ratio": 0.0413
+        },
+        "previous_token_head": {
+          "layer": 4,
+          "head": 11,
+          "patched_margin": -5.6496,
+          "restoration_ratio": -0.0002
+        }
+      }
+    },
+    {
+      "pattern": [
+        "east",
+        "west",
+        "north",
+        "cloud"
+      ],
+      "clean_margin": -0.6121,
+      "corrupt_margin": -10.3302,
+      "patched": {
+        "induction_head": {
+          "layer": 5,
+          "head": 1,
+          "patched_margin": -10.0258,
+          "restoration_ratio": 0.0313
+        },
+        "previous_token_head": {
+          "layer": 4,
+          "head": 11,
+          "patched_margin": -10.31,
+          "restoration_ratio": 0.0021
+        }
+      }
+    }
+  ],
+  "activation_patching_mean_restoration": {
+    "induction_head": 0.0773,
+    "previous_token_head": -0.0027
+  },
+  "activation_patching_restoration_stats": {
+    "induction_head": {
+      "n_patterns": 8,
+      "mean_restoration": 0.0773,
+      "std_restoration": 0.0373,
+      "min_restoration": 0.0313,
+      "max_restoration": 0.1231,
+      "bootstrap_95ci": [
+        0.0526,
+        0.1034
+      ]
+    },
+    "previous_token_head": {
+      "n_patterns": 8,
+      "mean_restoration": -0.0027,
+      "std_restoration": 0.0047,
+      "min_restoration": -0.0125,
+      "max_restoration": 0.0022,
+      "bootstrap_95ci": [
+        -0.0061,
+        0.0003
+      ]
+    }
+  }
+}

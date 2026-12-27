@@ -1,0 +1,18 @@
+digraph emergent_attention_patterns {
+  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.10, ranksep=0.42];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=9, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.2, margin="0.05,0.03"];
+  edge [color="#5b7f99", arrowsize=0.6, fontsize=8];
+
+  T1 [label="The"];
+  T2 [label="policy"];
+  T3 [label="does"];
+  T4 [label="not"];
+  T5 [label="cover"];
+  T6 [label="floods"];
+
+  {rank=same; T1; T2; T3; T4; T5; T6;}
+  T1 -> T2 [label="local"];
+  T2 -> T5 [label="syntactic"];
+  T4 -> T5 [label="negation"];
+  T6 -> T5 [label="semantic"];
+}

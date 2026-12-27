@@ -1,0 +1,20 @@
+digraph interleaved_multimodal {
+  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.06, ranksep=0.35];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=7, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.1, margin="0.025,0.02"];
+  edge [color="#5b7f99", arrowsize=0.55];
+
+  T1 [label="The"];
+  IMG [fillcolor="#fff1d6", color="#b8860b", label="<image>"];
+  V1 [fillcolor="#e8f4e8", color="#4d8b4d", label="v1…"];
+  IMG_END [fillcolor="#fff1d6", color="#b8860b", label="</image>"];
+  T2 [label="covers"];
+  AUD [fillcolor="#f2e6f7", color="#8a5a9b", label="<audio>"];
+  A1 [fillcolor="#e8f4e8", color="#4d8b4d", label="a1…"];
+  AUD_END [fillcolor="#f2e6f7", color="#8a5a9b", label="</audio>"];
+  T3 [label="floods"];
+
+  {rank=same; T1; IMG; V1; IMG_END;}
+  {rank=same; T2; AUD; A1; AUD_END; T3;}
+  T1 -> IMG -> V1 -> IMG_END -> T2;
+  T2 -> AUD -> A1 -> AUD_END -> T3;
+}

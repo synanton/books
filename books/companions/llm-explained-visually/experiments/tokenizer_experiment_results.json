@@ -1,0 +1,709 @@
+{
+  "corpus": {
+    "train_documents": 4,
+    "eval_documents": 5,
+    "train_characters": 1424,
+    "eval_characters": 1641,
+    "manifest": "docs/books/llm-explained-visually/experiments/corpus/manifest.json",
+    "checksums": {
+      "manifest_sha256": "a15a465c49e8235054923e2645d085cbcb27b96c5d285c51a297f50fef128ad2",
+      "files": {
+        "train/policy_train.txt": "34921bcc7357aa1891e3de8a458498fde4cb8635173bd9083f4ee4ae15224d82",
+        "train/csv_train.csv": "834bae825890533b5cb2a40f8bfa731e0b151b19bd5f0714d03903ad3ef53356",
+        "train/registry_train.json": "c70349709cad34314812a5666c32c838d132a8c54b5ab925c5196e9e1165bf73",
+        "train/identifiers_train.txt": "de5b609995000cd5b0f23126e938b4f82e79fde16ba7df814e67a0e9e61d545f",
+        "eval/policy_eval.txt": "ae485f1b60c51fb094e9cf76888a8e0d8f36cb1bab92373f8537e29d3e521d05",
+        "eval/csv_eval.csv": "826f53f616e4898e635c9fb9161423a84716dccdabfedef6ae038993aad51383",
+        "eval/registry_eval.json": "2160c9d003faff03e732caf54c14882a375425feda7b69afa409ac2052c6ce97",
+        "eval/ocr_noisy.txt": "45988aa754627c4c0662a8bf7e4fc3eae132241bd3a9df31b378fcd9079f1e2c",
+        "eval/multilingual_eval.txt": "77a91cb7b737d1af9544c17a252896e3dcd84af530c201b53b9dd30ef39aae8c"
+      }
+    }
+  },
+  "evaluation_settings": {
+    "input_normalization": "Unicode NFC applied to every corpus document and probe before encoding",
+    "special_tokens": "No special tokens added during measurement: HF/tokenizers use add_special_tokens=False; tiktoken uses disallowed_special=()",
+    "train_eval_split": "Disjoint document files defined in corpus/manifest.json",
+    "bootstrap": "2000 document-level resamples of the five eval documents with replacement, seed 0"
+  },
+  "metric_definitions": {
+    "tokens_per_char": "encoded token count divided by Unicode NFC character count",
+    "tokens_per_word": "encoded token count divided by whitespace-delimited word count",
+    "short_token_rate": "fraction of encoded token IDs whose decoded piece has length <= 1 character",
+    "characters_per_token": "Unicode NFC character count divided by encoded token count",
+    "max_document_tokens": "largest encoded token count among the held-out evaluation documents",
+    "context_4096_percent": "100 * total encoded tokens of the held-out evaluation corpus / 4096; the share of one 4096-token context needed to hold the whole evaluation corpus"
+  },
+  "tokenizers": [
+    {
+      "tokenizer": "tiktoken:o200k_base",
+      "kind": "byte-level BPE (OpenAI encoding)",
+      "vocab_size": 200019,
+      "revision": null,
+      "tokenizer_metadata": {
+        "encoding_name": "o200k_base"
+      },
+      "notes": "",
+      "eval_characters": 1641,
+      "eval_whitespace_words": 173,
+      "eval_tokens": 456,
+      "tokens_per_char": 0.2779,
+      "tokens_per_char_bootstrap_95ci": [
+        0.2007,
+        0.4253
+      ],
+      "tokens_per_word": 2.6358,
+      "characters_per_token": 3.6,
+      "short_token_rate": 0.3048,
+      "max_document_tokens": 147,
+      "min_document_tokens": 47,
+      "mean_document_tokens": 91.2,
+      "std_document_tokens": 32.08,
+      "context_4096_percent": 11.13,
+      "per_document": [
+        {
+          "document": "eval/policy_eval.txt",
+          "characters": 451,
+          "whitespace_words": 76,
+          "tokens": 88,
+          "tokens_per_char": 0.1951,
+          "short_token_rate": 0.1136
+        },
+        {
+          "document": "eval/csv_eval.csv",
+          "characters": 245,
+          "whitespace_words": 4,
+          "tokens": 147,
+          "tokens_per_char": 0.6,
+          "short_token_rate": 0.6395
+        },
+        {
+          "document": "eval/registry_eval.json",
+          "characters": 395,
+          "whitespace_words": 14,
+          "tokens": 83,
+          "tokens_per_char": 0.2101,
+          "short_token_rate": 0.0241
+        },
+        {
+          "document": "eval/ocr_noisy.txt",
+          "characters": 316,
+          "whitespace_words": 47,
+          "tokens": 91,
+          "tokens_per_char": 0.288,
+          "short_token_rate": 0.3187
+        },
+        {
+          "document": "eval/multilingual_eval.txt",
+          "characters": 234,
+          "whitespace_words": 32,
+          "tokens": 47,
+          "tokens_per_char": 0.2009,
+          "short_token_rate": 0.0851
+        }
+      ],
+      "probes": {
+        "POL-2026-000184": {
+          "tokens": 7
+        },
+        "CLM-2026-7741-02": {
+          "tokens": 10
+        },
+        "ontony:hasParent": {
+          "tokens": 5
+        },
+        "deduplicate_identical_claims_preserve_all_evidence": {
+          "tokens": 11
+        },
+        "2026-03-14": {
+          "tokens": 6
+        },
+        "Wasserschäden": {
+          "tokens": 4
+        },
+        "Страхование": {
+          "tokens": 3
+        },
+        "proof-of-loss": {
+          "tokens": 3
+        }
+      }
+    },
+    {
+      "tokenizer": "tiktoken:cl100k_base",
+      "kind": "byte-level BPE (OpenAI encoding)",
+      "vocab_size": 100277,
+      "revision": null,
+      "tokenizer_metadata": {
+        "encoding_name": "cl100k_base"
+      },
+      "notes": "",
+      "eval_characters": 1641,
+      "eval_whitespace_words": 173,
+      "eval_tokens": 475,
+      "tokens_per_char": 0.2895,
+      "tokens_per_char_bootstrap_95ci": [
+        0.2103,
+        0.4326
+      ],
+      "tokens_per_word": 2.7457,
+      "characters_per_token": 3.45,
+      "short_token_rate": 0.2947,
+      "max_document_tokens": 147,
+      "min_document_tokens": 69,
+      "mean_document_tokens": 95,
+      "std_document_tokens": 27.09,
+      "context_4096_percent": 11.6,
+      "per_document": [
+        {
+          "document": "eval/policy_eval.txt",
+          "characters": 451,
+          "whitespace_words": 76,
+          "tokens": 88,
+          "tokens_per_char": 0.1951,
+          "short_token_rate": 0.1136
+        },
+        {
+          "document": "eval/csv_eval.csv",
+          "characters": 245,
+          "whitespace_words": 4,
+          "tokens": 147,
+          "tokens_per_char": 0.6,
+          "short_token_rate": 0.6395
+        },
+        {
+          "document": "eval/registry_eval.json",
+          "characters": 395,
+          "whitespace_words": 14,
+          "tokens": 80,
+          "tokens_per_char": 0.2025,
+          "short_token_rate": 0.0125
+        },
+        {
+          "document": "eval/ocr_noisy.txt",
+          "characters": 316,
+          "whitespace_words": 47,
+          "tokens": 91,
+          "tokens_per_char": 0.288,
+          "short_token_rate": 0.3187
+        },
+        {
+          "document": "eval/multilingual_eval.txt",
+          "characters": 234,
+          "whitespace_words": 32,
+          "tokens": 69,
+          "tokens_per_char": 0.2949,
+          "short_token_rate": 0.087
+        }
+      ],
+      "probes": {
+        "POL-2026-000184": {
+          "tokens": 7
+        },
+        "CLM-2026-7741-02": {
+          "tokens": 10
+        },
+        "ontony:hasParent": {
+          "tokens": 5
+        },
+        "deduplicate_identical_claims_preserve_all_evidence": {
+          "tokens": 11
+        },
+        "2026-03-14": {
+          "tokens": 6
+        },
+        "Wasserschäden": {
+          "tokens": 6
+        },
+        "Страхование": {
+          "tokens": 5
+        },
+        "proof-of-loss": {
+          "tokens": 3
+        }
+      }
+    },
+    {
+      "tokenizer": "Qwen/Qwen3-0.6B",
+      "kind": "byte-level BPE (multilingual)",
+      "vocab_size": 151643,
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "tokenizer_metadata": {
+        "normalizer": "NFC()",
+        "pre_tokenizer": "Sequence(pretokenizers=[Split(pattern=Regex(\"(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\\r\\n\\p{L}\\p{N}]?\\p{L}+|\\p{N}| ?[^\\s\\p{L}\\p{N}]+[\\r\\n]*|\\s*[\\r\\n]+|\\s+...\"), behavior=Isolated, invert=False), ByteLevel(add_prefix_space=False, trim_offsets=True, use_regex=False)])",
+        "post_processor": "ByteLevel(add_prefix_space=False, trim_offsets=False, use_regex=False)",
+        "decoder": "ByteLevel(add_prefix_space=True, trim_offsets=True, use_regex=True)"
+      },
+      "notes": "",
+      "eval_characters": 1641,
+      "eval_whitespace_words": 173,
+      "eval_tokens": 520,
+      "tokens_per_char": 0.3169,
+      "tokens_per_char_bootstrap_95ci": [
+        0.2072,
+        0.5205
+      ],
+      "tokens_per_word": 3.0058,
+      "characters_per_token": 3.16,
+      "short_token_rate": 0.4442,
+      "max_document_tokens": 189,
+      "min_document_tokens": 63,
+      "mean_document_tokens": 104,
+      "std_document_tokens": 44.17,
+      "context_4096_percent": 12.7,
+      "per_document": [
+        {
+          "document": "eval/policy_eval.txt",
+          "characters": 451,
+          "whitespace_words": 76,
+          "tokens": 88,
+          "tokens_per_char": 0.1951,
+          "short_token_rate": 0.1136
+        },
+        {
+          "document": "eval/csv_eval.csv",
+          "characters": 245,
+          "whitespace_words": 4,
+          "tokens": 189,
+          "tokens_per_char": 0.7714,
+          "short_token_rate": 0.873
+        },
+        {
+          "document": "eval/registry_eval.json",
+          "characters": 395,
+          "whitespace_words": 14,
+          "tokens": 80,
+          "tokens_per_char": 0.2025,
+          "short_token_rate": 0.0125
+        },
+        {
+          "document": "eval/ocr_noisy.txt",
+          "characters": 316,
+          "whitespace_words": 47,
+          "tokens": 100,
+          "tokens_per_char": 0.3165,
+          "short_token_rate": 0.44
+        },
+        {
+          "document": "eval/multilingual_eval.txt",
+          "characters": 234,
+          "whitespace_words": 32,
+          "tokens": 63,
+          "tokens_per_char": 0.2692,
+          "short_token_rate": 0.1746
+        }
+      ],
+      "probes": {
+        "POL-2026-000184": {
+          "tokens": 13
+        },
+        "CLM-2026-7741-02": {
+          "tokens": 15
+        },
+        "ontony:hasParent": {
+          "tokens": 5
+        },
+        "deduplicate_identical_claims_preserve_all_evidence": {
+          "tokens": 11
+        },
+        "2026-03-14": {
+          "tokens": 10
+        },
+        "Wasserschäden": {
+          "tokens": 6
+        },
+        "Страхование": {
+          "tokens": 4
+        },
+        "proof-of-loss": {
+          "tokens": 3
+        }
+      }
+    },
+    {
+      "tokenizer": "gpt2",
+      "kind": "byte-level BPE (English web)",
+      "vocab_size": 50257,
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "tokenizer_metadata": {
+        "normalizer": "None",
+        "pre_tokenizer": "ByteLevel(add_prefix_space=False, trim_offsets=True, use_regex=True)",
+        "post_processor": "ByteLevel(add_prefix_space=True, trim_offsets=False, use_regex=True)",
+        "decoder": "ByteLevel(add_prefix_space=True, trim_offsets=True, use_regex=True)"
+      },
+      "notes": "",
+      "eval_characters": 1641,
+      "eval_whitespace_words": 173,
+      "eval_tokens": 555,
+      "tokens_per_char": 0.3382,
+      "tokens_per_char_bootstrap_95ci": [
+        0.2407,
+        0.5059
+      ],
+      "tokens_per_word": 3.2081,
+      "characters_per_token": 2.96,
+      "short_token_rate": 0.4,
+      "max_document_tokens": 162,
+      "min_document_tokens": 91,
+      "mean_document_tokens": 111,
+      "std_document_tokens": 26.01,
+      "context_4096_percent": 13.55,
+      "per_document": [
+        {
+          "document": "eval/policy_eval.txt",
+          "characters": 451,
+          "whitespace_words": 76,
+          "tokens": 91,
+          "tokens_per_char": 0.2018,
+          "short_token_rate": 0.1209
+        },
+        {
+          "document": "eval/csv_eval.csv",
+          "characters": 245,
+          "whitespace_words": 4,
+          "tokens": 162,
+          "tokens_per_char": 0.6612,
+          "short_token_rate": 0.6914
+        },
+        {
+          "document": "eval/registry_eval.json",
+          "characters": 395,
+          "whitespace_words": 14,
+          "tokens": 107,
+          "tokens_per_char": 0.2709,
+          "short_token_rate": 0.2243
+        },
+        {
+          "document": "eval/ocr_noisy.txt",
+          "characters": 316,
+          "whitespace_words": 47,
+          "tokens": 98,
+          "tokens_per_char": 0.3101,
+          "short_token_rate": 0.3265
+        },
+        {
+          "document": "eval/multilingual_eval.txt",
+          "characters": 234,
+          "whitespace_words": 32,
+          "tokens": 97,
+          "tokens_per_char": 0.4145,
+          "short_token_rate": 0.4433
+        }
+      ],
+      "probes": {
+        "POL-2026-000184": {
+          "tokens": 7
+        },
+        "CLM-2026-7741-02": {
+          "tokens": 10
+        },
+        "ontony:hasParent": {
+          "tokens": 5
+        },
+        "deduplicate_identical_claims_preserve_all_evidence": {
+          "tokens": 17
+        },
+        "2026-03-14": {
+          "tokens": 6
+        },
+        "Wasserschäden": {
+          "tokens": 6
+        },
+        "Страхование": {
+          "tokens": 13
+        },
+        "proof-of-loss": {
+          "tokens": 5
+        }
+      }
+    },
+    {
+      "tokenizer": "bert-base-cased",
+      "kind": "WordPiece (cased English)",
+      "vocab_size": 28996,
+      "revision": "cd5ef92a9fb2f889e972770a36d4ed042daf221e",
+      "tokenizer_metadata": {
+        "normalizer": "BertNormalizer(clean_text=True, handle_chinese_chars=True, strip_accents=None, lowercase=False)",
+        "pre_tokenizer": "BertPreTokenizer()",
+        "post_processor": "TemplateProcessing(single=[SpecialToken(id=\"[CLS]\", type_id=0), Sequence(id=A, type_id=0), SpecialToken(id=\"[SEP]\", type_id=0)], pair=[SpecialToken(id=\"[CLS]\", type_id=0), Sequence(id=A, type_id=0), SpecialToken(id=\"[SEP]\", type_id=0), Sequence(id=B, type_id=1), SpecialToken(id=\"[SEP]\", type_id=1)], special_tokens={\"[CLS]\":SpecialToken(id=\"[CLS]\", ids=[101], tokens=[\"[CLS]\"]), \"[SEP]\":SpecialToken(id=\"[SEP]\", ids=[102], tokens=[\"[SEP]\"])})",
+        "decoder": "WordPiece(prefix=\"##\", cleanup=True)"
+      },
+      "notes": "",
+      "eval_characters": 1641,
+      "eval_whitespace_words": 173,
+      "eval_tokens": 607,
+      "tokens_per_char": 0.3699,
+      "tokens_per_char_bootstrap_95ci": [
+        0.2674,
+        0.526
+      ],
+      "tokens_per_word": 3.5087,
+      "characters_per_token": 2.7,
+      "short_token_rate": 0.3229,
+      "max_document_tokens": 169,
+      "min_document_tokens": 90,
+      "mean_document_tokens": 121.4,
+      "std_document_tokens": 29.86,
+      "context_4096_percent": 14.82,
+      "per_document": [
+        {
+          "document": "eval/policy_eval.txt",
+          "characters": 451,
+          "whitespace_words": 76,
+          "tokens": 99,
+          "tokens_per_char": 0.2195,
+          "short_token_rate": 0.1414
+        },
+        {
+          "document": "eval/csv_eval.csv",
+          "characters": 245,
+          "whitespace_words": 4,
+          "tokens": 169,
+          "tokens_per_char": 0.6898,
+          "short_token_rate": 0.3136
+        },
+        {
+          "document": "eval/registry_eval.json",
+          "characters": 395,
+          "whitespace_words": 14,
+          "tokens": 143,
+          "tokens_per_char": 0.362,
+          "short_token_rate": 0.5944
+        },
+        {
+          "document": "eval/ocr_noisy.txt",
+          "characters": 316,
+          "whitespace_words": 47,
+          "tokens": 106,
+          "tokens_per_char": 0.3354,
+          "short_token_rate": 0.2453
+        },
+        {
+          "document": "eval/multilingual_eval.txt",
+          "characters": 234,
+          "whitespace_words": 32,
+          "tokens": 90,
+          "tokens_per_char": 0.3846,
+          "short_token_rate": 0.2
+        }
+      ],
+      "probes": {
+        "POL-2026-000184": {
+          "tokens": 9
+        },
+        "CLM-2026-7741-02": {
+          "tokens": 10
+        },
+        "ontony:hasParent": {
+          "tokens": 7
+        },
+        "deduplicate_identical_claims_preserve_all_evidence": {
+          "tokens": 13
+        },
+        "2026-03-14": {
+          "tokens": 6
+        },
+        "Wasserschäden": {
+          "tokens": 5
+        },
+        "Страхование": {
+          "tokens": 10
+        },
+        "proof-of-loss": {
+          "tokens": 5
+        }
+      }
+    },
+    {
+      "tokenizer": "domain_unigram_512",
+      "kind": "Unigram trained on experiment train split",
+      "vocab_size": 255,
+      "revision": null,
+      "tokenizer_metadata": {},
+      "notes": "Trained only on the four NFC-normalized train documents; evaluated on held-out documents; trainer vocab target 512.",
+      "eval_characters": 1641,
+      "eval_whitespace_words": 173,
+      "eval_tokens": 997,
+      "tokens_per_char": 0.6076,
+      "tokens_per_char_bootstrap_95ci": [
+        0.5184,
+        0.681
+      ],
+      "tokens_per_word": 5.763,
+      "characters_per_token": 1.65,
+      "short_token_rate": 0.6901,
+      "max_document_tokens": 292,
+      "min_document_tokens": 147,
+      "mean_document_tokens": 199.4,
+      "std_document_tokens": 49.69,
+      "context_4096_percent": 24.34,
+      "per_document": [
+        {
+          "document": "eval/policy_eval.txt",
+          "characters": 451,
+          "whitespace_words": 76,
+          "tokens": 292,
+          "tokens_per_char": 0.6475,
+          "short_token_rate": 0.7021
+        },
+        {
+          "document": "eval/csv_eval.csv",
+          "characters": 245,
+          "whitespace_words": 4,
+          "tokens": 176,
+          "tokens_per_char": 0.7184,
+          "short_token_rate": 0.7898
+        },
+        {
+          "document": "eval/registry_eval.json",
+          "characters": 395,
+          "whitespace_words": 14,
+          "tokens": 178,
+          "tokens_per_char": 0.4506,
+          "short_token_rate": 0.5674
+        },
+        {
+          "document": "eval/ocr_noisy.txt",
+          "characters": 316,
+          "whitespace_words": 47,
+          "tokens": 204,
+          "tokens_per_char": 0.6456,
+          "short_token_rate": 0.7255
+        },
+        {
+          "document": "eval/multilingual_eval.txt",
+          "characters": 234,
+          "whitespace_words": 32,
+          "tokens": 147,
+          "tokens_per_char": 0.6282,
+          "short_token_rate": 0.6463
+        }
+      ],
+      "probes": {
+        "POL-2026-000184": {
+          "tokens": 7
+        },
+        "CLM-2026-7741-02": {
+          "tokens": 4
+        },
+        "ontony:hasParent": {
+          "tokens": 5
+        },
+        "deduplicate_identical_claims_preserve_all_evidence": {
+          "tokens": 30
+        },
+        "2026-03-14": {
+          "tokens": 4
+        },
+        "Wasserschäden": {
+          "tokens": 9
+        },
+        "Страхование": {
+          "tokens": 2
+        },
+        "proof-of-loss": {
+          "tokens": 5
+        }
+      }
+    },
+    {
+      "tokenizer": "domain_bpe_512",
+      "kind": "BPE trained on experiment train split",
+      "vocab_size": 435,
+      "revision": null,
+      "tokenizer_metadata": {},
+      "notes": "Trained only on the four NFC-normalized train documents; evaluated on held-out documents; trainer vocab target 512.",
+      "eval_characters": 1641,
+      "eval_whitespace_words": 173,
+      "eval_tokens": 1069,
+      "tokens_per_char": 0.6514,
+      "tokens_per_char_bootstrap_95ci": [
+        0.5561,
+        0.7697
+      ],
+      "tokens_per_word": 6.1792,
+      "characters_per_token": 1.54,
+      "short_token_rate": 0.6651,
+      "max_document_tokens": 281,
+      "min_document_tokens": 180,
+      "mean_document_tokens": 213.8,
+      "std_document_tokens": 34.99,
+      "context_4096_percent": 26.1,
+      "per_document": [
+        {
+          "document": "eval/policy_eval.txt",
+          "characters": 451,
+          "whitespace_words": 76,
+          "tokens": 281,
+          "tokens_per_char": 0.6231,
+          "short_token_rate": 0.5979
+        },
+        {
+          "document": "eval/csv_eval.csv",
+          "characters": 245,
+          "whitespace_words": 4,
+          "tokens": 180,
+          "tokens_per_char": 0.7347,
+          "short_token_rate": 0.7944
+        },
+        {
+          "document": "eval/registry_eval.json",
+          "characters": 395,
+          "whitespace_words": 14,
+          "tokens": 195,
+          "tokens_per_char": 0.4937,
+          "short_token_rate": 0.5179
+        },
+        {
+          "document": "eval/ocr_noisy.txt",
+          "characters": 316,
+          "whitespace_words": 47,
+          "tokens": 208,
+          "tokens_per_char": 0.6582,
+          "short_token_rate": 0.6779
+        },
+        {
+          "document": "eval/multilingual_eval.txt",
+          "characters": 234,
+          "whitespace_words": 32,
+          "tokens": 205,
+          "tokens_per_char": 0.8761,
+          "short_token_rate": 0.7707
+        }
+      ],
+      "probes": {
+        "POL-2026-000184": {
+          "tokens": 8
+        },
+        "CLM-2026-7741-02": {
+          "tokens": 9
+        },
+        "ontony:hasParent": {
+          "tokens": 7
+        },
+        "deduplicate_identical_claims_preserve_all_evidence": {
+          "tokens": 31
+        },
+        "2026-03-14": {
+          "tokens": 6
+        },
+        "Wasserschäden": {
+          "tokens": 10
+        },
+        "Страхование": {
+          "tokens": 22
+        },
+        "proof-of-loss": {
+          "tokens": 7
+        }
+      }
+    }
+  ],
+  "versions": {
+    "python": "3.12.3",
+    "tokenizers": "0.23.3",
+    "transformers": "5.27.1",
+    "tiktoken": "0.14.0",
+    "huggingface_hub": "2.8.0"
+  }
+}

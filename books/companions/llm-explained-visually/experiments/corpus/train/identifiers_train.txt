@@ -1,0 +1,4 @@
+Policy numbers: POL-2024-000481, POL-2024-000482, POL-2025-001190
+Claim references: CLM-2026-7741-02, CLM-2026-7742-11
+Dates and amounts: 2026-03-14, USD 12,480.55; 2026-04-01, EUR 3,950.00
+Internal ontology terms: ontony:hasParent, ontony:Person, child_identifier, related_identifier

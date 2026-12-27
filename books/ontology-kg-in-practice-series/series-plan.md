@@ -34,6 +34,12 @@ A product-oriented field guide for newcomers, architects, and engineers. It dist
 
 A practical guide to multimodal parsing, ontology and task contracts, schema-guided extraction, specialized SLM selection, large-model teacher supervision, programmatic labeling, human review, active learning, dataset lineage, synthetic augmentation, LoRA/QLoRA, distillation, evaluation, model registries, inference routing, drift monitoring, and privacy/governance. The continuous case study is synthetic commercial-insurance policy and endorsement processing. Research, vendor cases, engineering recommendations, and design-only examples are clearly distinguished.
 
+## Companion: LLM Explained Visually
+
+**From Tokens to Specialized Small Language Models**
+
+A standalone companion explaining the model-level mechanisms used across the series: tokenization, embeddings/positional information, Transformer blocks, attention/QKV, KV cache, MHA/MQA/GQA, memory-aware optimization, quantization/pruning, distillation, LoRA/QLoRA, attention-head specialization, and compact-model design. It is independently readable and owns model-internals teaching; the four volumes link to it rather than duplicating those tutorials. See [`../companions/llm-explained-visually/book.md`](../companions/llm-explained-visually/book.md) and its [`editorial contract`](../companions/llm-explained-visually/editorial-contract.md).
+
 ## Shared identity, terminology, and evidence contracts
 
 The series uses three shared, versioned contracts as the source of truth for cross-volume consistency:
@@ -44,8 +50,8 @@ The series uses three shared, versioned contracts as the source of truth for cro
 
 ## Reading order
 
-Volume I introduces semantic standards and the basic knowledge-graph concepts. Volume II assumes familiarity with software development but explains domain and knowledge-engineering concepts as they arise. Volume III assumes basic API, data, and LLM familiarity and links back to Volume I standards rather than repeating them. Volume IV assumes basic ML and document-processing familiarity, links to the ontology and context foundations in Volumes I–III, and develops the supervised learning and operational lifecycle in depth. Readers new to enterprise context products can start with Volume III Part I and the Northstar labs; readers already comfortable with semantic standards may read Volume II independently.
+Volume I introduces semantic standards and the basic knowledge-graph concepts. Volume II assumes familiarity with software development but explains domain and knowledge-engineering concepts as they arise. Volume III assumes basic API, data, and LLM familiarity and links back to Volume I standards rather than repeating them. Volume IV assumes basic ML and document-processing familiarity, links to the ontology and context foundations in Volumes I–III, and develops the supervised learning and operational lifecycle in depth. The **LLM Explained Visually** companion supplies optional model-internals background (tokenization, attention, KV cache, tuning/optimization mechanics) for readers who want the underlying model theory without duplicating it in the volumes. Readers new to enterprise context products can start with Volume III Part I and the Northstar labs; readers already comfortable with semantic standards may read Volume II independently.
 
 ## Publication status
 
-All four volumes are **technical drafts** until their source, example, consistency, and publication gates pass. Example execution claims are centralized in `examples/generic-insurance/verification.json`, `examples/enterprise-context-ecosystem/VERIFICATION.md`, the product status registry `knowledge-base/products/product-status.json`, and the relevant project-sidebar verification records. The Volume II insurance developer walkthrough requires its own pinned, executable end-to-end evidence before any step is labelled Verified. Cloud product quick starts in Volume III are documented walkthroughs unless explicitly marked tested.
+All four volumes and the companion are **technical drafts** until their source, example, consistency, and publication gates pass. Example execution claims are centralized in `examples/generic-insurance/verification.json`, `examples/enterprise-context-ecosystem/VERIFICATION.md`, the product status registry `knowledge-base/products/product-status.json`, and the relevant project-sidebar verification records. The Volume II insurance developer walkthrough requires its own pinned, executable end-to-end evidence before any step is labelled Verified. Cloud product quick starts in Volume III are documented walkthroughs unless explicitly marked tested.
