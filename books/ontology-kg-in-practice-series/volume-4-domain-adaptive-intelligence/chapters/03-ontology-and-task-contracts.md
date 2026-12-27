@@ -206,6 +206,30 @@ Bump versions according to impact:
 
 A compatibility test compares old and new contracts on the same packet; it reports fields added, removed, type-changed, or meaning-changed. If a model emits an old field and the task contract removed it, reject rather than silently drop; if a required new field is missing, route to retry/review. Store ontology RDF/OWL or JSON-LD artifacts with their release identifier and checksum so the task contract can resolve concepts deterministically [STD-RDF] [STD-OWL2] [STD-JSONLD].
 
+### Insurance vertical slice and assertion qualifiers
+
+The continuous case study uses a deliberately bounded insurance slice rather than a universal enterprise ontology. The slice covers policy/contract facts, coverages, endorsements, exclusions, limits, deductibles, conditions, parties, insured locations, and policy periods:
+
+| Concept | Role in the slice | Example relations |
+|---|---|---|
+| `InsurancePolicy` | The contract and its identity | has coverage, has schedule, effective during |
+| `Coverage` | A granted protection | has limit, has deductible, subject to exclusion/condition |
+| `Endorsement` | A modification to a policy or coverage | modifies policy, modifies coverage, has effective date |
+| `Exclusion` / `Condition` | Scope or eligibility limitation | applies to coverage, qualifies assertion |
+| `InsuredParty` / `InsuredLocation` | Party/location context | named insured, property at location |
+| `PolicyPeriod` / `MonetaryAmount` | Typed temporal and monetary values | effective interval, limit/deductible amount |
+
+Formal standards for classes, relations, and validation belong to Volume I; this volume binds the slice to extraction fields, task contracts, and evidence rules. The slice is intentionally narrow: claims and FNOL reasoning, global identity resolution, and automatic ontology authoring are deferred until separately versioned.
+
+Insurance language is conditional. A candidate assertion should carry qualifiers that affect meaning: polarity (positive/negative), modality (actual, possible, conditional, required), attribution (policy text, broker statement, allegation), temporal scope, jurisdiction, uncertainty, and applicable exclusions/conditions. Dropping a qualifier can reverse policy meaning even when the JSON remains valid: “covered” and “not covered”, or “covered up to €5,000 aggregate” and “covered up to €5,000 per occurrence”, are different assertions.
+
+Two outcome rules are non-negotiable:
+
+- **Abstention is a first-class outcome.** A model may return `ABSTAIN` or `CONFLICT` when evidence is insufficient, ambiguous, or contradictory; forcing a value is a failure, not a convenience.
+- **Unknown is not negative.** `NOT_FOUND`, missing evidence, or an absent graph edge does not assert that no coverage exists; explicit negation requires supporting source evidence.
+
+The full identity aliases for the synthetic insurance scenarios are registered in [`../../shared/identity-registry.md`](../../shared/identity-registry.md); assertion status semantics follow [`../../shared/terminology-and-evidence-contract.md`](../../shared/terminology-and-evidence-contract.md). Chapters 5 and 14 turn these boundaries into extraction and evaluation gates.
+
 ## Definition refinement and curated relational ontology
 
 DocuSign's custom-extraction experience illustrates why a loose field definition is not yet a contract. A user might describe "Discount" as "a price reduction"; that phrasing leaves scope, units and exclusions unresolved. DocuSign reports an AI-assisted rewrite utility that validates and expands the user's definition, user-highlighted value/context examples that anchor extraction, and strict type/dropdown constraints that force deterministic outputs [RES-DOCUSIGN-CUSTOM-EXTRACTIONS]. This is a practical form of task-contract authoring. Separately, TDS argues that for many enterprise retrieval tasks an expert's vocabulary and routing knowledge are best captured as a small set of curated relational tables—cascade rules, concept keywords, concept relations, doctype routing and nomenclature—rather than an LLM-extracted knowledge graph [RES-TDS-DOC-INTEL]. The two approaches are compatible: use a lightweight curated contract for operational routing and dictionary/test rules, and use a formal ontology release when shared semantics, constraints or cross-domain inference justify it.

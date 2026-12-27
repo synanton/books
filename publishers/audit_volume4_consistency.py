@@ -30,19 +30,35 @@ DIAGRAM = (
 )
 
 
-def _allowed_volume4_document_ids() -> set[str]:
+def _load_identity_sets() -> tuple[set[str], set[str], set[str]]:
     registry = json.loads(IDENTITY_REGISTRY.read_text(encoding="utf-8"))
-    scenario = next(
-        item for item in registry["scenarios"]
-        if item["scenario_id"] == "scn-v4-northstar-v1"
-    )
-    allowed = {document["document_id"] for document in scenario["documents"]}
+    published_documents: set[str] = set()
+    all_registered_documents: set[str] = set()
+    for scenario in registry["scenarios"]:
+        scenario_documents = {document["document_id"] for document in scenario["documents"]}
+        all_registered_documents.update(scenario_documents)
+        if scenario["status"] == "published-example":
+            published_documents.update(scenario_documents)
     for fixture in registry.get("unassigned_volume_local_fixtures", []):
-        allowed.update(fixture["ids"])
-    return allowed
+        published_documents.update(fixture["ids"])
+        all_registered_documents.update(fixture["ids"])
+    permitted_aliases: set[str] = set()
+    retired_aliases: set[str] = set()
+    for alias in registry.get("historical_document_aliases", []):
+        literal = alias["literal"]
+        all_registered_documents.add(literal)
+        if alias.get("permitted_in_chapters"):
+            permitted_aliases.add(literal)
+        else:
+            retired_aliases.add(literal)
+    return (
+        published_documents | permitted_aliases,
+        all_registered_documents,
+        retired_aliases,
+    )
 
 
-ALLOWED_DOC_IDS = _allowed_volume4_document_ids()
+ALLOWED_DOC_IDS, REGISTERED_DOC_IDS, RETIRED_DOC_IDS = _load_identity_sets()
 ALLOWED_DATASETS = {"ds-2026-12-22", "ds-2026-12-23", "ds-2027-01-15"}
 ALLOWED_MODEL_VERSIONS = {"4.1.3", "4.2.0", "4.3.0", "4.3.0-rc1"}
 CANONICAL_FIELDS = {
@@ -76,8 +92,15 @@ def main() -> int:
     for name, text in texts.items():
         for doc_id in DOC_RE.findall(text):
             doc_counts[doc_id] = doc_counts.get(doc_id, 0) + 1
-            if doc_id not in ALLOWED_DOC_IDS:
+            if doc_id in RETIRED_DOC_IDS:
+                errors.append(f"{name}: retired document alias {doc_id} is not permitted in chapters")
+            elif doc_id not in ALLOWED_DOC_IDS:
                 errors.append(f"{name}: unexpected document ID {doc_id}")
+        for registered_id in sorted(REGISTERED_DOC_IDS - ALLOWED_DOC_IDS - RETIRED_DOC_IDS):
+            if re.search(rf"(?<![A-Za-z0-9_-]){re.escape(registered_id)}(?![A-Za-z0-9_-])", text):
+                errors.append(
+                    f"{name}: registered document alias {registered_id} is not permitted in published chapters"
+                )
         for dataset in DATASET_RE.findall(text):
             dataset_counts[dataset] = dataset_counts.get(dataset, 0) + 1
             if dataset not in ALLOWED_DATASETS:

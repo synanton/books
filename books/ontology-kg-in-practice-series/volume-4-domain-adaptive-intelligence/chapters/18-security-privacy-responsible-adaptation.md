@@ -256,6 +256,29 @@ Before production approval, verify: the artifact/processor inventory covers sour
 
 An audit event that cannot answer who accessed or changed what, under which authority and version, is not sufficient for investigation. At minimum record a stable event ID and timestamp, tenant/request/correlation IDs, actor type and authenticated role, action (`parse`, `extract`, `teacher_call`, `review`, `dataset_freeze`, `model_promote`, `rollback`, `delete`), resource identifiers/digests, policy and classification decisions, data-flow processor/region, outcome/reason code, and references to prompts/schemas/model/parser versions. Avoid embedding raw sensitive document text in the event; store references to access-controlled artifacts. Emit events for denials as well as successes, protect them from modification, and test querying them for a specific document's full lifecycle. This schema supports both incident response and routine provenance questions without opening source documents unnecessarily.
 
+## Preflight and red flags for domain-adaptation runs
+
+Before an authorized adaptation run, a team should be able to answer “yes” to every preflight item and explain any exception in the approval record:
+
+- **Source and rights:** every source document is pinned by revision/digest, license/rights reviewed, and private/restricted files excluded from Git and publication; ambiguous licenses stop the run.
+- **Contracts and identity:** ontology slice, task contract, schema, prompt version, and shared identity aliases are frozen and recorded; no target label or hidden scenario leaks into model-visible input.
+- **Data and splits:** gold, silver, teacher, synthetic, and rejected origins are distinct; scenario/policy/template lineage is grouped before splitting; test data remains locked and is not used for prompt/threshold selection.
+- **Teacher and review boundaries:** teacher outputs remain candidates/silver unless independently reviewed; corrections preserve original candidate, reviewer authority, reason, and evidence; human approval is not automatically training truth for a different task/version.
+- **Evaluation:** metric definitions, denominators, high-impact slices, and gate thresholds are declared before results; evidence exact/containment and schema validity are separate; no tuned-on-test claim.
+- **Operations:** model/data/runtime versions and registry lineage are recorded; rollback target is tested; external-provider terms and data minimization are verified; logs avoid raw restricted text.
+
+Common red flags:
+
+- the target label appears in input text or prompt;
+- the same document, policy, scenario, or template crosses train/test splits;
+- teacher output is relabeled gold without independent review;
+- a license or rights decision is unresolved;
+- a high-impact field is auto-accepted because aggregate F1 improved;
+- evaluation code or metric denominators changed without a new dataset/report version;
+- a recorded research result is presented as a current production benchmark.
+
+These are release blockers, not style preferences; record the blocker, owner, and evidence required to clear it.
+
 ## Common mistakes and trade-offs
 
 - Treating source encryption as sufficient while leaving prompts/training data open.

@@ -400,6 +400,18 @@ For pipeline-wide versioning, pin one compatibility set per request: parser prof
 
 Before approving promotion, verify: the bundle manifest includes base model, adapter, tokenizer, prompt/template, runtime image, task/ontology/schema versions and all component digests; the evaluation report hash is linked to that exact bundle; dataset lineage and training config are immutable; required role approvals are present without self-approval conflicts; a previous production rollback target has been tested against the current request contract; canary routing excludes high-risk routes until separately validated; guardrail metrics have sample-size rules and automatic rollback triggers; and audit queries can reconstruct the serving version for any past request. After promotion, keep deprecated artifacts readable and review rollback readiness on a schedule. The registry is trustworthy only when every production transition passes through these checks rather than around them. Schedule periodic rollback drills and manifest audits so the controls remain exercised before an incident forces them to be used. Back up registry metadata and artifact references under the same retention policy as audit logs, and test restoration so provenance survives storage failures.
 
+### Registering a recorded research case study
+
+A recorded research result is not a production model release. When the Qwen3-4B graph-first candidate-matching PoC from Chapter 14 is referenced in a registry or audit trail, register its frozen identity as a **research artifact record**:
+
+- base model and activation revision (`Qwen/Qwen3-4B-Instruct-2507` at `cdbee75f17c01a7cc42f958dc650907174af0554`);
+- adapter SHA-256 `b19c0786fd55275ce18dc04b4c15be40eb5b3e773f860f8701c0d776341baa0b` and tokenizer/artifact references;
+- training corpus `graph-first-training-v1.1` (93/21), dataset/split manifests, QLoRA/LoRA configuration, seed;
+- sealed evaluation protocol/report ID, frozen test-set digest, and authorization/one-time-run record;
+- source report revision `[RES-ONTONY-QWEN-POC]` and limitations (synthetic shared construction, clustered scenarios, no paired sealed baseline, containment vs exact span, narrow task scope).
+
+Do not promote the research record to `PRODUCTION` or use its recorded scores as a release gate for another checkpoint. A production promotion requires a new candidate bundle, independent frozen evaluation, approvals, canary/routing checks, and rollback evidence. The original artifacts remain authoritative in Ontony; the registry record points to their stable path and revision rather than copying weights or raw evaluation data into the book.
+
 ## Common mistakes and trade-offs
 
 - Uploading weights without tokenizer/config/base-model/dataset lineage.
@@ -428,3 +440,4 @@ Model registry and release management make a model an auditable, reproducible ar
 - **[RES-DOCUSIGN-SLM]** DocuSign AI Team, "How a Small Model Learned to Do a Large Model's Job at Docusign's Scale," vendor engineering blog, 2026, https://www.docusign.com/blog/how-a-small-model-learned-to-do-a-large-models-job-at-docusigns-scale (vendor-reported).
 - **[RES-OCTUS-DOC-PIPELINE]** Yihnew Eshetu and Jhonatan Acelas, "Inside the document extraction pipeline behind CreditAI," Octus engineering blog, Aug 2026, https://octus.com/resources/blog/inside-the-document-extraction-pipeline-behind-credit-ai/ (vendor-reported).
 - **[RES-TDS-DOC-INTEL]** Angela Shi and Kezhan Shi, "Enterprise Document Intelligence: A Series on Building RAG Brick by Brick, from Minimal to Corpus scale," Towards Data Science, May 2026, https://towardsdatascience.com/document-intelligence-a-series-on-building-rag-brick-by-brick-from-minimal-to-corpus-scale/ (practitioner series; local snapshot reviewed).
+- **[RES-ONTONY-QWEN-POC]** Ontony, "Qwen3-4B graph-first insurance candidate-matching PoC reports and frozen artifacts," `synanton/ontony` at pinned revision recorded in `knowledge-base/sources/source-catalog.jsonl`; recorded result, not independently reproduced in this book.

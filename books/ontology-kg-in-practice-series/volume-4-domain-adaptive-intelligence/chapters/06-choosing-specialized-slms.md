@@ -111,6 +111,22 @@ A model-selection decision record captures rejected candidates, slice thresholds
 - Compare prompt-only, specialized model, teacher, and routed combinations under matched conditions.
 - Verify licensing, redistribution, training-data rights, and model/API terms before a pilot.
 
+## Local, hosted, and specialized model roles
+
+Model choice is also a deployment-boundary decision. Compare roles under the same frozen benchmark rather than assuming one model should do everything:
+
+| Role | Typical role in insurance document work | Principal constraints |
+|---|---|---|
+| Deterministic parser / rules | Field extraction, validation, routing, baseline for repeatable structure | Not generative; fails on unseen phrasing/layout; must preserve evidence coordinates |
+| Small local instruction SLM | Evidence-bearing extraction, classification, candidate generation, abstention | Needs task contract/evaluation; label/weights license; quantization and memory fit |
+| Document transformer / OCR-free model | Layout, table binding, page-image structure | Training/serving cost; evidence localization limits; model-family evaluation |
+| Hosted teacher / reference model | Escalation, teacher supervision, quality/cost reference | Data residency/approval; no restricted-document default; provider retention terms |
+| Fine-tuned adapter / distilled specialist | Stable domain behavior, schema compliance, evidence localization | Requires dataset/benchmark lineage, evaluation gates, registry and rollback |
+
+A local open-weight model served through a local OpenAI-compatible endpoint is appropriate when data residency, latency, privacy, or cost requires it; a hosted model may be used only when the data-sharing decision explicitly permits the relevant content. Never default restricted documents to a hosted provider. Record the model family, revision, license, quantization, context limit, and serving profile, and keep teacher/reference outputs in a candidate/silver lane rather than treating them as gold.
+
+For model internals—tokenization, Transformer blocks, attention, KV cache, quantization, pruning, distillation, LoRA/QLoRA/DoRA, and evaluation mechanics—use the companion **LLM Explained Visually**. This volume focuses on selecting and operating those mechanisms inside a domain-adaptation lifecycle. Chapters 10, 14 and 18 cover dataset lineage, case-study evidence, and security boundaries for these roles.
+
 ## Verification and review
 
 Run a selection review with:
