@@ -1,0 +1,371 @@
+{
+  "registry_version": "1.0.0",
+  "status": "frozen-for-migration",
+  "id_scheme": {
+    "scenario_pattern": "^scn-[a-z0-9]+-[a-z0-9-]+-v[0-9]+$",
+    "qualified_reference_format": "<scenario_id>:<entity_type>:<local_id>",
+    "document_version_reference_format": "<scenario_id>:document:<document_id>@<revision>",
+    "entity_types": [
+      "policy",
+      "document",
+      "claim",
+      "assertion"
+    ],
+    "local_document_patterns": {
+      "volume-4": "^doc-[0-9]{5}$",
+      "volume-2": "^POL-[0-9]{3}(?:-[A-Z0-9-]+)?$",
+      "volume-1": "^synthetic-policy-v[0-9]+$"
+    },
+    "rules": [
+      "A scenario ID is globally unique; every policy, document, claim, and assertion is scoped by its scenario.",
+      "Local IDs remain valid in volume-native records and schemas; use the qualified reference when ambiguity between volumes or scenarios is possible.",
+      "A policy number is unique within a scenario. A display label, filename, RDF IRI local name, or group key is an alias, not a new policy identity.",
+      "Document identity is separate from revision and filename. A revised source bytes set receives a new revision/document identity without overwriting history.",
+      "Claim IDs exist only when a scenario includes claims; absence of a claim ID is not a claim identity.",
+      "Historical or retired identifiers are recorded in historical_references; they are never silently reassigned."
+    ]
+  },
+  "scenarios": [
+    {
+      "scenario_id": "scn-v1-home-v1",
+      "title": "Volume I emergency-repair synthetic policy",
+      "volume": "Volume I",
+      "status": "published-example",
+      "aliases": [
+        "Volume I emergency-repair synthetic demo",
+        "examples/generic-insurance"
+      ],
+      "policies": [
+        {
+          "policy_id": "SYN-HOME-001",
+          "aliases": [
+            "policy-SYN-HOME-001"
+          ]
+        }
+      ],
+      "documents": [
+        {
+          "document_id": "synthetic-policy-v1",
+          "revision": "v1",
+          "policy_id": "SYN-HOME-001",
+          "family": "policy-excerpt",
+          "file": "examples/generic-insurance/source/policy.txt",
+          "sha256": "cfbf33e960164b8a76b387a66150900c5fcb871ed099ea46a0b58a8ea088cc38",
+          "aliases": [
+            "https://example.org/insurance/data#document-policy"
+          ]
+        }
+      ],
+      "claims": []
+    },
+    {
+      "scenario_id": "scn-v2-home-flood-v1",
+      "title": "Volume II synthetic home flood policy and endorsement",
+      "volume": "Volume II",
+      "status": "published-example",
+      "aliases": [
+        "synthetic-home-flood-v1"
+      ],
+      "policies": [
+        {
+          "policy_id": "POL-001",
+          "aliases": [
+            "POL-001 revision r1",
+            "POL-001 revision r2"
+          ]
+        }
+      ],
+      "documents": [
+        {
+          "document_id": "POL-001",
+          "revision": "r1",
+          "policy_id": "POL-001",
+          "family": "policy-wording",
+          "file": "policy-001.pdf",
+          "aliases": []
+        },
+        {
+          "document_id": "POL-001",
+          "revision": "r2",
+          "policy_id": "POL-001",
+          "family": "policy-wording",
+          "file": "policy-002.pdf",
+          "aliases": [
+            "policy-002.pdf"
+          ]
+        },
+        {
+          "document_id": "POL-001-SCHEDULE",
+          "revision": "r1",
+          "policy_id": "POL-001",
+          "family": "schedule",
+          "file": "schedule-001.pdf",
+          "aliases": []
+        },
+        {
+          "document_id": "POL-001-END-01",
+          "revision": "r1",
+          "policy_id": "POL-001",
+          "family": "endorsement",
+          "file": "endorsement-001.pdf",
+          "aliases": [
+            "Endorsement BE-01"
+          ]
+        },
+        {
+          "document_id": "POL-001-EXCL-01",
+          "revision": "r1",
+          "policy_id": "POL-001",
+          "family": "exclusions",
+          "file": "exclusions-001.pdf",
+          "aliases": [
+            "exclusions-001.pdf"
+          ],
+          "note": "Canonical local ID allocated for the file currently named only by filename in Volume II Chapter 22."
+        },
+        {
+          "document_id": "POL-001-CLAIMS-GUIDE-01",
+          "revision": "r1",
+          "policy_id": "POL-001",
+          "family": "claims-guidance",
+          "file": "claims-guide-001.pdf",
+          "aliases": [
+            "claims-guide-001.pdf"
+          ],
+          "note": "Canonical local ID allocated for the process-guidance file; it is not a coverage grant."
+        }
+      ],
+      "claims": []
+    },
+    {
+      "scenario_id": "scn-v2-alder-farms-parallel-v1",
+      "title": "Volume II Chapter 21 Alder Farms parallel-SLM illustration",
+      "volume": "Volume II",
+      "status": "design-only-example",
+      "aliases": [
+        "Volume II Chapter 21 illustration"
+      ],
+      "policies": [
+        {
+          "policy_id": "P-204",
+          "aliases": [
+            "Policy P-204"
+          ]
+        }
+      ],
+      "documents": [],
+      "claims": []
+    },
+    {
+      "scenario_id": "scn-v4-northstar-v1",
+      "title": "Volume IV Northstar commercial insurance packet set",
+      "volume": "Volume IV",
+      "status": "published-example",
+      "aliases": [
+        "northstar-insurance-synthetic",
+        "synthetic-insurance-packet-set",
+        "doc-00421 packet set"
+      ],
+      "policies": [
+        {
+          "policy_id": "PL-2048",
+          "aliases": [
+            "policy-PL-2048",
+            "policy:PL-2048"
+          ]
+        },
+        {
+          "policy_id": "PL-2049",
+          "aliases": [
+            "policy-PL-2049",
+            "policy:PL-2049"
+          ]
+        }
+      ],
+      "documents": [
+        {
+          "document_id": "doc-00421",
+          "revision": "v1",
+          "policy_id": "PL-2048",
+          "family": "commercial-policy-packet",
+          "file": "policy_packet.pdf",
+          "sha256_display": "9b1e...c72a",
+          "page_count": 3,
+          "aliases": []
+        },
+        {
+          "document_id": "doc-00422",
+          "revision": "v1",
+          "policy_id": "PL-2048",
+          "family": "policy-endorsement",
+          "file": "endorsement.pdf",
+          "sha256_display": "1c4a...08be",
+          "page_count": 1,
+          "aliases": []
+        },
+        {
+          "document_id": "doc-00423",
+          "revision": "v1",
+          "policy_id": "PL-2049",
+          "family": "commercial-policy-packet",
+          "file": "policy_packet_2027.pdf",
+          "sha256_display": "77de...1f02",
+          "page_count": 3,
+          "aliases": []
+        }
+      ],
+      "claims": []
+    },
+    {
+      "scenario_id": "scn-v4-fg-graphfirst-v1",
+      "title": "Ontony field-guide graph-first scenario 0042 (legacy research source)",
+      "volume": "Volume IV migration source",
+      "status": "legacy-research-source",
+      "aliases": [
+        "scenario-0042",
+        "PHI",
+        "graph-first-training-v1.1 scenario family"
+      ],
+      "policies": [],
+      "documents": [
+        {
+          "document_id": "synthetic-policy-0042",
+          "revision": "v1",
+          "policy_id": null,
+          "family": "endorsement",
+          "file": "rendered scenario document (field-guide source)",
+          "aliases": [
+            "product PHI",
+            "endorsement E-17 (field-guide local label)"
+          ]
+        }
+      ],
+      "claims": []
+    },
+    {
+      "scenario_id": "scn-v2-iki-warehouse-v1",
+      "title": "Insurance Knowledge Intelligence commercial warehouse case (internal source)",
+      "volume": "Volume II migration source",
+      "status": "internal-source-legacy",
+      "aliases": [
+        "IKI commercial property water damage case"
+      ],
+      "policies": [
+        {
+          "policy_id": "P-100",
+          "aliases": [
+            "Policy P-100"
+          ]
+        }
+      ],
+      "documents": [
+        {
+          "document_id": "S-100",
+          "revision": "v2",
+          "policy_id": "P-100",
+          "family": "schedule",
+          "file": "IKI internal worked artifact",
+          "aliases": [
+            "Schedule S-100 v2"
+          ]
+        },
+        {
+          "document_id": "E-17",
+          "revision": "issued-after-inception",
+          "policy_id": "P-100",
+          "family": "endorsement",
+          "file": "IKI internal worked artifact",
+          "aliases": [
+            "Endorsement E-17 (IKI local label)"
+          ],
+          "note": "Distinct from E-17 in scn-v4-fg-graphfirst-v1; qualified reference required."
+        },
+        {
+          "document_id": "FNOL-900",
+          "revision": "v1",
+          "policy_id": "P-100",
+          "family": "first-notice-of-loss",
+          "file": "IKI internal worked artifact",
+          "aliases": []
+        },
+        {
+          "document_id": "ENG-44",
+          "revision": "v1",
+          "policy_id": "P-100",
+          "family": "engineer-report",
+          "file": "IKI internal worked artifact",
+          "aliases": []
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "C-900",
+          "policy_id": "P-100",
+          "aliases": [
+            "Claim C-900"
+          ]
+        }
+      ]
+    }
+  ],
+  "historical_references": [
+    {
+      "literal": "doc-00422 with policyNumber PL-2049",
+      "context": "Volume IV Chapter 13 pre-consolidation draft",
+      "resolves_to": "scn-v4-northstar-v1:document:doc-00423",
+      "disposition": "corrected in Chapter 13",
+      "reason": "The executable dispatch fixture and Chapter 10/19 identify doc-00422 as the PL-2048 endorsement and doc-00423 as the PL-2049 2027 packet."
+    },
+    {
+      "literal": "doc-00423 as policy-endorsement PL-2048",
+      "context": "Volume IV Chapter 10 pre-consolidation draft",
+      "resolves_to": "scn-v4-northstar-v1:document:doc-00423",
+      "disposition": "corrected in Chapter 10",
+      "reason": "Canonical doc-00423 is the 2027 PL-2049 commercial policy packet with sha256 prefix 77de...1f02; policy cluster and family were corrected."
+    },
+    {
+      "literal": "doc-00424",
+      "context": "Volume IV Chapter 10 pre-consolidation draft",
+      "resolves_to": "scn-v4-northstar-v1:document:doc-00423",
+      "disposition": "retired draft alias; not used in published examples",
+      "reason": "The PL-2049 document is canonically doc-00423 in the executable fixture and Chapter 19."
+    },
+    {
+      "literal": "E-17",
+      "context": "Volume IV field guide and IKI source manuscripts",
+      "resolves_to": [
+        "scn-v4-fg-graphfirst-v1:document:E-17",
+        "scn-v2-iki-warehouse-v1:document:E-17"
+      ],
+      "disposition": "namespace collision; use qualified references",
+      "reason": "The same local label appears in two distinct scenarios and must not be merged."
+    },
+    {
+      "literal": "policy-PL-2048 / policy:PL-2048",
+      "context": "Volume IV dataset grouping key and RDF-style subject shorthand",
+      "resolves_to": "scn-v4-northstar-v1:policy:PL-2048",
+      "disposition": "alias, not a separate policy",
+      "reason": "Derived group/key forms preserve the canonical policy number PL-2048."
+    }
+  ],
+  "unassigned_volume_local_fixtures": [
+    {
+      "ids": [
+        "doc-00431",
+        "doc-00432",
+        "doc-00433",
+        "doc-00434"
+      ],
+      "context": "Volume IV evaluation examples",
+      "note": "Evaluation illustrations; not core scenario policy documents unless separately mapped later."
+    },
+    {
+      "ids": [
+        "doc-00499",
+        "doc-00500"
+      ],
+      "context": "Volume IV dataset rejection examples",
+      "note": "Illustrative rejected records; not canonical scenario documents."
+    }
+  ]
+}

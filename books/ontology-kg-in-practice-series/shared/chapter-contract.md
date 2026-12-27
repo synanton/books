@@ -42,11 +42,17 @@ Never turn a project's roadmap into a description of existing behavior.
 
 ## Terminology
 
-Use these distinctions consistently:
+Use these distinctions consistently. The full frozen definitions, status vocabularies, coordinate-space rules, provenance requirements, and identity scheme live in:
+
+- [`terminology-and-evidence-contract.md`](terminology-and-evidence-contract.md)
+- [`identity-registry.md`](identity-registry.md) and [`identity-registry.json`](identity-registry.json)
+
+Core distinctions:
 
 - **Source evidence:** identified source material supporting a proposal.
 - **Semantic proposal:** source-level meaning before target ontology commitment.
 - **Ontology interpretation:** a versioned mapping proposal with rationale and alternatives.
+- **Candidate assertion:** a structured proposed claim with evidence/provenance; not accepted knowledge.
 - **Accepted assertion:** a versioned claim that passed the applicable acceptance policy.
 - **Projection:** a representation optimized for a graph, search, or analytical workload.
 - **Canonical graph identity:** graph-level identity owned by GraphLab in the target Synanton boundary; do not imply its construction engine is already implemented.

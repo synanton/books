@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -16,6 +17,9 @@ V4 = (
 )
 CHAPTERS = V4 / "chapters"
 SCHEMAS = ROOT / "books" / "ontology-kg-in-practice-series" / "shared" / "schemas"
+IDENTITY_REGISTRY = (
+    ROOT / "books" / "ontology-kg-in-practice-series" / "shared" / "identity-registry.json"
+)
 DIAGRAM = (
     ROOT
     / "books"
@@ -25,11 +29,20 @@ DIAGRAM = (
     / "v4-artifact-handoffs.dot"
 )
 
-ALLOWED_DOC_IDS = {
-    "doc-00421", "doc-00422", "doc-00423", "doc-00424",
-    "doc-00431", "doc-00432", "doc-00433", "doc-00434",
-    "doc-00499", "doc-00500",
-}
+
+def _allowed_volume4_document_ids() -> set[str]:
+    registry = json.loads(IDENTITY_REGISTRY.read_text(encoding="utf-8"))
+    scenario = next(
+        item for item in registry["scenarios"]
+        if item["scenario_id"] == "scn-v4-northstar-v1"
+    )
+    allowed = {document["document_id"] for document in scenario["documents"]}
+    for fixture in registry.get("unassigned_volume_local_fixtures", []):
+        allowed.update(fixture["ids"])
+    return allowed
+
+
+ALLOWED_DOC_IDS = _allowed_volume4_document_ids()
 ALLOWED_DATASETS = {"ds-2026-12-22", "ds-2026-12-23", "ds-2027-01-15"}
 ALLOWED_MODEL_VERSIONS = {"4.1.3", "4.2.0", "4.3.0", "4.3.0-rc1"}
 CANONICAL_FIELDS = {

@@ -34,6 +34,14 @@ A product-oriented field guide for newcomers, architects, and engineers. It dist
 
 A practical guide to multimodal parsing, ontology and task contracts, schema-guided extraction, specialized SLM selection, large-model teacher supervision, programmatic labeling, human review, active learning, dataset lineage, synthetic augmentation, LoRA/QLoRA, distillation, evaluation, model registries, inference routing, drift monitoring, and privacy/governance. The continuous case study is synthetic commercial-insurance policy and endorsement processing. Research, vendor cases, engineering recommendations, and design-only examples are clearly distinguished.
 
+## Shared identity, terminology, and evidence contracts
+
+The series uses three shared, versioned contracts as the source of truth for cross-volume consistency:
+
+- [`shared/identity-registry.md`](shared/identity-registry.md) and [`shared/identity-registry.json`](shared/identity-registry.json) — canonical scenario/policy/document/claim identities, aliases, and historical references. Legacy identifiers are registered, not silently replaced.
+- [`shared/terminology-and-evidence-contract.md`](shared/terminology-and-evidence-contract.md) — frozen meanings for evidence spans, source coordinates, candidate assertions, accepted assertions, provenance, validation status, and recorded versus reproduced results.
+- [`shared/evidence-status.md`](shared/evidence-status.md) and [`shared/chapter-contract.md`](shared/chapter-contract.md) — claim-evidence/execution labels, editorial structure, citations, and tone.
+
 ## Reading order
 
 Volume I introduces semantic standards and the basic knowledge-graph concepts. Volume II assumes familiarity with software development but explains domain and knowledge-engineering concepts as they arise. Volume III assumes basic API, data, and LLM familiarity and links back to Volume I standards rather than repeating them. Volume IV assumes basic ML and document-processing familiarity, links to the ontology and context foundations in Volumes I–III, and develops the supervised learning and operational lifecycle in depth. Readers new to enterprise context products can start with Volume III Part I and the Northstar labs; readers already comfortable with semantic standards may read Volume II independently.

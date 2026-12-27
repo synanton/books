@@ -24,7 +24,7 @@ Each chapter is written for a reader who may be new to the topic, so the section
 - **Implementation notes and deep dives** translate the concept into practical engineering rules, architecture decisions, code/schema walkthroughs, failure cases, and reproducibility practices.
 - **Common mistakes, exercises, summary, and references** consolidate the lesson and provide an exercise with an observable expected outcome.
 
-Reusable JSON Schemas for evidence references, task contracts, and extraction results live in [`../shared/schemas/`](../shared/schemas/README.md); the examples in Chapters 2–10 reuse these contract names and fields.
+Reusable JSON Schemas for evidence references, task contracts, and extraction results live in [`../shared/schemas/`](../shared/schemas/README.md); the examples in Chapters 2–10 reuse these contract names and fields. The series-wide terminology/evidence rules live in [`../shared/terminology-and-evidence-contract.md`](../shared/terminology-and-evidence-contract.md), and canonical scenario/document aliases (including historical conflicts) are registered in [`../shared/identity-registry.md`](../shared/identity-registry.md).
 
 The history behind a method is part of understanding its limits. Vendor case studies are labelled as vendor-reported, research papers are scoped to their datasets and settings, and the synthetic examples are teaching artifacts—not evidence of a deployed production system.
 

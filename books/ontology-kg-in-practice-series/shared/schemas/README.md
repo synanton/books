@@ -1,6 +1,6 @@
 # Volume IV shared schemas
 
-These illustrative JSON Schemas are teaching contracts reused across Volume IV chapters and the synthetic companion fixtures. They are not a production API or a normative standard.
+These illustrative JSON Schemas are teaching contracts reused across Volume IV chapters and the synthetic companion fixtures. They are not a production API or a normative standard. Status semantics, evidence definitions, and identity rules follow [`../terminology-and-evidence-contract.md`](../terminology-and-evidence-contract.md) and [`../identity-registry.md`](../identity-registry.md); `documentId` keeps the Volume IV `doc-<5 digits>` local pattern and its scenario-scoped identity is registered there.
 
 - `evidence-ref.schema.json` — page/quote/table provenance for an extracted candidate.
 - `task-contract.schema.json` — versioned field, ontology, status and evidence policy.
