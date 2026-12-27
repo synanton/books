@@ -324,6 +324,89 @@ Evaluation should conclude with both a go/no-go decision and a clear learning ag
 
 Before accepting an evaluation report, confirm: metric definitions, status normalization and denominators are pinned; test data was not used for threshold or prompt selection; each slice reports counts and confidence intervals where appropriate; high-impact fields have separate gates; grounded F1 and evidence support are reported beside value metrics; calibration and threshold trade-offs are documented; error analysis assigns root causes and owners; cost includes escalation and review; and the frozen evaluation artifact matches the candidate bundle hash. If any hard gate fails, the decision is blocked regardless of aggregate improvement. Re-run after remediation on a new frozen evaluation cycle rather than editing the existing results.
 
+## Recorded case study: Qwen3-4B graph-first candidate matching
+
+**Recorded result — not independently reproduced in this book.** Ontony's first frozen Qwen3-4B QLoRA experiment is preserved here as a bounded, versioned research case study, not as a generic performance claim. The source report, frozen identity, dataset/manifests, evaluation protocol, and artifacts remain authoritative in Ontony at the pinned source revision recorded in `knowledge-base/sources/source-catalog.jsonl` as `[RES-ONTONY-QWEN-POC]`; the migration trace is in `books/migration/volume-4-field-guide-migration-log.md`.
+
+**Task scope.** Given a document chunk and a candidate policy/coverage pair, classify the relation as **positive** (text supports the relation), **negative** (text explicitly rejects it), or **unknown** (evidence is insufficient). Unknown is not inferred from the absence of a graph edge. The corpus was generated from scenario-level graph truth (Chapter 11) and rendered into documents checked against a strict adapter contract; a future claim/FNOL track requires its own versioned ontology slice.
+
+**Frozen identity and training record.**
+
+| Field | Frozen value |
+|---|---|
+| Base model | `Qwen/Qwen3-4B-Instruct-2507` |
+| Base revision | `cdbee75f17c01a7cc42f958dc650907174af0554` |
+| Training corpus | `graph-first-training-v1.1` (93 train / 21 validation, balanced classes) |
+| QLoRA | 4-bit NF4, bf16 compute |
+| LoRA rank / alpha / dropout | 16 / 32 / 0.05 |
+| Epochs / learning rate | 3 / 2e-4 |
+| Seed | 20261214 |
+| Training duration | 978.8 seconds |
+| Peak VRAM | 8045 MiB |
+| Frozen adapter SHA-256 | `b19c0786fd55275ce18dc04b4c15be40eb5b3e773f860f8701c0d776341baa0b` |
+
+The adapter/tokenizer were preserved outside Git; the digest and freeze record identify the artifact. The validation split was used for checkpoint selection and shares synthetic task conventions with training; it is an in-distribution diagnostic, not independent generalization evidence.
+
+| Validation diagnostic (21 records) | Result |
+|---|---:|
+| Adapter-valid | 21/21 |
+| Semantically correct | 21/21 |
+| Evidence exact under validation metric | 21/21 |
+| Positive / negative / unknown | 7 / 7 / 7 |
+| Mean latency | 10.837 s |
+
+**One-time sealed evaluation (180 records).** The frozen checkpoint was evaluated exactly once on 180 synthetic records after the protocol and checkpoint were frozen:
+
+| Measure | Result |
+|---|---:|
+| Adapter-valid | 180/180 |
+| Invalid output rate | 0% |
+| Classification accuracy | 100% |
+| Positive / negative / unknown | 60 / 60 / 60 |
+| Four evaluation-only templates | 45/45 each |
+| Six evaluation-only variants | 30/30 each |
+| Mean latency | 12.947 s |
+| p95 latency | 13.955 s |
+| Output tokens | 30,194 |
+
+The 180 records are 60 scenarios × 3 outcome records; they must not be treated as 180 independent scenarios. The sealed set is immutable and must not be reused for tuning.
+
+**Evidence metrics must stay separate.**
+
+| Evidence measure | Result | Interpretation |
+|---|---:|---|
+| Exact evidence-span equality | 0/180 | The returned quote was not the minimal gold span |
+| Gold evidence containment | 180/180 | Each returned quote included the gold evidence |
+| Adapter-valid evidence | 180/180 | Each quote passed strict adapter validation |
+
+A zero exact-match score does not mean no supporting evidence was present; full-chunk containment does not prove precise evidence localization. Report exact-span precision/recall and containment separately, as the shared evidence contract requires.
+
+**What the result supports — and does not support.**
+
+It supports a narrow engineering claim: a 4B model can be fine-tuned locally with QLoRA, frozen, loaded by a separate inference harness, and produce adapter-valid three-way candidate-match decisions on this controlled synthetic task. It does **not** establish production validation, general ontology reasoning, or the causal value of fine-tuning, because:
+
+1. No paired base-model or prompt-only baseline was run on sealed v1; the incremental causal contribution of fine-tuning is unknown.
+2. The corpus is synthetic and shares ontology/task construction with training; template holdout is not real-world or cross-domain transfer.
+3. Records are clustered by scenario; record-level accuracy is not 180 independent semantic scenarios.
+4. Full-chunk quotes establish containment, not minimal evidence localization.
+5. Per-record latency does not establish concurrent throughput or service capacity.
+6. Candidate matching is narrower than extracting arbitrary ontology classes, relations, events, and qualifiers from natural documents.
+
+The migration preserves this as a **recorded result** with pinned identity and limitations, not as a benchmark claim that transfers to other models, domains, or document distributions.
+
+## Research cycle after the recorded PoC
+
+**Design-only / planned.** The next cycle should not repeat the 100% score or tune against the sealed v1 set. Preserve v1 as baseline research evidence and create a fresh, versioned cycle:
+
+1. **Fresh paired benchmark:** independently authored v2 scenarios and templates; freeze protocol before inference; compare unmodified base Qwen, frozen v0.1 adapter, and optionally a deterministic/rule baseline on identical inputs.
+2. **Semantic robustness:** unseen policy/coverage names, paraphrases, reordered facts, distractors, near-miss candidates, distributed evidence, conflicting clauses, superseding endorsements, temporal/jurisdictional qualifiers, and genuinely ambiguous/insufficient evidence.
+3. **Versioned evidence localization:** new prompt/contract version requests minimal sufficient spans (or explicit multiple spans); test on fresh data and report exact-span precision/recall, containment, offset parity, and semantic support separately. Never rewrite v1 outputs.
+4. **Operational economics:** cold/warm starts, concurrency, throughput, queue delay, token distribution, GPU utilization, memory, failure/retry behavior, and cost per accepted correct assertion; compare local SLM with an approved escalation path only under explicit data-residency/provider policy.
+5. **Ontology portability:** select a second ontology/domain with independently authored documents and adjudicated labels; test the frozen adapter without retraining, then compare zero-shot transfer, shared-base/new-adapter, and separately fine-tuned specialist.
+6. **Decision gates:** fine-tuning value requires fresh paired base-vs-adapter evidence; semantic robustness requires unseen concepts/hard negatives/conflict/evidence stress tests; evidence localization requires fresh minimal-span evaluation; operational value requires measured concurrency/memory/cost; ontology portability requires second-domain controlled comparison.
+
+New experiments require new dataset/protocol versions and authorization; the frozen v0.1 checkpoint and one-time evaluation remain baseline research assets.
+
 ## Common mistakes and trade-offs
 
 - Reporting one aggregate F1 that hides high-risk slice failures.
@@ -353,3 +436,4 @@ Evaluation for evidence-bearing extraction must separate value quality, evidence
 - **[RES-OCTUS-DOC-PIPELINE]** Yihnew Eshetu and Jhonatan Acelas, "Inside the document extraction pipeline behind CreditAI," Octus engineering blog, Aug 2026, https://octus.com/resources/blog/inside-the-document-extraction-pipeline-behind-credit-ai/ (vendor-reported).
 - **[RES-TDS-DOC-INTEL]** Angela Shi and Kezhan Shi, "Enterprise Document Intelligence: A Series on Building RAG Brick by Brick, from Minimal to Corpus scale," Towards Data Science, May 2026, https://towardsdatascience.com/document-intelligence-a-series-on-building-rag-brick-by-brick-from-minimal-to-corpus-scale/ (practitioner series; local snapshot reviewed).
 - **[RES-DOCPARSING-SURVEY-2026]** Qintong Zhang et al., "Document Parsing Unveiled: Techniques, Challenges, and Prospects for Structured Data Extraction," arXiv:2410.21169v5, 2026, https://arxiv.org/html/2410.21169v5 (research survey/preprint).
+- **[RES-ONTONY-QWEN-POC]** Ontony, "Qwen3-4B graph-first insurance candidate-matching PoC reports and frozen artifacts," `synanton/ontony` at pinned revision recorded in `knowledge-base/sources/source-catalog.jsonl`; source field-guide section and migration trace recorded in `books/migration/volume-4-field-guide-migration-log.md` (recorded result; not independently reproduced in this book).

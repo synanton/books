@@ -131,6 +131,26 @@ The dataset card becomes a frozen, versioned artifact referenced by every traini
 
 *Figure 10.1. Group before splitting; preserve source, annotation, transform, and split lineage in the dataset card. Source: `shared/diagrams/v4-dataset-splits.dot`.*
 
+## Dataset portfolio, admission, and recipes
+
+A local dataset portfolio should keep datasets separate by purpose; do not merge them into one undifferentiated training corpus:
+
+| Dataset | Role in experiments | Main limitation / do not use as |
+|---|---|---|
+| Strata Insurance Corpus | Synthetic document breadth, ingestion/retrieval tests; multi-format and scanned documents | Do not treat QA/forms as ontology gold; create reviewed mappings to the task contract |
+| GNOTHEIA Insurance v2 | Claim polycontexts, SBVR rules, and claim-related documents | Blank `status`/`statusReasoning` fields are unlabeled outcomes, not negatives; group splits by claimant/policy/scenario |
+| ContractNLI | External contract evidence/entailment evaluation with official splits/hypotheses/spans | Not an insurance extraction SFT corpus; preserve its official task and labels |
+| Policy-Structure-Pages | Deferred structural supervision over page images and trees | Research-only/gated access; do not redistribute images/text; do not make it a first experiment dependency |
+
+Admission checklist for any corpus:
+
+1. Pin the exact source revision and record a local digest; verify every file against the source manifest.
+2. Record license/rights decision, permitted uses, redistribution limits, and retention, including whether derived text/output may be published.
+3. Inspect real schema/manifests before parsing; do not assume a clean text layer or infer labels from missing fields.
+4. Separate source document families, templates, and split groups before any annotation or synthetic generation; group related claims/policies/scenarios together.
+5. Keep raw restricted data outside Git; publish only synthetic/approved aggregates and reviewed recipes.
+6. Treat dataset-specific recipes as documented starting points requiring current verification, not guaranteed APIs; the migration log records the Ontony field-guide source and its rights boundary.
+
 ## Splits, duplicates, and label eligibility
 
 - **Group before split:** policy, account, claim, template family, and near-duplicate clusters are split units, not individual pages.

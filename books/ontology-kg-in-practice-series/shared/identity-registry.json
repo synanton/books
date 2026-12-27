@@ -308,6 +308,14 @@
       ]
     }
   ],
+  "historical_document_aliases": [
+    {
+      "literal": "doc-00424",
+      "resolves_to": "scn-v4-northstar-v1:document:doc-00423",
+      "permitted_in_chapters": false,
+      "reason": "Retired draft alias; canonical PL-2049 packet is doc-00423."
+    }
+  ],
   "historical_references": [
     {
       "literal": "doc-00422 with policyNumber PL-2049",

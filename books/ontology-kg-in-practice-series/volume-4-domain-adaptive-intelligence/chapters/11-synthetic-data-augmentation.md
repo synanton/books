@@ -245,6 +245,72 @@ Acceptance checklist for a synthetic batch:
 
 A useful rule is to treat synthetic examples as **fixtures and augmentation**, not as a substitute for domain gold. They are best at exposing brittle components and filling controlled gaps; the real evaluation set remains the arbiter of production quality.
 
+## Graph-first corpus construction: scenario truth before documents
+
+A distinctive method from Ontony's insurance field-guide research reverses the usual data-first order. Instead of annotating a large document collection and inferring labels, construct a small scenario graph with known semantic truth and render documents from it:
+
+```text
+scenario graph / facts → document-family templates → rendered documents + provenance
+                                              ↓
+                               candidate assertions + labels derived from scenario truth
+```
+
+Steps:
+
+1. **Bound the ontology and task contract first.** Use the small insurance slice from Chapter 3; keep claims, FNOL, and out-of-scope concepts explicitly deferred.
+2. **Generate scenario truth before text.** Define the hidden scenario (policy, coverages, limits, deductibles, endorsements, effective dates, and intended positive/negative/unknown candidate pairs) in a versioned format.
+3. **Render documents second.** Produce multiple original template/rendering styles from the same scenario. Emit a sidecar mapping from rendered facts and spans back to graph facts so evidence references are known rather than guessed after the fact.
+4. **Derive labels from scenario truth.** Positive, explicit-negative, and unknown candidate pairs come from the scenario, not from a model's guess; an absent fact is unknown unless the scenario explicitly states negation.
+5. **Preserve fact-to-text provenance.** Each rendered fact records the scenario/fact ID, document template/version, renderer version/seed, and exact span/offset. This survives truncation, ranking, and model failures.
+6. **Validate the corpus factory before scaling.** Check node/relation types against the pinned ontology, scenario constraints and unique entity IDs, positive/negative consistency, template rendering, and absence of target-label leakage into model-visible input.
+7. **Split by scenario and template lineage.** All documents, candidate pairs, paraphrases, and chunks derived from one scenario family stay in one split; hold out at least one independently authored template family. Split before rendering, not after.
+
+A compact scenario record makes the hidden truth explicit:
+
+```json
+{
+  "scenarioId": "scn-example-graphfirst-v1",
+  "product": "property",
+  "policyPeriod": ["2026-01-01", "2026-12-31"],
+  "facts": [
+    {"factId": "f-policy-1", "type": "InsurancePolicy", "policyNumber": "SYN-EXAMPLE-001"},
+    {"factId": "f-coverage-1", "type": "Coverage", "coverage": "building", "limit": {"amount": 50000, "currency": "EUR"}},
+    {"factId": "f-endorsement-1", "type": "Endorsement", "effectiveDate": "2026-06-01", "changes": "adds water damage to building coverage"},
+    {"factId": "f-deductible-1", "type": "Deductible", "amount": {"amount": 500, "currency": "EUR"}}
+  ],
+  "templateFamily": "commercial-policy-family-A",
+  "renderSeed": 20261227,
+  "intendedSplit": "train",
+  "rendererVersion": "graph-first-renderer-1.0.0"
+}
+```
+
+The method is a **controlled PoC generator**, not proof of real-document understanding. It creates known intended semantics and cheap variation, while template-held-out evaluation tests semantic recovery rather than exact template memorization. It does not by itself prove generalization to real insurer documents; keep a real/independently authored gold set as the ultimate arbiter. The source research fixture and its frozen experiment are tracked in the migration log.
+
+### Tool-assisted scenario design and extraction (optional examples)
+
+Two optional tool workflows appear in the field-guide research; both are wrappers around the contract, not the source of truth:
+
+- **NVIDIA NeMo Data Designer** is useful for designing scenario tables/schemas, column dependencies, previewing a small sample before scale, running code validators, and optionally using an LLM column for wording/layout variation. The hidden scenario and gold assertion must be defined before document text; an LLM may not own the hidden truth or self-report consistency.
+- **Bespoke Curator** is useful for executing model-driven structured extraction, transformation, scoring, filtering, and export over local documents/scenarios. Its output is an intermediate candidate DTO until a deterministic adapter validates it against the task/evidence contract.
+
+Both tools are version-sensitive: preview before scale, record generator/prompt/model/backend/cache/seed versions, and verify provider terms before sending data. Keep the hidden scenario/gold out of model-visible prompts, and keep generated candidates in a silver/review lane unless an independent review accepts them. Synthetic candidates should not be mixed into a gold test set.
+
+### Model input/output separation for graph-first training
+
+The model sees only the rendered chunk and task context, never the hidden scenario graph, gold label, or renderer variables. A training row can keep input and target separate:
+
+```json
+{
+  "exampleId": "ex-graphfirst-0001",
+  "input": {"chunkId": "chunk-example-0001", "task": "candidate-match@0.1.0", "policyCandidate": "SYN-EXAMPLE-001", "coverageCandidate": "building"},
+  "target": {"label": "positive", "evidence": [{"quote": "building coverage applies to the insured location"}]},
+  "provenance": {"scenarioId": "scn-example-graphfirst-v1", "templateFamily": "commercial-policy-family-A", "rendererVersion": "graph-first-renderer-1.0.0"}
+}
+```
+
+Inference returns a candidate assertion with evidence and a three-way label (`positive`, `negative`, `unknown`); a deterministic adapter validates schema/evidence and records the result. Do not send the hidden scenario or gold target in the inference request. A minimal request/response record, validation outcome, and immutable manifest should be preserved for every run. Examples in Chapters 14 and 20 show how recorded results and capstone artifacts remain linked to these provenance fields.
+
 ## Common mistakes and trade-offs
 
 - Generating synthetic data before measuring a real coverage gap.

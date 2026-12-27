@@ -1,5 +1,6 @@
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -7,6 +8,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SHARED = ROOT / "books" / "ontology-kg-in-practice-series" / "shared"
 V4 = ROOT / "books" / "ontology-kg-in-practice-series" / "volume-4-domain-adaptive-intelligence"
 SCHEMAS = SHARED / "schemas"
+sys.path.insert(0, str(ROOT / "publishers"))
+
+import audit_volume4_consistency  # noqa: E402
 
 
 class IdentityRegistryTests(unittest.TestCase):
@@ -76,6 +80,24 @@ class IdentityRegistryTests(unittest.TestCase):
     def test_no_chapter_uses_retired_identifier(self) -> None:
         for chapter in sorted((V4 / "chapters").glob("*.md")):
             self.assertNotIn("doc-00424", chapter.read_text(encoding="utf-8"), chapter.name)
+
+    def test_registered_document_ids_in_chapters_are_canonical_or_permitted_alias(self) -> None:
+        self.assertIn("doc-00424", audit_volume4_consistency.RETIRED_DOC_IDS)
+        self.assertNotIn("doc-00424", audit_volume4_consistency.ALLOWED_DOC_IDS)
+        for canonical in ("doc-00421", "doc-00422", "doc-00423"):
+            self.assertIn(canonical, audit_volume4_consistency.ALLOWED_DOC_IDS)
+        for chapter in sorted((V4 / "chapters").glob("*.md")):
+            text = chapter.read_text(encoding="utf-8")
+            for document_id in audit_volume4_consistency.REGISTERED_DOC_IDS:
+                if re.search(
+                    rf"(?<![A-Za-z0-9_-]){re.escape(document_id)}(?![A-Za-z0-9_-])",
+                    text,
+                ):
+                    self.assertIn(
+                        document_id,
+                        audit_volume4_consistency.ALLOWED_DOC_IDS,
+                        f"{chapter.name}: {document_id}",
+                    )
 
 
 class TerminologyEvidenceContractTests(unittest.TestCase):

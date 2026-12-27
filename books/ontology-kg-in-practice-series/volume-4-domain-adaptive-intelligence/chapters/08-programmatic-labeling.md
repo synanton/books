@@ -249,6 +249,20 @@ Additional diagnostics:
 
 Store each function as code plus metadata: owner, version, target fields, required evidence, test fixtures, precision estimate and last evaluation date. Changes to regexes, dictionaries, precision weights or quorum thresholds create a new silver dataset version. Keep a review queue for low-margin conflicts and single-source candidates; those examples are the most informative for improving either a labeling function or the task contract. When a rule repeatedly fails on a slice, prefer fixing the parser/contract or sending the slice to teacher/human review over layering exception regexes indefinitely.
 
+## Tool-assisted extraction and curation (Bespoke Curator example)
+
+Some teams use an external orchestration library such as Bespoke Curator to run structured extraction, transformation, scoring, filtering, and export over local documents and designed scenarios. Treat it as an execution wrapper around the task contract, not as a source of truth.
+
+A safe integration pattern is:
+
+1. Define the task contract, evidence schema, and output statuses before choosing a tool.
+2. Run the tool against unchanged, frozen parsed inputs; keep prompt, model revision, backend, decoding settings, cache configuration, and run ID in the lineage.
+3. Treat its output as an **intermediate candidate DTO**; a deterministic adapter validates and maps it to the canonical assertion/evidence contract. Do not let tool-specific DTOs become the book or pipeline contract.
+4. Compare prompts, base models, adapters, and decoding settings on identical inputs; write results into a versioned candidate/silver dataset with vote/conflict traces.
+5. Preserve raw responses/cache identity so repeated runs are explainable; a cache hit is not a new model observation.
+
+Anti-patterns are easy to introduce: treating generated candidates as gold, training on one model's outputs without independent review, tuning on the test split, omitting ontology/contract versions from the prompt, and comparing runs whose prompt, model, backend, or parser changed. Installation commands and provider-specific APIs are version-sensitive; keep those in a pinned tool note and verify current APIs before publication. The field-guide migration log records where this optional workflow came from; the book's contract is the validation and lineage around it.
+
 ## Common mistakes and trade-offs
 
 - Counting teacher output and LLM-derived regex as independent when they share the same error source.
