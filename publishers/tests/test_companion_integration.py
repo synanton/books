@@ -166,7 +166,8 @@ class CompanionIntegrationTests(unittest.TestCase):
         self.assertIn("llm-explained-visually", build_workflow)
         self.assertIn("20 publication outputs", build_workflow)
         self.assertIn("llm-explained-visually", release_workflow)
-        self.assertIn("20 publication assets", release_workflow)
+        self.assertIn("validate_release_manifest.py", release_workflow)
+        self.assertIn("--assets-dir release-assets", release_workflow)
         self.assertIn("companions", (ROOT / "publishers" / "build_books.py").read_text(encoding="utf-8"))
 
 

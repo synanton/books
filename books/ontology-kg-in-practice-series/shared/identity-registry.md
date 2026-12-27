@@ -29,9 +29,10 @@ A canonical reference has the form:
 | `scn-v2-alder-farms-parallel-v1` | Volume II Ch21 design illustration | — | `P-204` | none (text passage only) |
 | `scn-v4-northstar-v1` | Volume IV Northstar packet set | `northstar-insurance-synthetic`, `synthetic-insurance-packet-set` | `PL-2048`, `PL-2049` | `doc-00421` (PL-2048 packet), `doc-00422` (PL-2048 endorsement), `doc-00423` (PL-2049 2027 packet) |
 | `scn-v4-fg-graphfirst-v1` | Field-guide legacy research source | `scenario-0042`, `PHI` | — | `synthetic-policy-0042` (local endorsement label E-17) |
+| `scn-example-graphfirst-v1` | Volume IV Ch11 graph-first corpus illustration | — | `SYN-EXAMPLE-001` | none (illustrative scenario record) |
 | `scn-v2-iki-warehouse-v1` | Volume II Ch22 design-only business-scenario variant | IKI commercial property water-damage case | `P-100` | `P-100` v3, `S-100` v2, `E-17`, `FNOL-900`, `ENG-44`, `EMAIL-31`; claim `C-900` |
 
-`scn-v4-fg-graphfirst-v1` remains a **legacy research source** and is not a public canonical example. `scn-v2-iki-warehouse-v1` is a labelled **design-only business-scenario variant** in Volume II Ch22; its detailed internal product blueprint/positioning remains in Ontony. It is distinct from the canonical `scn-v2-home-flood-v1` (`POL-001`) tutorial fixture; use qualified references wherever local labels collide (`E-17`).
+`scn-v4-fg-graphfirst-v1` remains a **legacy research source** and is not a public canonical example. `scn-v2-iki-warehouse-v1` is a labelled **design-only business-scenario variant** in Volume II Ch22; out-of-scope product strategy and roadmap material is not published here. It is distinct from the canonical `scn-v2-home-flood-v1` (`POL-001`) tutorial fixture; use qualified references wherever local labels collide (`E-17`).
 
 ## Resolved conflicts and historical aliases
 

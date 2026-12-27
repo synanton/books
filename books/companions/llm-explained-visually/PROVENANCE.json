@@ -18,7 +18,7 @@
     "book_sha256": "aab3c9944faa356d77d30c8073f04272c324d885b2eee833148dda1c26c8e3b4",
     "metadata_sha256": "6af098c08eaa0a463728f85ae2fef237b79a27f4065b592fa20b9d2d9b711452",
     "readme_sha256": "f90be816fbb01e274ac5a56f3a6f676d994c7df4e015d67f9ea7763638dac1d0",
-    "editorial_contract_sha256": "aec50c8cdfcced897c2d7f0715a61f022cbe0c2693e160b2b7cbf8b77535ef88"
+    "editorial_contract_sha256": "6618704b7c9192a1625395d708c27e99a1308a0591f0bb2bb6664630004ed0f0"
   },
   "migration_disposition": {
     "manuscript": "MIGRATED — book.md copied; only repository path literals rewritten from docs/books/llm-explained-visually/ to books/companions/llm-explained-visually/",

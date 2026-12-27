@@ -43,12 +43,13 @@ The series uses more than one coordinate space deliberately. A coordinate is not
 | Ontony extraction assertions (`EvidenceRef`) | Canonical text `utf8-nfc-lf-v1` | Half-open **Unicode code-point** offsets (`unicode_code_points`), with normalization declared | Volume II Ch4–5 |
 | Ontony chunk/table extraction | Canonical text | Half-open **UTF-16 code-unit** offsets (`utf16_code_units`), plus table/cell IDs and bbox where present | Volume II Ch5 |
 | GraphLab G0 evidence | Canonicalized text (NFC, LF, whitespace rules) | Half-open Unicode code-point indices into canonical text | Volume II Ch8 |
+| Volume I teaching profile (`nfc-lf-v1`) | NFC/LF canonical text; companion `contract.json` explicitly declares zero-based Unicode code-point spans | Half-open Unicode code-point offsets (not UTF-8 bytes or UTF-16 units) | Volume I Ch4–5 |
 | Volume IV illustrative evidence refs | Source page plus quote; optional bbox/table/row/column and offsets | Page is 1-based; bbox and offsets must state coordinate system/unit; schema examples use page + quote + optional bbox/table fields | Volume IV shared schemas |
 
 Rules:
 
 1. Never relabel offsets from one unit to another; convert against the exact identified text or reject.
-2. The label `utf8-nfc-lf-v1` identifies normalization, not a shared offset unit across SCEP, Ontony extraction, and table extraction.
+2. Normalization labels (`utf8-nfc-lf-v1`, `nfc-lf-v1`, `canonical-text`) identify normalization/profile identity, not a shared offset unit across SCEP, Ontony extraction, Volume I teaching records, and table extraction. Each contract must state its coordinate unit and test non-ASCII/supplementary characters.
 3. A quote that looks similar after whitespace normalization is not an exact source span unless the contract explicitly permits a unique normalized match and retains the exact canonical substring.
 4. Geometry (`bbox`, page) does not prove a text range, and a text range does not prove a PDF geometry match.
 5. **Exact evidence equality** means the cited quote/span equals the target span under the declared normalization and coordinate space. **Evidence containment** means the target span is contained inside a wider cited quote/passage. They are separate metrics and must be reported separately (see the Qwen case study in Volume IV Ch14).
@@ -125,7 +126,7 @@ Qualifier rules (used by Volume II insurance examples and consistent with Volume
 
 | Layer | Primary explanation | Relationship to this contract |
 |---|---|---|
-| How models work (tokenization, attention, KV cache, optimization, fine-tuning, evaluation) | [**LLM Explained Visually**](../../companions/llm-explained-visually/book.md) companion ([editorial contract](../../companions/llm-explained-visually/editorial-contract.md)) | Explains model-level mechanisms; does not define semantic acceptance or graph identity. |
+| How models work (tokenization, attention, KV cache, optimization, fine-tuning, evaluation) | [**LLM Explained Visually**](../../companions/llm-explained-visually/book.md) companion ([editorial contract](../../companions/llm-explained-visually/editorial-contract.md)) | Explains model-level mechanisms; does not define semantic acceptance or graph identity. Companion experiments are recorded/deterministic results, not current reproductions. |
 | How trustworthy knowledge is modeled and validated | **Volume I** | Defines normative standards, ontology interpretation, evidence/provenance, and validation patterns. |
 | How a domain knowledge system is built and operated | **Volume II** | Defines Synanton authority boundaries, SCEP/Ontony contracts, GraphLab projections, retrieval, security, and operator workflows. |
 | How enterprise context products and agent actions fit | **Volume III** | Defines context products, authorization, and governed actions; references this contract for evidence/assertion boundaries. |

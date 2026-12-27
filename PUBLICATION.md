@@ -42,7 +42,8 @@ The workflow:
 
 - installs the documented Pandoc, Graphviz, XeLaTeX, and Poppler toolchain;
 - runs `python publishers/build_books.py`, including manuscript, link, diagram, and output-format validation;
-- uploads the generated Markdown, HTML, EPUB, PDF, diagrams, and build reports as a workflow artifact;
+- runs `python3 publishers/validate_release_manifest.py --build-report dist/build-report.json --require-files` against the source-controlled `publishers/release-manifest.json` (exactly 20 expected assets across 5 publications);
+- uploads the generated Markdown, HTML, EPUB, PDF, diagrams, `dist/release-manifest.json`, and build reports as a workflow artifact;
 - retains each artifact for 30 days.
 
 Generated editions, rendered diagram derivatives, and build reports are deliberately **not committed to the source branch** (see `.gitignore`). This keeps Markdown, Graphviz `.dot` sources, companion experiments/provenance, and other source assets authoritative, avoids bot-generated commit loops, and makes each artifact traceable to the workflow run and source commit. The existing `.github/workflows/release-books.yml` workflow rebuilds all four volumes and the companion when a `vMAJOR.MINOR.PATCH` tag (for example, `v0.1.0`) is pushed, then attaches the 20 PDF, EPUB, HTML, and Markdown editions to a GitHub Release with the same short version as its release title. The release version is passed to the publisher and displayed on each volume's first page alongside the build date; the companion preserves its source edition metadata and is listed with the release version in the build report/release manifest. Manual dispatch retains the explicit `release_version` input for rebuilding an existing release. It removes non-publication assets from an existing release so obsolete optional assets do not remain alongside the current editions. A successful build does not itself constitute editorial, legal, or publication approval.

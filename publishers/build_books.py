@@ -1490,6 +1490,43 @@ def main() -> int:
     (DIST / "build-report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    release_assets: list[dict] = []
+    for publication_id, item in report["volumes"].items():
+        for format_name, file_info in item["files"].items():
+            release_assets.append(
+                {
+                    "publication_id": publication_id,
+                    "kind": "volume",
+                    "format": format_name,
+                    "path": file_info["path"],
+                    "bytes": file_info["bytes"],
+                    "sha256": file_info["sha256"],
+                }
+            )
+    for publication_id, item in report["companions"].items():
+        for format_name, file_info in item["files"].items():
+            release_assets.append(
+                {
+                    "publication_id": publication_id,
+                    "kind": "companion",
+                    "format": format_name,
+                    "path": file_info["path"],
+                    "bytes": file_info["bytes"],
+                    "sha256": file_info["sha256"],
+                }
+            )
+    release_manifest = {
+        "manifest_version": "1.0.0",
+        "generated_at": TODAY,
+        "release_version": RELEASE_VERSION or None,
+        "expected_asset_count": 20,
+        "asset_count": len(release_assets),
+        "assets": release_assets,
+    }
+    (DIST / "release-manifest.json").write_text(
+        json.dumps(release_manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
     lines = [
         "# Book Build Report",

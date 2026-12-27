@@ -243,6 +243,25 @@
       "claims": []
     },
     {
+      "scenario_id": "scn-example-graphfirst-v1",
+      "title": "Volume IV graph-first corpus construction illustration",
+      "volume": "Volume IV",
+      "status": "design-only-example",
+      "aliases": [
+        "Volume IV Chapter 11 graph-first scenario example"
+      ],
+      "policies": [
+        {
+          "policy_id": "SYN-EXAMPLE-001",
+          "aliases": [
+            "Policy SYN-EXAMPLE-001"
+          ]
+        }
+      ],
+      "documents": [],
+      "claims": []
+    },
+    {
       "scenario_id": "scn-v2-iki-warehouse-v1",
       "title": "Insurance Knowledge Intelligence commercial warehouse business-scenario variant",
       "volume": "Volume II",

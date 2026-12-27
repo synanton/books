@@ -78,7 +78,7 @@ Volume II owns the Synanton knowledge lifecycle, evidence, authority boundaries,
 
 ## Evidence convention
 
-“Verified” means an example was executed against a pinned revision with recorded environment and test evidence. “Adapted” means it uses existing components but requires tutorial-specific integration. “Proposed” identifies target behavior that is not yet implemented. “Recorded result” refers to a preserved experiment. Do not equate a closed issue, design contract, or successful component test with an end-to-end production capability.
+Volume II uses “Verified”, “Adapted”, and “Proposed” as **developer-walkthrough workflow labels** for the tutorial path: Verified was executed against a pinned revision with recorded environment and test evidence; Adapted uses existing components but requires tutorial-specific integration; Proposed identifies target behavior not yet implemented. These workflow labels supplement—and do not replace—the shared claim evidence labels in [`../shared/evidence-status.md`](../shared/evidence-status.md): in particular **Implemented/test-backed**, **Recorded result**, **Reproduced result**, **Contract-only**, and **Design-only**. Do not equate a closed issue, design contract, or successful component test with an end-to-end production capability.
 
 The existing chapter files retain their original technical scope while this index reframes their teaching order and reader journey. Chapter titles and content should be reconciled in subsequent editorial passes; do not silently claim that all legacy chapter text has already been rewritten to match these new titles.
 

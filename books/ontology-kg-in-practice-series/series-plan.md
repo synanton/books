@@ -1,6 +1,6 @@
 # Ontology and Knowledge Graph Engineering in Practice
 
-A standalone four-book series produced from the research collection in `synanton/`, the pinned Synanton project checkouts, and a product-oriented field guide to the enterprise context ecosystem.
+A standalone four-volume series plus the **LLM Explained Visually** companion, produced from the research collection in `synanton/`, the pinned Synanton project checkouts, and a product-oriented field guide to the enterprise context ecosystem.
 
 This series is separate from the three-volume publication proposed in `ebook_plan.md`; that earlier plan is unchanged.
 
@@ -39,6 +39,23 @@ A practical guide to multimodal parsing, ontology and task contracts, schema-gui
 **From Tokens to Specialized Small Language Models**
 
 A standalone companion explaining the model-level mechanisms used across the series: tokenization, embeddings/positional information, Transformer blocks, attention/QKV, KV cache, MHA/MQA/GQA, memory-aware optimization, quantization/pruning, distillation, LoRA/QLoRA, attention-head specialization, and compact-model design. It is independently readable and owns model-internals teaching; the four volumes link to it rather than duplicating those tutorials. See [`../companions/llm-explained-visually/book.md`](../companions/llm-explained-visually/book.md) and its [`editorial contract`](../companions/llm-explained-visually/editorial-contract.md).
+
+## Series map (reader-facing)
+
+| Publication | Primary role | Start here | Prerequisites / companion use |
+|---|---|---|---|
+| **Volume I — From Documents to Trustworthy Knowledge Graphs** | Standards-first knowledge representation, evidence coordinates, ontology interpretation, validation, provenance, and graph construction | [Index](volume-1-generic-demo/index.md) · Chapters 1–5 | Basic data modeling; use the **LLM Explained Visually** companion only if you want model-internals background |
+| **Volume II — From Documents to Trusted Knowledge** | Synanton authority boundaries, SCEP/Ontony/GraphLab contracts, teacher/HITL/source rights, projections, retrieval, security, experimental evidence ledger, and the insurance developer guide | [Index](volume-2-synanton/index.md) · Chapters 1–3 and 22 for the application path | Volume I concepts; **LLM Explained Visually** for specialized-model/parallel-model mechanics; Volume IV for model adaptation |
+| **Volume III — Enterprise Context Ecosystem** | Product landscape, enterprise context architecture, semantic/operational layers, governance, agent integration, and governed actions | [Index](volume-3-enterprise-context-ecosystem/index.md) · Part I then product chapters and Part III | Basic API/data/LLM familiarity; Volume I for semantic foundations; companion for model background |
+| **Volume IV — Domain Adaptive Intelligence** | Domain-adaptation task/data/model lifecycle, SLM selection, teachers, review, datasets, fine-tuning/distillation, evaluation, registry, routing, drift, security, and capstone | [Index](volume-4-domain-adaptive-intelligence/index.md) · Chapters 1–6 then the lifecycle | Volume II acceptance/evidence boundaries; **LLM Explained Visually** for tokenization/attention/optimization/fine-tuning/distillation fundamentals |
+| **LLM Explained Visually** | Standalone model-internals companion: tokenization/multimodal representations, embeddings/positions, Transformer blocks, attention/QKV/KV cache, optimization, quantization/pruning, distillation, LoRA/QLoRA, head specialization, SLM design/evaluation | [Book](../companions/llm-explained-visually/book.md) · [Editorial contract](../companions/llm-explained-visually/editorial-contract.md) | Independently readable; links to the volumes for semantic, application, enterprise, and adaptation ownership |
+
+### Representative reader journeys
+
+1. **Evidence-grounded extraction:** Volume I Chapters 5, 7–11 (source/evidence coordinates, proposals, ontology interpretation, validation) → Volume II Chapters 3, 5–6, 22 (SCEP/Ontony contracts and insurance application) → Volume IV Chapters 3, 5, 14 (task contracts, extraction, evaluation); optional **LLM Explained Visually** Chapters 2, 12, 14, 16 for model internals.
+2. **Model adaptation and experiment audit:** **LLM Explained Visually** Chapters 2, 8, 12–16 (mechanisms and specialization) → Volume IV Chapters 6, 10, 12–16 (selection, data, adaptation, evaluation, registry, routing) → Volume II Chapter 19 (evidence-ledger boundaries and recorded results). The Phase 2 Qwen v0.8 development run and Volume IV Chapter 14 frozen QLoRA v0.1 case study are distinct recorded experiments.
+3. **Insurance knowledge application:** Volume II Chapters 1, 22 (business scenario, canonical `POL-001` fixture, `scn-v2-iki-warehouse-v1` variant, lifecycle, workbench) → Volume II Chapters 7, 16–17 (authority, security, workbench queries) → Volume IV Chapter 20 (adaptive-service capstone); Volume I provides standards/evidence foundations.
+4. **Enterprise context and governed agents:** Volume III Chapters 1–4, 17–22 (context architecture, security, agent integration, governed actions) → Volume II Chapters 2, 7, 16 (component authority, human review, authorization boundary); **LLM Explained Visually** supplies model background without defining authorization or action semantics.
 
 ## Shared identity, terminology, and evidence contracts
 

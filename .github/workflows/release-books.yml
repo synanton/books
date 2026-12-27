@@ -125,48 +125,10 @@ jobs:
             exit 1
           fi
 
-          python3 - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          release_version = os.environ["RELEASE_TAG"]
-          report = json.loads(Path("dist/build-report.json").read_text(encoding="utf-8"))
-          assert report.get("release_version") == release_version, report.get("release_version")
-          expected_volumes = {
-              "volume-1-generic-demo": "volume-1-from-documents-to-trustworthy-knowledge-graphs",
-              "volume-2-synanton": "volume-2-from-documents-to-trusted-knowledge",
-              "volume-3-enterprise-context-ecosystem": "volume-3-enterprise-context-ecosystem",
-              "volume-4-domain-adaptive-intelligence": "volume-4-domain-adaptive-intelligence",
-          }
-          expected_companions = {
-              "llm-explained-visually": "llm-explained-visually",
-          }
-          formats = {"pdf": "pdf", "epub": "epub", "html": "html", "md": "markdown"}
-          assert set(report["volumes"]) == set(expected_volumes), sorted(report["volumes"])
-          assert set(report["companions"]) == set(expected_companions), sorted(report["companions"])
-          assert (len(expected_volumes) + len(expected_companions)) * len(formats) == 20
-          for volume_id, stem in expected_volumes.items():
-              item = report["volumes"][volume_id]
-              for extension, report_key in formats.items():
-                  path = Path(item["files"][report_key]["path"])
-                  assert path.name == f"{stem}.{extension}", path
-                  asset = Path("release-assets") / path.name
-                  assert asset.is_file() and asset.stat().st_size > 0, asset
-              markdown = (Path("release-assets") / f"{stem}.md").read_text(encoding="utf-8")
-              assert f"Release {release_version}" in markdown, volume_id
-              assert f"**Release version:** {release_version}" in markdown, volume_id
-          for companion_id, stem in expected_companions.items():
-              item = report["companions"][companion_id]
-              for extension, report_key in formats.items():
-                  path = Path(item["files"][report_key]["path"])
-                  assert path.name == f"{stem}.{extension}", path
-                  asset = Path("release-assets") / path.name
-                  assert asset.is_file() and asset.stat().st_size > 0, asset
-              markdown = (Path("release-assets") / f"{stem}.md").read_text(encoding="utf-8")
-              assert "LLM Explained Visually" in markdown, companion_id
-          print("Verified 20 publication assets across 4 volumes and companion with release version " + release_version)
-          PY
+          python3 publishers/validate_release_manifest.py \
+            --build-report dist/build-report.json \
+            --assets-dir release-assets \
+            --release-version "${RELEASE_TAG}"
 
       - name: Remove optional assets from an existing release
         env:
