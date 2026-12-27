@@ -86,6 +86,30 @@ Validation is layered; a pass at one layer never promotes a candidate past anoth
 
 **Volume II semantic states** (`source evidence`, `semantic proposal`, `ontology interpretation`, `accepted assertion`, `projection`) are lifecycle distinctions. Candidate assertions and accepted assertions are not synonyms; only an explicit acceptance disposition under the applicable policy can create an accepted assertion.
 
+### Domain epistemic qualifiers (meaning, not lifecycle)
+
+`epistemic_status` describes what kind of statement an assertion is about its source/evidence; it is orthogonal to candidate-versus-accepted lifecycle and to validation status. Use it as a qualifier on the assertion payload, never as a replacement for acceptance or review state.
+
+| Epistemic status | Meaning | Example |
+|---|---|---|
+| `alleged` | Reported by a party but not independently established | Insured reports a pipe burst |
+| `observed` | Directly recorded observation | Adjuster photographs water on floor |
+| `asserted` | Statement made by a source | Broker says a location was added |
+| `expert_opinion` | Assessment by a qualified specialist | Engineer considers gradual ingress likely |
+| `contractual_text` | Text appearing in a contract source | Policy wording states a grant or limit |
+| `derived` | Deterministic or rule-based conclusion | Event date falls within stated policy period |
+| `reviewed` | Human reviewer has assessed the assertion | Specialist confirms location identity |
+| `accepted_for_workflow` | Authorized actor accepts a proposition for a defined purpose | Claim handler records verified loss date |
+| `disputed` | Conflicting sources or reviewers remain unresolved | Two reports give different dates |
+| `unknown` | Evidence is insufficient | Effective date not established |
+
+Qualifier rules (used by Volume II insurance examples and consistent with Volume IV qualifier guidance):
+
+1. Polarity (`positive`/`negative`), modality (`actual`/`possible`/`conditional`/`required`), attribution, temporal scope, jurisdiction, and conditions are content qualifiers; dropping any that changes meaning invalidates semantic support even if schema and span checks pass.
+2. A source statement is not automatically accepted knowledge; `contractual_text`, `alleged`, `asserted`, `expert_opinion`, `observed`, and `derived` are not synonyms for `accepted_for_workflow`.
+3. `unknown` is not equivalent to false or `NOT_FOUND`; absence of a source assertion does not establish negation.
+4. Domain vocabularies may add narrower source-type values only through a versioned extension that maps to these shared semantics.
+
 ## 5. Provenance and recorded versus reproduced claims
 
 - Provenance records the actual path used to produce a claim: source identity/revision/digest, parser/extractor/model/prompt/runtime versions, execution/run IDs, transformations, reviewer identity/role/decision, timestamps, and derived artifact digests.

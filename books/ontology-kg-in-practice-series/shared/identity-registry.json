@@ -244,12 +244,14 @@
     },
     {
       "scenario_id": "scn-v2-iki-warehouse-v1",
-      "title": "Insurance Knowledge Intelligence commercial warehouse case (internal source)",
-      "volume": "Volume II migration source",
-      "status": "internal-source-legacy",
+      "title": "Insurance Knowledge Intelligence commercial warehouse business-scenario variant",
+      "volume": "Volume II",
+      "status": "design-only-example",
       "aliases": [
-        "IKI commercial property water damage case"
+        "IKI commercial property water damage case",
+        "Volume II commercial-property water-damage variant"
       ],
+      "note": "Neutral business-scenario variant in Volume II Chapter 22; internal product blueprint, positioning, and roadmap remain in Ontony. Use qualified references where local IDs collide (notably E-17).",
       "policies": [
         {
           "policy_id": "P-100",
@@ -260,11 +262,21 @@
       ],
       "documents": [
         {
+          "document_id": "P-100",
+          "revision": "v3",
+          "policy_id": "P-100",
+          "family": "policy-wording",
+          "file": "IKI worked artifact (design-only)",
+          "aliases": [
+            "Policy P-100 v3"
+          ]
+        },
+        {
           "document_id": "S-100",
           "revision": "v2",
           "policy_id": "P-100",
           "family": "schedule",
-          "file": "IKI internal worked artifact",
+          "file": "IKI worked artifact (design-only)",
           "aliases": [
             "Schedule S-100 v2"
           ]
@@ -274,7 +286,7 @@
           "revision": "issued-after-inception",
           "policy_id": "P-100",
           "family": "endorsement",
-          "file": "IKI internal worked artifact",
+          "file": "IKI worked artifact (design-only)",
           "aliases": [
             "Endorsement E-17 (IKI local label)"
           ],
@@ -285,7 +297,7 @@
           "revision": "v1",
           "policy_id": "P-100",
           "family": "first-notice-of-loss",
-          "file": "IKI internal worked artifact",
+          "file": "IKI worked artifact (design-only)",
           "aliases": []
         },
         {
@@ -293,8 +305,18 @@
           "revision": "v1",
           "policy_id": "P-100",
           "family": "engineer-report",
-          "file": "IKI internal worked artifact",
+          "file": "IKI worked artifact (design-only)",
           "aliases": []
+        },
+        {
+          "document_id": "EMAIL-31",
+          "revision": "v1",
+          "policy_id": "P-100",
+          "family": "broker-email",
+          "file": "IKI worked artifact (design-only)",
+          "aliases": [
+            "Broker email EMAIL-31"
+          ]
         }
       ],
       "claims": [

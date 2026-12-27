@@ -1,6 +1,6 @@
 # Ontony Manuscript Section-Level Migration Inventory
 
-**Status:** planning inventory only; no manuscripts moved or edited  
+**Status:** planning baseline retained; migration execution is tracked in the per-volume logs: [`volume-4-field-guide-migration-log.md`](volume-4-field-guide-migration-log.md) and [`volume-2-iki-migration-log.md`](volume-2-iki-migration-log.md)  
 **Publication repository:** `synanton/books`  
 **Publication baseline:** `fca891f68f599ade0cdebd03f10e81d201320647` (`main`)  
 **Research/implementation source:** `synanton/ontony`  
