@@ -48,6 +48,20 @@ The supplied research guide identifies relation grounding, rather than query syn
 
 Choose the smallest set that covers the plan. A useful default is BM25 plus vectors for discovery, followed by graph verification only when the question needs structure. GraphLab’s proposal instead starts with exact postings and a semantic matcher; it explicitly defers embeddings and learned ranking until measurements justify them [GL-REPO]. These are alternative experimental paths, not competing claims of completed capability.
 
+### Claims-workbench query patterns
+
+A claims or policy workbench asks operational questions that must be mapped to the smallest suitable projections and hard constraints. These examples use the Volume II commercial-property water-damage variant (`scn-v2-iki-warehouse-v1`) and the canonical `POL-001` fixture as labelled scenarios; they are design examples, not claims that a unified retrieval API exists:
+
+| Workbench question | Required plan | Hard constraints / non-proof |
+|---|---|---|
+| “What is the water-damage exclusion in the policy effective on the loss date?” | Temporal/version filter → lexical clause lookup → graph join to coverage/exclusion → evidence assembly | Policy/revision applicability, jurisdiction, ACL; similarity alone cannot establish effective version |
+| “Which endorsement changes the limit for this location?” | Entity/location binding → graph traversal from policy/schedule/endorsement → table/evidence lookup | Location/entity identity evidence; unresolved amendment remains unresolved |
+| “What evidence supports the reported date of loss?” | Source-fact lookup → evidence-chain retrieval across FNOL/adjuster/engineer records | Preserve allegation vs observation vs expert opinion; do not promote report to accepted fact |
+| “Are there conflicting descriptions of the cause?” | Conflict query over related assertions → evidence path comparison | Preserve both statements and source versions; no silent winner |
+| “What information is still missing before coverage review?” | Evidence-gap query over expected fields/requirements → source/evidence coverage check | Absence is not negation; return explicit missing-record/next-step request |
+
+The answer should remain a structured work package (Chapter 22 §8) rather than an unqualified verdict; retrieval results are candidates and must pass the evidence and acceptance boundaries.
+
 ## Hybrid retrieval with eligibility before ranking
 
 A proposed retrieval flow is:

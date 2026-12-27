@@ -203,6 +203,17 @@ The next experiments should be smaller in claim and stronger in control:
 
 A negative or deferred result can still be valuable: it identifies the blocking layer and prevents an invalid downstream metric from looking precise.
 
+## Research boundary and cross-volume ownership
+
+This chapter is Volume II's evidence ledger: what the preserved records demonstrate, what they do not, and what a credible next evaluation must change. It intentionally does not duplicate model-adaptation mechanics:
+
+- **Volume IV** owns the field-guide migration, graph-first corpus method, frozen Qwen3-4B QLoRA case study (Chapter 14), model-selection/evaluation/registry/routing lifecycle, and recorded-result limitations. Volume II keeps the application-level evidence ledger and links to those pinned results rather than restating them as generic performance claims.
+- **LLM Explained Visually** owns model-internals background (tokenization, architecture, optimization, fine-tuning, distillation, evaluation mechanics); this series references that companion rather than teaching the same material in multiple volumes.
+- **[Volume III](../../volume-3-enterprise-context-ecosystem/index.md)** owns enterprise context products, organization-level authorization, and governed agent actions; this volume keeps the evidence/application boundary those actions must cite.
+- **Ontony** remains authoritative for full research sequence, experiment reports, frozen artifacts, manifests, scripts, and internal IKI product-blueprint material. Volume II consolidates the neutral insurance application/evidence boundary (Chapter 22) and preserves the recorded baseline here; it does not publish internal positioning, expansion strategy, or roadmap as architecture.
+
+The insurance task portfolio and product-oriented evaluation measures are consolidated in Chapter 22 §10; model-specific evaluation metrics and release gates remain Volume IV Chapters 14–16. Any future joint claim must cite both the application evidence and the model/data lineage at pinned revisions.
+
 ## Common mistakes and trade-offs
 
 | Mistake | Better reading |

@@ -29,9 +29,9 @@ A canonical reference has the form:
 | `scn-v2-alder-farms-parallel-v1` | Volume II Ch21 design illustration | — | `P-204` | none (text passage only) |
 | `scn-v4-northstar-v1` | Volume IV Northstar packet set | `northstar-insurance-synthetic`, `synthetic-insurance-packet-set` | `PL-2048`, `PL-2049` | `doc-00421` (PL-2048 packet), `doc-00422` (PL-2048 endorsement), `doc-00423` (PL-2049 2027 packet) |
 | `scn-v4-fg-graphfirst-v1` | Field-guide legacy research source | `scenario-0042`, `PHI` | — | `synthetic-policy-0042` (local endorsement label E-17) |
-| `scn-v2-iki-warehouse-v1` | IKI internal legacy source | IKI commercial property water damage case | `P-100` | `S-100`, `E-17`, `FNOL-900`, `ENG-44`; claim `C-900` |
+| `scn-v2-iki-warehouse-v1` | Volume II Ch22 design-only business-scenario variant | IKI commercial property water-damage case | `P-100` | `P-100` v3, `S-100` v2, `E-17`, `FNOL-900`, `ENG-44`, `EMAIL-31`; claim `C-900` |
 
-The last two entries are **legacy/internal sources**, not public canonical examples. They remain in Ontony until migration and external-use approval. Their qualified references may be cited during migration; do not publish them as if they were implemented public examples.
+`scn-v4-fg-graphfirst-v1` remains a **legacy research source** and is not a public canonical example. `scn-v2-iki-warehouse-v1` is a labelled **design-only business-scenario variant** in Volume II Ch22; its detailed internal product blueprint/positioning remains in Ontony. It is distinct from the canonical `scn-v2-home-flood-v1` (`POL-001`) tutorial fixture; use qualified references wherever local labels collide (`E-17`).
 
 ## Resolved conflicts and historical aliases
 
@@ -40,20 +40,20 @@ The last two entries are **legacy/internal sources**, not public canonical examp
 | `doc-00422` carrying `PL-2049` | Volume IV Ch13 draft | `scn-v4-northstar-v1:document:doc-00423` | Corrected in Ch13; `doc-00422` is the PL-2048 endorsement |
 | `doc-00423` as PL-2048 endorsement | Volume IV Ch10 draft | `scn-v4-northstar-v1:document:doc-00423` (PL-2049 2027 packet) | Corrected in Ch10 family/policy cluster |
 | `doc-00424` | Volume IV Ch10 draft | `scn-v4-northstar-v1:document:doc-00423` | Retired draft alias; not used in published examples |
-| `E-17` | Field-guide and IKI source | Two distinct documents: `scn-v4-fg-graphfirst-v1:document:E-17` and `scn-v2-iki-warehouse-v1:document:E-17` | Namespace collision; qualified references required |
+| `E-17` | Field-guide and IKI/Volume II source | Two distinct documents: `scn-v4-fg-graphfirst-v1:document:E-17` and `scn-v2-iki-warehouse-v1:document:E-17` | Namespace collision; qualified references required (Volume II Ch22 uses `scn-v2-iki-warehouse-v1:document:E-17@issued-after-inception`) |
 | `policy-PL-2048` / `policy:PL-2048` | Volume IV grouping keys/subjects | `scn-v4-northstar-v1:policy:PL-2048` | Alias, not a separate policy |
 
 ## Document identity rules
 
 - Volume IV schemas constrain `documentId` to `^doc-[0-9]+$`; existing V4 canonical documents follow `doc-<5 digits>`.
-- Volume II uses local document IDs such as `POL-001-END-01`; they remain valid as local IDs under `scn-v2-home-flood-v1`.
+- Volume II uses local document IDs such as `POL-001-END-01` under `scn-v2-home-flood-v1`; the commercial-property business-scenario variant uses registered `P-100`, `S-100`, `E-17`, `FNOL-900`, `ENG-44`, and `EMAIL-31` under `scn-v2-iki-warehouse-v1`.
 - Volume I uses `synthetic-policy-v1`; this remains its local document ID under `scn-v1-home-v1`.
 - Future document IDs must be allocated in the registry before use; never derive a new document identity from a filename or display label.
 - `doc-00431`–`doc-00434`, `doc-00499`, and `doc-00500` are Volume IV evaluation/rejection fixtures and are deliberately **not** assigned to a canonical scenario policy unless a future change registers them.
 
 ## Claim identity
 
-None of the published Volume I, II, or IV examples currently has a canonical claim ID. `C-900` and `FNOL-900` are internal IKI source identifiers under `scn-v2-iki-warehouse-v1`; `FNOL-900` is a first-notice document, not a claim. If a future published scenario introduces claims, allocate them as `<scenario_id>:claim:<local_id>` and record them here. Do not confuse a claim with an assertion, candidate field, or document ID.
+The Volume II Ch22 design-only business-scenario variant has canonical claim `C-900` under `scn-v2-iki-warehouse-v1`; `FNOL-900` is a first-notice document, not a claim. The canonical `scn-v2-home-flood-v1` and Volume IV examples do not currently allocate claim IDs. Allocate claims as `<scenario_id>:claim:<local_id>` and record them here. Do not confuse a claim with an assertion, candidate field, or document ID.
 
 ## Assertions, policies, and derived keys
 

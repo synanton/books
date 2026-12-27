@@ -119,6 +119,23 @@ Canonical text, chunks, prompts, raw responses, caches, corrections, review expo
 
 Never place API keys in configuration, requests, responses, workflow directories, or reports. The teacher endpoint validator rejects embedded credentials, query strings, and fragments. Do not read or print `.env`; use the designated environment variable and provider controls.
 
+## Risk-tiered review, corrections, and agent authority
+
+Teacher and HITL mechanics from earlier in this chapter sit inside a broader application-governance boundary. Review effort should be tiered by consequence, ambiguity, evidence quality, model performance, and reversibility; confidence thresholds alone are insufficient:
+
+| Tier | Example | Default handling |
+|---|---|---|
+| Low | Extracting a policy number from a clear heading | Automated validation plus sample audit |
+| Moderate | Linking a schedule row to a known location | Automated candidate with deterministic checks; review exceptions |
+| High | Interpreting an exclusion or resolving an endorsement's effect | Specialist review before operational reliance |
+| Critical | Final coverage decision, denial, payment, fraud referral, or binding action | Existing authorized business process; explicit accountable approval |
+
+A reviewer correction is **governed knowledge**, not an overwrite. Preserve the original candidate, correction, reviewer identity/role, timestamp, reason/category, source evidence, ontology/task versions, and whether the change is case-local or reusable. Curate/privacy-review corrections before training or reuse; keep them separate from evaluation holdouts. Model-review/active-learning mechanics belong to Volume IV Chapter 9; this volume owns the evidence, provenance, and authority boundary.
+
+Authorization must be enforced at the platform/application layers, not by prompt wording: tenant isolation; role- and attribute-based access; policy/claim/document-level permissions; purpose limitation; field-level restrictions where needed; auditable reads/writes; retention/deletion; and restrictions on agent retrieval/actions. Retrieval must enforce permissions before content reaches a model or context window (Chapter 16).
+
+An agent may retrieve authorized context, summarize evidence with citations, identify missing records, prepare a draft review memo, or create an authorized task/request. It must not gain implicit authority to bind cover, amend a policy, accept/deny a claim, approve payment, change a reserve, or make a regulated/legally consequential decision without explicit permission, validated inputs, policy checks, actor identity, and audit. Enterprise-wide context products, authorization, and governed agent actions are covered in [Volume III](../../volume-3-enterprise-context-ecosystem/index.md); this chapter holds the insurance/HITL evidence boundary that those actions must cite.
+
 ## Practical verification
 
 At the pinned Ontony checkout, focused offline checks are:

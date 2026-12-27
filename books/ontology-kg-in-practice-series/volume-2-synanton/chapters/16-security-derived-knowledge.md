@@ -101,6 +101,18 @@ These tests require positive authorized controls as well as attacks, so deny-eve
 
 Record false allows, false denies, authorized recall, revocation convergence time, and residual stale artifacts. A zero-leak count applies only to the tested corpus and threat model.
 
+## Application authorization and agent boundaries
+
+Derived-knowledge security is necessary but not sufficient for insurance applications. A policy-and-claim workflow also needs application-level authorization and agent boundaries:
+
+- **Tenant and matter boundaries:** policy, claim, document, and matter-level permissions; tenant isolation; purpose limitation; field-level restrictions where appropriate.
+- **Authorization before model/context:** enforce ACLs, authorization epoch, validity/observation cut, and tenant before retrieval, ranking features, caches, tool hops, or model prompts; prompt text is never an authorization boundary.
+- **Auditable derived work:** every review package, summary, export, or task records source versions, evidence references, ontology/task versions, actor/decision provenance, and retention/deletion state.
+- **Bounded agent actions:** an agent may retrieve authorized context, summarize with citations, identify missing records, draft a review memo, or create an authorized task/request. It must not implicitly bind cover, amend a policy, accept/deny a claim, approve payment, change a reserve, or make a regulated/legally consequential decision without an explicit permission, validated inputs, policy checks, auditable actor identity, and accountable human workflow.
+- **Correction and promotion separation:** human corrections remain append-only review events, not automatic gold or immediate training data; curate, privacy-review, and version them before reuse (Chapter 7; Volume IV Chapter 9).
+
+Enterprise context products, governed actions, and agent authorization are developed in [Volume III](../../volume-3-enterprise-context-ecosystem/index.md). The insurance application blueprint in Ontony describes the proposed workbench and controls; the acceptance tests above remain design-only until executed against an integrated deployment.
+
 ## Common mistakes and trade-offs
 
 - **“Intersect ACLs everywhere.”** This is conservative for some fused content but harms availability and does not solve inference.

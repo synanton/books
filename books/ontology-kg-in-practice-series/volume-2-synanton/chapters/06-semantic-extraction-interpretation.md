@@ -109,6 +109,12 @@ For a small offline fixture, verify without a model:
 
 The developer guide recommends precisely this kind of narrow vertical slice with hand-authored fixtures or a fake backend. It is a **design recommendation for future implementation**, not a command this chapter ran [SYN-DEVELOPER-GUIDE].
 
+## Local proposals versus cross-document claim assembly
+
+The stages in this chapter deliberately stop at local source meaning and bounded ontology interpretation. A separate contextual assembly stage resolves entities across regions/documents, connects clauses to schedules and endorsements, reconciles versions and temporal scope, surfaces contradictions, and assembles a policy or claim package. This mirrors a compiler pipeline: local parsing produces typed intermediate structures; later stages resolve references and validate global constraints. Do not ask a model to invent the entire enterprise graph in one generation.
+
+For example, a policy paragraph may locally propose a coverage grant, insured subject, physical-loss condition, accidental-event qualifier, policy-period qualifier, and reference to terms/exclusions. Contextual assembly then connects it to the policy version, schedule, insured property, defined terms, exclusions/conditions, endorsement amendments, and candidate claim/loss event—while preserving unresolved references instead of silently choosing one. The two-stage separation applies to insurance claim assembly in Chapter 22 §6; model-side extraction/evaluation mechanics belong to Volume IV.
+
 ## Common mistakes and trade-offs
 
 - **Calling the target pipeline current:** isolated implemented contracts become an imaginary integrated service. Maintain a capability ledger.

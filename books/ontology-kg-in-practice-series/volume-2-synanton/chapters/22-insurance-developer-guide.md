@@ -26,6 +26,65 @@ Use an original, synthetic, rights-cleared corpus:
 
 All amounts, clauses, policy identifiers, and dates in this chapter are illustrative. Do not use customer policies or assume public PDFs are licensed for processing, redistribution, or model training.
 
+### 1.1 Why policy and claims intelligence is the beachhead
+
+Insurance decisions combine contractual interpretation with changing facts and evidence. A single commercial property claim may require an analyst to establish the legal entity and insured location, the applicable policy and period, effective schedules and endorsements, the insured property/interest, the event and its date, potentially relevant coverage grants, definitions, conditions, exclusions, sublimits and deductibles, the evidence for each factual proposition, what is missing or disputed, and which specialist or authority must review the case.
+
+That work is document-heavy and evidence-sensitive, which makes policy-and-claims intelligence a bounded first application for Synanton. The initial promise is not an autonomous coverage decision. It is a **reviewable, evidence-backed work product** that assembles a traceable policy-and-claim context, shows potentially relevant terms, preserves conflicts and unknowns, and prepares a structured review package for an authorized specialist. Models propose candidates; deterministic validation and governed review decide what becomes accepted knowledge.
+
+### 1.2 Central failure modes and required behavior
+
+| Failure mode | Example | Required system behavior |
+|---|---|---|
+| Version ambiguity | Analyst reads an obsolete wording | Resolve applicable document/effective version; retain superseded record |
+| Fragmented meaning | Limit appears in a schedule and is amended by endorsement | Connect clause, schedule, endorsement, and covered subject |
+| Entity ambiguity | Similar insured names or multiple locations | Preserve candidate identities and require resolution where material |
+| Unsupported inference | Model treats a reported cause as established fact | Separate allegation, observation, expert opinion, contractual text, and accepted fact |
+| Missing evidence | Claim file lacks proof of damage date | State the gap; absence is not negation |
+| Contradiction | Two reports give different incident dates | Preserve both assertions, provenance, and review status |
+| Hidden dependency | Changed endorsement affects open claims | Identify potentially affected policies, coverages, and cases |
+| Untraceable answer | Summary has no source coordinates | Return claim/evidence pairs with inspectable source references |
+
+These failure modes are the acceptance target for this developer guide; they are not claims that every control is implemented in the current platform.
+
+### 1.3 Users, scope, and authority boundary
+
+Primary users are claims handlers, senior claims specialists, coverage counsel/legal reviewers, underwriters, claims operations managers, and knowledge/ontology stewards. Their common need is to understand a policy-and-claim context and see what remains uncertain—not to replace the systems of record or professional judgment.
+
+The first workflow starts with a claim file and candidate policy package and ends with a reviewable analysis package for a qualified person. It does **not** bind or amend cover, make a final coverage determination autonomously, authorize payment or denial, infer fraud from weak signals, treat extracted statements as verified facts, or replace policy administration and claims systems. Coverage/claim decisions remain with the authorized business process; enterprise authorization and governed agent actions are developed in [Volume III](../../volume-3-enterprise-context-ecosystem/index.md).
+
+### 1.4 Business-scenario variant: commercial-property water-damage claim
+
+The `POL-001` home-flood example remains the reproducible tutorial fixture (`scn-v2-home-flood-v1`). A second, explicitly labelled business-scenario variant illustrates a commercial-property claim without creating a competing core identity. Its canonical records live in the shared registry under `scn-v2-iki-warehouse-v1`:
+
+| Role | Canonical local ID | Qualified reference / note |
+|---|---|---|
+| Policy | `P-100` revision `v3` | `scn-v2-iki-warehouse-v1:policy:P-100` |
+| Policy wording | `P-100` revision `v3` | `scn-v2-iki-warehouse-v1:document:P-100@v3` |
+| Schedule | `S-100` revision `v2` | `scn-v2-iki-warehouse-v1:document:S-100@v2` |
+| Endorsement | `E-17` | `scn-v2-iki-warehouse-v1:document:E-17@issued-after-inception` (qualified form required: another scenario also uses local label `E-17`) |
+| First notification | `FNOL-900` | `scn-v2-iki-warehouse-v1:document:FNOL-900@v1` |
+| Engineer report | `ENG-44` | `scn-v2-iki-warehouse-v1:document:ENG-44@v1` |
+| Broker email | `EMAIL-31` | `scn-v2-iki-warehouse-v1:document:EMAIL-31@v1` |
+| Claim | `C-900` | `scn-v2-iki-warehouse-v1:claim:C-900` |
+
+A commercial insured reports water damage at a warehouse. The package includes policy wording, a schedule identifying the insured and location, an endorsement changing a property limit, a broker email requesting a location update, a first notification of loss, photographs, a mitigation invoice, an adjuster report, and a building engineer report. The initial notification says the incident occurred on 12 March; the engineer report suggests the visible damage may have developed over a longer period; the broker email requests a location amendment, but the records do not yet establish insurer acceptance or its effective date.
+
+Questions to resolve: which policy/period are candidates; whether the schedule identifies the damaged warehouse; whether the location was included at the relevant time; what the endorsement changes and when; whether the broker email proves a request, agreement, or correspondence only; what chronology each source supports; which grants/exclusions/sublimits/deductibles a specialist should inspect; which facts are established, alleged, disputed, or unknown; and what evidence is missing. The expected result is a structured case context, not a binary coverage verdict:
+
+| Topic | Candidate finding | Evidence state | Human action |
+|---|---|---|---|
+| Insured identity | Candidate legal entity matched to policy | Schedule-supported; identity resolution needs confirmation | Confirm entity |
+| Location | Warehouse address appears in claim and engineering report | Address match; schedule relation needs validation | Confirm insured location |
+| Policy period | Candidate policy covers reported date | Derived from policy dates and reported date | Verify date and contract |
+| Location amendment | Broker requested a change | Request evidenced; acceptance/effective date not established | Retrieve insurer confirmation |
+| Cause/chronology | Sudden event reported; gradual development suggested | Conflicting source assertions | Review technical evidence |
+| Coverage terms | Water-damage wording and exclusions identified | Exact versions and citations retrieved | Interpret contract |
+| Financial terms | Schedule/endorsement candidate limits | Amendment relationship needs effective-date resolution | Confirm applicable limit |
+| Missing information | No clear acceptance record for location change | Explicit evidence gap | Request missing record |
+
+This is a design-only business scenario; its entity and document IDs are registered so examples cannot drift into contradictory identities. Shared identity rules are in [`../../shared/identity-registry.md`](../../shared/identity-registry.md); evidence and epistemic terminology are in [`../../shared/terminology-and-evidence-contract.md`](../../shared/terminology-and-evidence-contract.md).
+
 ## 2. Prepare and freeze the corpus
 
 Prepare expected document relationships, structural elements, evidence spans, assertions, and answers independently of the pipeline. Freeze source digests and the gold-manifest digest before model runs.
@@ -52,6 +111,8 @@ documents:
 ~~~
 
 For every original file preserve stable document ID, revision, SHA-256 digest, byte length, media type, source location, rights decision, jurisdiction, and effective period. A corrected scan or later edition is a new revision; never overwrite historical source bytes.
+
+The commercial-property business-scenario variant uses the same manifest contract with the registered `scn-v2-iki-warehouse-v1` identities (`P-100`, `S-100`, `E-17`, `FNOL-900`, `ENG-44`, `EMAIL-31`, `C-900`). It is a labelled design variant, not a replacement for the canonical `POL-001` tutorial fixture; use the qualified form whenever `E-17` could be confused with the field-guide research fixture.
 
 The independent gold package should include expected document identities, page/heading/table structure, exact source spans, expected entities and relations, positive/negative/ambiguous questions, and expected behavior after revision.
 
@@ -212,6 +273,21 @@ An ontology provides the shared vocabulary and relationship rules. These labels 
 
 Potential relationships include HAS_COVERAGE, HAS_EXCLUSION, MODIFIED_BY, HAS_LIMIT, APPLIES_TO_PROPERTY, and SUPPORTED_BY. Exact identifiers, domains, ranges, and cardinalities must come from the selected release.
 
+### Insurance concept families and epistemic status
+
+The tutorial graph above is a small working slice, not a complete insurance ontology. A practical application model can grow across four concept families while remaining workflow-sized and versioned:
+
+| Family | Initial concepts | Scope rule |
+|---|---|---|
+| Contract and product | Insurer, InsuranceProduct, Policy, PolicyVersion, PolicyPeriod, InsuredParty, AdditionalInsured, Broker/Intermediary, Schedule, Endorsement, Clause, Definition, CoverageGrant, Exclusion, Condition, Warranty, Limit, Sublimit, Deductible, Premium, TerritorialScope | Include only concepts used by the selected workflow |
+| Risk and exposure | InsuredRisk, InsuredLocation, Building, Asset, BusinessActivity, Occupancy, ConstructionType, ProtectionMeasure, Hazard, Exposure, RiskSurvey, RiskImprovement, Valuation | Link to policy/claim evidence, not orphaned lists |
+| Claim and loss | Claim, Claimant, LossEvent, Damage, CauseOfLoss, LossLocation, LossDate, ReportedCircumstance, ClaimCoverage, Reserve, Payment, Recovery, ServiceProvider, Adjuster, ExpertOpinion, Investigation | Separate allegation, observation, expert opinion, and accepted finding |
+| Evidence and governance | SourceDocument, SourceVersion, EvidenceSpan, ExtractedAssertion, AssertionStatus, Provenance, Review, ValidationRun, Decision, Obligation, Task, User, Organization, Authorization, OntologyRelease | Bind to evidence/authority contracts; do not duplicate platform ownership |
+
+Formal ontology vocabulary, classes, and validation patterns belong to Volume I; the ontology release lifecycle belongs to Syntology. This volume uses a bounded domain slice and the shared evidence contract rather than publishing a parallel glossary.
+
+Insurance statements also need an **epistemic qualifier** separate from the candidate/accepted lifecycle. The shared contract defines `alleged`, `observed`, `asserted`, `expert_opinion`, `contractual_text`, `derived`, `reviewed`, `accepted_for_workflow`, `disputed`, and `unknown` as meaning/source-type qualifiers. A broker email is evidence of a request (`asserted`), not proof of contractual amendment; an engineer's cause assessment is `expert_opinion`; a clause sentence is `contractual_text`; an event-date-within-period check is `derived`; only an authorized workflow decision yields `accepted_for_workflow`. Keep polarity, modality, attribution, temporal scope, jurisdiction, and conditions on the assertion as well; dropping a qualifier can reverse policy meaning.
+
 Responsibilities remain separate:
 - Ontony proposes or interprets domain meaning under an explicit task and evidence contract.
 - Syntology owns canonical ontology identity and release lifecycle.
@@ -233,6 +309,33 @@ Policy(POL-001, revision=r1)
 ~~~
 
 Every policy-fact edge must retain a path to the accepted assertion and its source evidence. A graph edge without source, revision, and interpretation provenance is not enough for an auditable answer.
+
+### Cross-document claim assembly
+
+Graph assembly is deliberately two-stage: local evidence interpretation proposes typed assertions for a clause, row, or short region; contextual assembly resolves references, versions, and scope across documents. For the `scn-v2-iki-warehouse-v1` commercial variant, assembly should:
+
+1. resolve whether “ACME Warehousing” surfaces denote the same insured party;
+2. resolve the claim address against location `L-2` without silently equating similar addresses;
+3. connect `E-17` to `P-100` and the exact schedule item it amends;
+4. compare the endorsement's asserted effective date with the reported event date;
+5. preserve the `EMAIL-31` broker request as a request, not an accepted amendment;
+6. preserve the `FNOL-900` cause as an allegation and the `ENG-44` assessment as expert opinion;
+7. flag the tension between sudden-event and gradual-damage accounts as unresolved;
+8. retrieve relevant coverage clauses/exclusions and emit a review package with explicit unknowns.
+
+```text
+Policy P-100 v3
+  ├─ HAS_SCHEDULE → Schedule S-100 v2 → Location L-2
+  ├─ HAS_ENDORSEMENT → Endorsement E-17 (amends candidate item; effective date unresolved)
+  └─ HAS_COVERAGE → coverage terms subject to exclusions/conditions
+Claim C-900
+  ├─ CONCERNS → water-damage loss event
+  ├─ SUPPORTED_BY → FNOL-900 (alleges burst pipe, 12 March)
+  ├─ SUPPORTED_BY → ENG-44 (expert opinion: possible gradual ingress)
+  └─ RELATED_TO → EMAIL-31 (records requested location amendment; acceptance unproven)
+```
+
+This graph labels candidate links and statement types; it does not promote a broker request to a contractual amendment or an FNOL statement to verified cause. Chapter 6's source-proposal/interpretation separation and Chapters 8–9's GraphLab/ontology-projection boundaries remain the authority for how local proposals become graph knowledge.
 
 ## 7. Search across documents, assertions, and evidence
 
@@ -257,6 +360,25 @@ Qualified answer for the synthetic example:
 Display policy and revision, source document and endorsement, page/clause, exact passage, amount and currency, conditions, effective period, jurisdiction, and unresolved questions. Return claim/evidence pairs rather than one untraceable generated paragraph. If the endorsement is missing, revision is unknown, or evidence conflicts, qualify the result or abstain.
 
 A retrieved coverage clause does not establish that a specific claim is payable. Claim adjudication requires the complete contract, loss facts, and an authorized business process.
+
+### Claims-workbench answer package
+
+For a claims workbench, separate the work product into inspectable parts rather than one generated paragraph:
+
+1. **Question and scope** — claim, candidate policy, location, date, and requested decision.
+2. **Findings** — concise propositions with epistemic status (alleged, observed, expert opinion, contractual text, derived, disputed, unknown).
+3. **Contract references** — exact policy wording, schedule, and endorsement versions.
+4. **Supporting evidence** — source coordinates, exact passages/table cells, and document revision.
+5. **Conflicts** — incompatible assertions, their sources, and unresolved status.
+6. **Unknowns** — missing facts and unresolved applicability.
+7. **Potential next steps** — records/questions for the responsible specialist.
+8. **System provenance** — ontology release, validation/retrieval identities, and model/rule lineage where relevant.
+
+A good result can be an explicit unresolved finding. For the commercial variant:
+
+> **Location amendment — unresolved.** `EMAIL-31` records a broker request to add the warehouse location. The available evidence set does not include an insurer-issued endorsement or other authoritative confirmation establishing acceptance and effective date. `S-100` identifies a similarly named location, but address and entity equivalence have not been confirmed. A claims specialist should obtain the accepted amendment record before treating the location as covered.
+
+This is a useful result even though it does not answer “covered or not covered”: it identifies the decision-critical gap and why it matters. Chapter 17 covers the retrieval/fusion mechanics and evidence-chain lineage that populate this package.
 
 ## 9. Process a policy revision and preserve history
 
@@ -296,6 +418,41 @@ Freeze questions and expected evidence before running the pipeline. Include posi
 | Historical r1 | Preserve earlier terms and evidence |
 
 Measure document and table structure, entity/relation precision and recall, exact evidence validity, semantic entailment, qualifier correctness, ontology compatibility, contradiction detection, search relevance, answer evidence coverage, unsupported-claim rate, abstention, revision impact, reproducibility, and recovery. Report denominators and rejected candidates; a validator that rejects nearly everything must not look successful.
+
+### Task portfolio and product-oriented evaluation
+
+Do not define one “insurance understanding” task. Use a portfolio of explicit, independently evaluable tasks, each with its own contract, ontology scope, positive/negative examples, uncertainty policy, and evaluator:
+
+| Task | Input unit | Output |
+|---|---|---|
+| Document classification | Whole document or section | Document family/subtype and provenance |
+| Table classification | Table plus context | Semantic table type and structural pattern |
+| Clause segmentation | Page/section | Clause boundaries and hierarchy |
+| Clause typing | Clause | Coverage, exclusion, condition, definition, limit, warranty, etc. |
+| Entity extraction | Text/table region | Typed parties, locations, assets, policies, events |
+| Attribute extraction | Local region | Dates, amounts, currencies, units, identifiers |
+| Relation proposal | Small set of assertions | Typed candidate relation with evidence |
+| Reference resolution | Cross-region candidates | Candidate identity links with alternatives |
+| Evidence localization | Assertion and source | Minimal supporting spans or cells |
+| Conflict detection | Related assertions | Conflict class and source set |
+| Obligation extraction | Clause or correspondence | Actor, action, trigger, deadline, condition |
+| Abstention | Ambiguous/insufficient input | Explicit unknown/needs-review result |
+
+Product-oriented evaluation can track outcomes against a baseline without inventing universal thresholds:
+
+| Product/workflow measure | Why it matters |
+|---|---|
+| Time to assemble claim context / locate controlling clause | Operational productivity against baseline |
+| Percentage of findings with valid evidence | Traceability |
+| Unsupported assertion rate | Dangerous overstatement |
+| Correct unknown/abstention rate | Safe uncertainty handling |
+| Conflict detection precision/recall | Visibility of disagreement |
+| Reviewer correction rate by task | Weak extraction areas |
+| Version applicability error rate | Critical contractual risk |
+| Specialist acceptance rate | Practical usefulness |
+| Cost per accepted, evidence-supported work product | Sustainable economics |
+
+Model-adaptation metrics, model-selection controls, and the recorded Qwen case study live in [Volume IV](../../volume-4-domain-adaptive-intelligence/index.md) (Chapters 6, 14, 16); this volume keeps the application/evidence-ledger view and does not duplicate model-training chapters. Targets require pilot data and a measured baseline; they are not fixed thresholds before measurement.
 
 ## 11. How Synanton components fit the pipeline
 
@@ -359,6 +516,21 @@ insurance-knowledge/
     └── revision-impact/
 ~~~
 
+### Staged implementation and exit gates
+
+A narrow demonstrator should be staged with explicit exit gates rather than declared ready from a successful component test:
+
+| Stage | Goal | Exit gate |
+|---|---|---|
+| 0 — Define demonstrator | One line of business/claim type, one document family, bounded ontology, representative scenarios, baseline manual workflow, agreed acceptance criteria | Team can state exactly which question is answered and which decisions are excluded |
+| 1 — Evidence/document foundation | Immutable source registration, canonical extraction, stable coordinates, document/table classification, evidence viewer, scans/tables/attachments | Every material assertion traces to correct source version and location |
+| 2 — Policy/claim ontology slice | Policy, period, party, location, endorsement, coverage, exclusion, condition, limit, deductible, claim/event/damage/opinion, temporal/epistemic status, deterministic validators | Domain experts agree model captures workflow distinctions without universal-ontology claims |
+| 3 — Semantic extraction/graph assembly | Task extractors, local assertions, cross-document resolution, relation validation, conflict/unknown detection, review queues/corrections, graph projection with provenance | Independent non-training evaluation reaches agreed thresholds on representative data |
+| 4 — Claims workbench experience | Claim-context view, policy/endorsement timeline, clause/evidence navigation, conflict view, missing-evidence checklist, draft memo, source-linked export/audit trail | Specialists complete target task faster or more consistently without unacceptable error increase |
+| 5 — Controlled production integration | IAM, tenant/matter controls, system-of-record links, monitoring/incident response, retention/deletion, model/ontology release management, human approval gates, rollback | Security, legal, compliance, operational, and business owners approve the defined scope |
+
+Internal product positioning, commercial differentiation claims, expansion strategy, and detailed delivery roadmap remain in Ontony as internal product-blueprint material; this public developer guide retains only neutral scope, implementation stages, and verifiable exit gates. Stage status must remain explicit (`Proposed`, `Adapted`, `Verified`); a design-only step is not implementation evidence.
+
 ## 13. Common mistakes
 
 - Flattening tables and losing row/column relationships can turn a deductible into a limit.
@@ -398,7 +570,7 @@ Using the synthetic corpus:
 
 ## Summary
 
-An insurance knowledge application must do more than retrieve words from policy PDFs. It preserves source identity, document structure, table context, policy relationships, effective dates, and exact evidence. Semantic extraction proposes assertions; deterministic validation and governed review decide what becomes accepted knowledge. Ontology releases provide stable meaning, graph projections connect accepted assertions, and policy-aware retrieval returns evidence-backed answers. When a policy changes, the system creates a new historical state and recalculates only what the verified dependency model allows.
+An insurance knowledge application must do more than retrieve words from policy PDFs. It preserves source identity, document structure, table context, policy relationships, effective dates, and exact evidence. Semantic extraction proposes assertions; deterministic validation and governed review decide what becomes accepted knowledge. Ontology releases provide stable meaning, graph projections connect accepted assertions, and policy-aware retrieval returns evidence-backed answers. When a policy changes, the system creates a new historical state and recalculates only what the verified dependency model allows. The commercial-property water-damage variant shows the same discipline in a business scenario where the correct output surfaces missing acceptance records and conflicting cause evidence instead of forcing a coverage verdict.
 
 Synanton's reusable value is its execution, evidence, provenance, governance, and evaluation machinery. Insurance-specific vocabulary, interpretation, conditions, and gold data remain domain work. The end-to-end insurance pipeline must be demonstrated by a pinned, reproducible implementation before any proposed step is promoted to Verified.
 
