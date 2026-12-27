@@ -40,7 +40,7 @@ A synthetic corpus snapshot contains 120 packets, reviewed labels, and source ha
   "documents": [
     {"documentId": "doc-00421", "sha256": "9b1e...c72a", "family": "commercial-policy-packet", "policyCluster": "policy-PL-2048", "templateFamily": "template-2025-C", "effectiveYear": 2026, "pages": 3},
     {"documentId": "doc-00422", "sha256": "1c4a...08be", "family": "policy-endorsement", "policyCluster": "policy-PL-2048", "templateFamily": "template-2025-C", "effectiveYear": 2026, "pages": 1},
-    {"documentId": "doc-00423", "sha256": "77de...1f02", "family": "policy-endorsement", "policyCluster": "policy-PL-2048", "templateFamily": "template-2025-D", "effectiveYear": 2026, "pages": 1}
+    {"documentId": "doc-00423", "sha256": "77de...1f02", "family": "commercial-policy-packet", "policyCluster": "policy-PL-2049", "templateFamily": "template-2026-A", "effectiveYear": 2027, "pages": 3}
   ]
 }
 ```
@@ -65,8 +65,8 @@ Group documents before splitting. A policy cluster must remain in one split so a
 ```json
 {
   "groups": [
-    {"groupId": "policy-PL-2048", "documents": ["doc-00421", "doc-00422", "doc-00423"], "family": "commercial-policy-packet", "effectiveYear": 2026, "templateFamily": "template-2025-C", "textSimilarityCluster": "cluster-041"},
-    {"groupId": "policy-PL-2049", "documents": ["doc-00424"], "family": "commercial-policy-packet", "effectiveYear": 2027, "templateFamily": "template-2026-A", "textSimilarityCluster": "cluster-042"}
+    {"groupId": "policy-PL-2048", "documents": ["doc-00421", "doc-00422"], "family": "commercial-policy-packet", "effectiveYear": 2026, "templateFamily": "template-2025-C", "textSimilarityCluster": "cluster-041"},
+    {"groupId": "policy-PL-2049", "documents": ["doc-00423"], "family": "commercial-policy-packet", "effectiveYear": 2027, "templateFamily": "template-2026-A", "textSimilarityCluster": "cluster-042"}
   ],
   "splitPolicy": {
     "groupKeys": ["policyCluster", "templateFamily", "textSimilarityCluster"],

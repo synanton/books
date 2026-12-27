@@ -1,6 +1,6 @@
 # Evidence and Verification Status
 
-The books distinguish the authority of a claim from the execution status of an example.
+The books distinguish the authority of a claim from the execution status of an example. Shared terminology, status semantics, coordinate-space rules, and provenance requirements are frozen in [`terminology-and-evidence-contract.md`](terminology-and-evidence-contract.md); synthetic insurance identities are registered in [`identity-registry.md`](identity-registry.md).
 
 ## Claim evidence
 

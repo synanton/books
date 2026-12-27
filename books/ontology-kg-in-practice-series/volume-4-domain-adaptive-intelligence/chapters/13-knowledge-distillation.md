@@ -42,7 +42,7 @@ The teacher corpus contains outputs from the validated teacher escalation pipeli
   "corpus": [
     {"inputId": "doc-00421", "field": "waterDamageCoverage", "teacherCandidate": "EXCLUDED_UNLESS_SUDDEN_BURST", "teacherStatus": "FOUND", "evidence": [{"page": 3, "quote": "Water damage caused by seepage is excluded unless caused by a sudden pipe burst."}], "validation": "pass", "reviewStatus": "not-reviewed"},
     {"inputId": "doc-00421", "field": "floodExclusion", "teacherCandidate": "EXCLUDED", "teacherStatus": "FOUND", "evidence": [{"page": 2, "quote": "Flood damage is excluded for locations outside Zone X."}], "validation": "fail", "reason": "scope loss", "reviewStatus": "not-reviewed"},
-    {"inputId": "doc-00422", "field": "policyNumber", "teacherCandidate": "PL-2049", "teacherStatus": "FOUND", "evidence": [{"page": 1, "quote": "Policy Number: PL-2049"}], "validation": "pass", "reviewStatus": "gold-reviewed"}
+    {"inputId": "doc-00423", "field": "policyNumber", "teacherCandidate": "PL-2049", "teacherStatus": "FOUND", "evidence": [{"page": 1, "quote": "Policy Number: PL-2049"}], "validation": "pass", "reviewStatus": "gold-reviewed"}
   ]
 }
 ```
@@ -57,7 +57,7 @@ The distillation builder filters and weights examples. It must record exclusions
   "sourceCorpus": "teacher-2026-01-08-004",
   "items": [
     {"inputId": "doc-00421", "field": "waterDamageCoverage", "label": "EXCLUDED_UNLESS_SUDDEN_BURST", "labelKind": "teacher-silver", "evidenceRequired": true, "eligibility": "train", "weight": 0.7, "validation": "pass"},
-    {"inputId": "doc-00422", "field": "policyNumber", "label": "PL-2049", "labelKind": "teacher-silver-reviewed", "evidenceRequired": true, "eligibility": "train", "weight": 1.0, "validation": "pass"}
+    {"inputId": "doc-00423", "field": "policyNumber", "label": "PL-2049", "labelKind": "teacher-silver-reviewed", "evidenceRequired": true, "eligibility": "train", "weight": 1.0, "validation": "pass"}
   ],
   "filteredOut": [
     {"inputId": "doc-00421", "field": "floodExclusion", "reason": "teacher validation failed: scope loss"},
@@ -135,7 +135,7 @@ Maintain a filtering ledger for every teacher candidate. A compact CSV-like view
 input_id,field,teacher_model,teacher_prompt,validation,review_status,eligible,reason
 doc-00421,waterDamageCoverage,large-model-x,extract-with-ontology@3.2,pass,not-reviewed,yes,
 doc-00421,floodExclusion,large-model-x,extract-with-ontology@3.2,fail,not-reviewed,no,scope_loss
-doc-00422,policyNumber,large-model-x,extract-with-ontology@3.2,pass,gold-reviewed,yes,
+doc-00423,policyNumber,large-model-x,extract-with-ontology@3.2,pass,gold-reviewed,yes,
 ```
 
 The student's training target must match its runtime output contract. If the student emits `field`, `status`, `value`, and `evidence` JSONL, train/evaluate on that structure—not on a long free-form teacher rationale. If you use soft-logit distillation, record teacher logits/probability availability and the loss temperature; if using hard-label pseudo-labeling, say so in the report and do not claim logit-level transfer. Evaluate evidence support separately because a student can imitate a teacher's value while failing to copy its evidence span. Add a teacher-cost vs student-cost comparison and a slice error-inheritance table to the report; these are the facts a deployment owner needs to decide whether distillation is worth the risk.
