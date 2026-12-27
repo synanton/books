@@ -199,6 +199,7 @@ The recorded execution details and limitations are in [`VERIFICATION.md`](exampl
 | --- | --- |
 | `books/ontology-kg-in-practice-series/` | Volume source chapters, indexes, shared editorial contract, evidence rules, and diagram sources. |
 | `books/companions/llm-explained-visually/` | Standalone model-internals companion manuscript, figures, experiments, provenance, and editorial contract. |
+| `books/migration/` | Source inventory, per-volume migration logs, chapter ownership matrix, and PR #40 cross-volume consistency/release report. |
 | `examples/generic-insurance/` | Synthetic, offline document-to-RDF capstone, tests, and verification record. |
 | `examples/enterprise-context-ecosystem/` | Synthetic Northstar context labs, ontology/graph fixtures, governed-action demo, tests, and verification record. |
 | `examples/domain-adaptive-insurance/` | Synthetic Volume IV lifecycle and deterministic-dispatch fixtures/tests for evidence, conflict routing, teacher/review separation, dataset leakage checks, evaluation, model promotion, corpus indexing, custom fields, and routing. |

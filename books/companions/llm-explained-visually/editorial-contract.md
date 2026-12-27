@@ -21,7 +21,7 @@ Ownership rule: model internals are explained here once; standards and knowledge
 
 This companion inherits the series-wide contracts:
 
-- **Evidence and claim labels:** [`../../ontology-kg-in-practice-series/shared/evidence-status.md`](../../ontology-kg-in-practice-series/shared/evidence-status.md) — distinguish **literature-reported**, **documented**, **recorded result**, **reproduced result**, **design-only**, **contract-only**, and **implemented/test-backed** claims.
+- **Evidence and claim labels:** [`../../ontology-kg-in-practice-series/shared/evidence-status.md`](../../ontology-kg-in-practice-series/shared/evidence-status.md) — distinguish **primary research** (literature-reported), **research synthesis**, **documented**, **recorded result**, **reproduced result**, **design-only**, **contract-only**, and **implemented/test-backed** claims.
 - **Evidence and terminology:** [`../../ontology-kg-in-practice-series/shared/terminology-and-evidence-contract.md`](../../ontology-kg-in-practice-series/shared/terminology-and-evidence-contract.md) — use shared meanings for evidence, spans, provenance, candidate/accepted assertions, validation status, and recorded-vs-reproduced results; this book does not redefine semantic acceptance or graph identity.
 - **Chapter/editorial posture:** [`../../ontology-kg-in-practice-series/shared/chapter-contract.md`](../../ontology-kg-in-practice-series/shared/chapter-contract.md) — technical claims are bounded, limitations and failure modes are explicit, examples are labelled as pedagogical/illustrative where appropriate, and source references resolve.
 

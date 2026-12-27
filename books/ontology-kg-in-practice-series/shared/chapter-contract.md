@@ -27,6 +27,7 @@ Label important material inline where ambiguity is possible:
 - **Engineering recommendation** — a justified design choice, not a standard requirement.
 - **Implemented/test-backed** — code and tests exist at the pinned commit; independent execution is stated separately.
 - **Recorded result** — a preserved historical run, not automatically reproduced on the current checkout.
+- **Reproduced result** — the book team reran the documented command in the recorded environment and observed the stated output.
 - **Contract-only** — models or fixtures exist without the corresponding engine.
 - **Design-only** — a proposed architecture or workflow.
 

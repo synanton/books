@@ -62,10 +62,10 @@ These fixtures are not gold semantic labels. Their `adjudication.status` can be 
 
 The tests were selected after inspecting their imports and fixture paths: they use public synthetic files and in-memory mutations, with no `.env`, provider, private-data, network, subprocess, or temporary-repository writes. Both commands used the existing GraphLab Python 3.14.7 environment with `PYTHONDONTWRITEBYTECODE=1` and pytest’s cache provider disabled. The Ontony test used that same dependency-compatible environment; no packages were installed.
 
-From the book workspace, the GraphLab-side command was:
+From each repository checkout root with its existing dependency-compatible Python environment (no absolute machine path or local virtual-environment location is reproduced in the book), the GraphLab-side command was:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 "/home/aminin/workspace/synanton/graphlab/.venv/bin/python" -m pytest "/home/aminin/workspace/synanton/graphlab/tests/test_ontony_adapter.py" -p no:cacheprovider
+PYTHONDONTWRITEBYTECODE=1 python -m pytest tests/test_ontony_adapter.py -p no:cacheprovider
 ```
 
 Result: exit code 0, `21 passed in 0.03s`.
@@ -73,7 +73,7 @@ Result: exit code 0, `21 passed in 0.03s`.
 The Ontony-side command was:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 "/home/aminin/workspace/synanton/graphlab/.venv/bin/python" -m pytest "/home/aminin/workspace/synanton/ontony/tests/test_graphlab_adapter.py" -p no:cacheprovider
+PYTHONDONTWRITEBYTECODE=1 python -m pytest tests/test_graphlab_adapter.py -p no:cacheprovider
 ```
 
 Result: exit code 0, `22 passed in 0.18s`.

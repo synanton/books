@@ -1,0 +1,39 @@
+{
+  "manifest_version": "1.0.0",
+  "description": "Expected publication assets for the Ontology and Knowledge Graph Engineering in Practice series plus the standalone LLM Explained Visually companion.",
+  "formats": ["pdf", "epub", "html", "md"],
+  "expected_asset_count": 20,
+  "publications": [
+    {
+      "id": "volume-1-generic-demo",
+      "kind": "volume",
+      "stem": "volume-1-from-documents-to-trustworthy-knowledge-graphs",
+      "chapter_count": 18
+    },
+    {
+      "id": "volume-2-synanton",
+      "kind": "volume",
+      "stem": "volume-2-from-documents-to-trusted-knowledge",
+      "chapter_count": 22
+    },
+    {
+      "id": "volume-3-enterprise-context-ecosystem",
+      "kind": "volume",
+      "stem": "volume-3-enterprise-context-ecosystem",
+      "chapter_count": 24
+    },
+    {
+      "id": "volume-4-domain-adaptive-intelligence",
+      "kind": "volume",
+      "stem": "volume-4-domain-adaptive-intelligence",
+      "chapter_count": 20
+    },
+    {
+      "id": "llm-explained-visually",
+      "kind": "companion",
+      "stem": "llm-explained-visually",
+      "chapter_count": 21,
+      "figure_count": 16
+    }
+  ]
+}

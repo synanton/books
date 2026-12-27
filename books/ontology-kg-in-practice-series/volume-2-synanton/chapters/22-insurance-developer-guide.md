@@ -529,7 +529,7 @@ A narrow demonstrator should be staged with explicit exit gates rather than decl
 | 4 — Claims workbench experience | Claim-context view, policy/endorsement timeline, clause/evidence navigation, conflict view, missing-evidence checklist, draft memo, source-linked export/audit trail | Specialists complete target task faster or more consistently without unacceptable error increase |
 | 5 — Controlled production integration | IAM, tenant/matter controls, system-of-record links, monitoring/incident response, retention/deletion, model/ontology release management, human approval gates, rollback | Security, legal, compliance, operational, and business owners approve the defined scope |
 
-Internal product positioning, commercial differentiation claims, expansion strategy, and detailed delivery roadmap remain in Ontony as internal product-blueprint material; this public developer guide retains only neutral scope, implementation stages, and verifiable exit gates. Stage status must remain explicit (`Proposed`, `Adapted`, `Verified`); a design-only step is not implementation evidence.
+Product strategy, commercial positioning, expansion plans, and detailed delivery roadmaps are outside this public developer guide; it retains only neutral scope, implementation stages, and verifiable exit gates. Stage status follows the Volume II developer-walkthrough workflow labels (`Proposed`, `Adapted`, `Verified`) alongside the shared evidence labels in [`../../shared/evidence-status.md`](../../shared/evidence-status.md); a design-only step is not implementation evidence.
 
 ## 13. Common mistakes
 
