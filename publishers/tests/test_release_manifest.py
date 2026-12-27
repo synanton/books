@@ -144,6 +144,23 @@ class ReleaseManifestTests(unittest.TestCase):
         build_script = (ROOT / "publishers" / "build_books.py").read_text(encoding="utf-8")
         self.assertIn("release-manifest.json", build_script)
         self.assertIn("release_manifest", build_script)
+        for publication in self.manifest["publications"]:
+            self.assertIn(publication["stem"], release_workflow, publication["id"])
+            self.assertIn(publication["stem"], build_workflow, publication["id"])
+        self.assertIn("files: release-assets/*", release_workflow)
+        self.assertIn("20 publication files", release_workflow)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("20 assets", readme)
+        self.assertIn("Review-and-correction phase", readme)
+        self.assertIn("books/review/independent-review-plan.md", readme)
+        review_plan = (ROOT / "books" / "review" / "independent-review-plan.md").read_text(encoding="utf-8")
+        for track in (
+            "Track 1 — Technical and evidence review",
+            "Track 2 — Editorial, reader-path, and copy review",
+            "Track 3 — Publication, CI, and release review",
+        ):
+            self.assertIn(track, review_plan)
+        self.assertIn("publication architecture is now frozen", review_plan)
 
 
 if __name__ == "__main__":
