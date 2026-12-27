@@ -42,20 +42,41 @@ class CompanionIntegrationTests(unittest.TestCase):
             sha256(COMPANION / "metadata.yaml"),
         )
 
-    def test_technical_book_preserved_except_path_rewrites(self) -> None:
-        normalized = self.book.replace(
+    def test_technical_body_preserved_and_preface_aligned_with_series(self) -> None:
+        marker = "# Part I. The Yard and the Incoming Train"
+        self.assertIn(marker, self.book)
+        technical_body = marker + self.book.split(marker, 1)[1]
+        normalized_body = technical_body.replace(
             "books/companions/llm-explained-visually/",
             "docs/books/llm-explained-visually/",
         )
         self.assertEqual(
-            hashlib.sha256(normalized.encode("utf-8")).hexdigest(),
-            self.provenance["source"]["source_book_sha256"],
+            hashlib.sha256(normalized_body.encode("utf-8")).hexdigest(),
+            self.provenance["source"]["technical_body_sha256"],
         )
         self.assertEqual(
-            sha256(COMPANION / "metadata.yaml"),
-            self.provenance["source"]["source_metadata_sha256"],
+            self.provenance["source"]["technical_body_sha256"],
+            "77442d81fedf6330b7c919d0db1be40d4c269207d23b33d4534f4bd7047b4098",
         )
         self.assertNotIn("docs/books/llm-explained-visually/", self.book)
+        self.assertNotIn("Ontony Research", self.book)
+        metadata = (COMPANION / "metadata.yaml").read_text(encoding="utf-8")
+        self.assertNotIn("Ontony Research", metadata)
+        self.assertIn('author: "Andrei Minin"', metadata)
+        self.assertIn('email: "aminin@synanton.org"', metadata)
+        self.assertIn('publisher: "Andrei Minin"', metadata)
+        preface = self.book.split("## About the Book", 1)[0]
+        for needle in (
+            "# About This Companion",
+            "**Author:** Andrei Minin",
+            "[aminin@synanton.org](mailto:aminin@synanton.org)",
+            "**Series:** Ontology and Knowledge Graph Engineering in Practice",
+            "**Publication:** Companion to Volumes I–IV",
+            "**Status:** Technical draft",
+            "**Edition:** 0.5 · 27 December 2026",
+            "**Build date:** 2026-12-27",
+        ):
+            self.assertIn(needle, preface, needle)
 
     def test_chapter_figure_and_reference_inventories(self) -> None:
         self.assertEqual(len(self.chapters), 21)

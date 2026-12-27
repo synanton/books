@@ -70,7 +70,7 @@ A product-oriented, evidence-labelled field guide to the enterprise context ecos
 <details>
 <summary>Volume III at a glance</summary>
 
-- 24 chapters in six parts, 28 source-controlled diagrams, approximately 55,100 words, and a 195-page PDF.
+- 24 chapters in six parts, 28 source-controlled diagrams, approximately 55,130 words, and a 195-page PDF.
 - Covers the context problem, 11 product studies, engineering the context layer, agents/actions, evaluation, and ecosystem selection.
 - Includes synthetic input → intermediate → output data traces, deterministic dispatch/corpus-index and custom-field labs, and vendor/practitioner/research evidence notes for newcomers.
 - Vendor-neutral companion example in [`examples/enterprise-context-ecosystem/`](examples/enterprise-context-ecosystem/).
@@ -91,7 +91,7 @@ A practical engineering reference for Synanton's domain-adaptive document-intell
 <details>
 <summary>Volume IV at a glance</summary>
 
-- 20 chapters in five parts, 19 source-controlled diagrams, approximately 68,200 words, and a 218-page PDF, with a vendor/practitioner/research evidence map.
+- 20 chapters in five parts, 19 source-controlled diagrams, approximately 71,850 words, and a 226-page PDF, with a vendor/practitioner/research evidence map.
 - Concrete input → intermediate → output data traces in every chapter and an offline synthetic capstone fixture set in [`examples/domain-adaptive-insurance/`](examples/domain-adaptive-insurance/).
 - Continuous synthetic commercial-insurance case study, with reusable patterns for legal, finance, healthcare administration, and technical documents.
 - Includes conceptual JSON schemas for extraction, review, dataset, training, model, evaluation, routing, and learning-cycle artifacts.
@@ -128,6 +128,16 @@ A standalone, independently readable technical learning book explaining tokeniza
 | Building document intelligence or specialized models | **Volume IV** | SLM extraction, teacher escalation, expert review, datasets, fine-tuning, evaluation, and model promotion. |
 | Learning model internals | **LLM Explained Visually** | Tokenization, attention/KV cache, optimization, fine-tuning, distillation, and head-specialization fundamentals. |
 | A researcher or technical reviewer | **Volumes I–IV + companion** | Follow source references, claim evidence, examples, and stated implementation limitations. |
+
+## Review-and-correction phase
+
+The publication architecture is **frozen** after PR #40. The next phase is independent review and targeted correction—not another broad migration. Work is organized into three distinct tracks, defined in [`books/review/independent-review-plan.md`](books/review/independent-review-plan.md):
+
+1. **Technical and evidence review** — verify claim/evidence labels, recorded experiments vs reproductions, technical consistency, identity/citation accuracy, and cross-volume ownership boundaries.
+2. **Editorial, reader-path, and copy review** — test the series reader journeys, check prerequisites/terminology/navigation, and inspect generated PDF/EPUB rendering in multiple readers.
+3. **Publication, CI, and release review** — re-run the full publisher tests/audits/build, verify the exact 20-asset release manifest/validator and workflow wiring, check README/publication metadata, and confirm publication-boundary cleanliness.
+
+Corrections in this phase should be small, evidence-backed PRs tied to a track finding; shared contract changes still require the shared-contract change procedure and publisher tests. Automated gates validate structure, links, diagrams, and asset reproducibility, but do not replace independent technical/editorial judgment.
 
 ## Quick start
 
@@ -200,6 +210,7 @@ The recorded execution details and limitations are in [`VERIFICATION.md`](exampl
 | `books/ontology-kg-in-practice-series/` | Volume source chapters, indexes, shared editorial contract, evidence rules, and diagram sources. |
 | `books/companions/llm-explained-visually/` | Standalone model-internals companion manuscript, figures, experiments, provenance, and editorial contract. |
 | `books/migration/` | Source inventory, per-volume migration logs, chapter ownership matrix, and PR #40 cross-volume consistency/release report. |
+| `books/review/` | Independent review-and-correction plan, three-track scope, status tracker, and acceptance criteria. |
 | `examples/generic-insurance/` | Synthetic, offline document-to-RDF capstone, tests, and verification record. |
 | `examples/enterprise-context-ecosystem/` | Synthetic Northstar context labs, ontology/graph fixtures, governed-action demo, tests, and verification record. |
 | `examples/domain-adaptive-insurance/` | Synthetic Volume IV lifecycle and deterministic-dispatch fixtures/tests for evidence, conflict routing, teacher/review separation, dataset leakage checks, evaluation, model promotion, corpus indexing, custom fields, and routing. |
@@ -241,10 +252,10 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 
 ## Next engineering priorities
 
-1. Complete independent technical and editorial review of all four volumes and the companion.
-2. Revalidate pinned project claims and Volume III product status/links before each publication.
-3. Close publication-quality gaps, including EPUBCheck and visual PDF/EPUB inspection.
-4. Turn the repeatable research, claim-tracking, chapter, and build conventions into explicit workflows for the planned Ebook Agent Builder.
+1. Complete the three independent review tracks in [`books/review/independent-review-plan.md`](books/review/independent-review-plan.md): technical/evidence, editorial/reader/copy, and publication/CI/release review.
+2. Apply targeted corrections from review findings; keep the publication architecture frozen and avoid another broad migration.
+3. Revalidate pinned project claims and Volume III product status/links before each publication; close publication-quality gaps including EPUBCheck and visual PDF/EPUB inspection.
+4. Turn the repeatable research, claim-tracking, chapter, and build conventions into explicit workflows for the planned Ebook Agent Builder once independent review is complete.
 
 ---
 

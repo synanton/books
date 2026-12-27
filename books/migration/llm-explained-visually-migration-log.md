@@ -102,6 +102,10 @@ docs/books/llm-explained-visually/  →  books/companions/llm-explained-visually
 
 Recorded result JSON files (`tokenizer_experiment_results.json`, `attention_head_experiment_results.json`, `multimodal_token_budget_results.json`) retain original historical command/manifest path literals (where present) as provenance; this is recorded in `PROVENANCE.json`. No equations, technical claims, model/library versions, figure captions, citations, or appendices were changed.
 
+## Post-migration editorial update
+
+After migration, the companion preface/author attribution was aligned with Volumes I–IV: `book.md` now opens with an `About This Companion` preface block (author **Andrei Minin**, contact, series, companion-to-Volumes-I–IV, technical-draft status, edition, build date), and `metadata.yaml` records the series author/contact/rights and publisher. The technical body from `# Part I` onward, figures, equations, references, appendices, and recorded experiment artifacts remain unchanged (source technical-body SHA-256 `77442d81fedf6330b7c919d0db1be40d4c269207d23b33d4534f4bd7047b4098` recorded in `PROVENANCE.json`). Source hashes remain preserved for provenance.
+
 ## Series ownership and duplication boundary
 
 | Topic | Authoritative home |
