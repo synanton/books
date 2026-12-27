@@ -74,7 +74,7 @@ Result: each major concept has one canonical home and secondary mentions stay sc
   - Volume II: 22 chapters, 52,946 words, 168 PDF pages
   - Volume III: 24 chapters, 55,130 words, 195 PDF pages
   - Volume IV: 20 chapters, 71,850 words, 226 PDF pages
-  - LLM Explained Visually: 21 chapters, 16 figures, 14,451 words, 48 PDF pages
+  - LLM Explained Visually: 21 chapters, 16 figures, 14,518 words, 49 PDF pages
 - Publisher validation checks Markdown metadata/links, HTML embedded assets/images, EPUB structure/nav/media, PDF page/text/figure-caption extraction, Graphviz `.dot`↔SVG sync and PDF/PNG rendering, and companion diagrams in Markdown/HTML/EPUB/PDF.
 - Limitation: EPUBCheck is not installed; PDF/EPUB validation is structural/technical, not a guarantee of visual perfection. Independent visual inspection and copy-editing remain required.
 

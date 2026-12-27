@@ -12,22 +12,24 @@
     "source_path": "docs/books/llm-explained-visually/",
     "source_book_sha256": "55d692b6513c4dce2296fa967361e35773c75adcb287fbf0996ad450ef6eb755",
     "source_metadata_sha256": "6af098c08eaa0a463728f85ae2fef237b79a27f4065b592fa20b9d2d9b711452",
-    "source_readme_sha256": "02c2c926438867075cb3bd8de3d6b7ef58a2161a60b7f8f79ae4f620641d7f64"
+    "source_readme_sha256": "02c2c926438867075cb3bd8de3d6b7ef58a2161a60b7f8f79ae4f620641d7f64",
+    "technical_body_sha256": "77442d81fedf6330b7c919d0db1be40d4c269207d23b33d4534f4bd7047b4098"
   },
   "canonical": {
-    "book_sha256": "aab3c9944faa356d77d30c8073f04272c324d885b2eee833148dda1c26c8e3b4",
-    "metadata_sha256": "6af098c08eaa0a463728f85ae2fef237b79a27f4065b592fa20b9d2d9b711452",
-    "readme_sha256": "f90be816fbb01e274ac5a56f3a6f676d994c7df4e015d67f9ea7763638dac1d0",
-    "editorial_contract_sha256": "6618704b7c9192a1625395d708c27e99a1308a0591f0bb2bb6664630004ed0f0"
+    "book_sha256": "1a7fe1bdc3f6a33e55e255e0b8fa4a02a2f391547cb3e6371aceba7e67092632",
+    "metadata_sha256": "44a5654e2627140a816f75e31cf9075555a0375c98cd8b5bc9e83aeaf440f8e3",
+    "readme_sha256": "92481d040ed7754d8ec8d6227a29b0d5e796280a1330c6d0dbd47a6b68c9ae8f",
+    "editorial_contract_sha256": "efeed9eb3a01a70ab8886db8486667561586e04bc6d1de2f4d3aaae2fbb71fd3"
   },
   "migration_disposition": {
     "manuscript": "MIGRATED — book.md copied; only repository path literals rewritten from docs/books/llm-explained-visually/ to books/companions/llm-explained-visually/",
-    "metadata": "MIGRATED — metadata.yaml copied unchanged",
+    "metadata": "MIGRATED then editorially updated — author aligned to Andrei Minin with series contact/rights/attribution; source metadata hash preserved in provenance",
     "assets": "MIGRATED — all Graphviz .dot sources and committed .svg diagrams copied",
     "experiments": "MIGRATED — scripts, corpus, requirements, README and recorded result JSON copied; path literals in scripts/README updated; recorded result JSON kept unchanged",
-    "readme": "REWRITTEN for canonical books-repository location/build/editorial contract links",
+    "readme": "REWRITTEN for canonical books-repository location/build/editorial contract links; later updated for series author attribution",
     "editorial_contract": "NEW — independent companion editorial contract inheriting series evidence/source/status rules",
-    "technical_content": "PRESERVED — chapters, figures, captions, equations, references, appendices, claims and citations unchanged by migration"
+    "technical_content": "PRESERVED — chapters, figures, captions, equations, references, appendices, claims and citations unchanged; only preface/author attribution updated post-migration",
+    "book": "MIGRATED then editorially updated — technical body preserved; preface/author attribution aligned with series (Andrei Minin, series/contact/status/build-date block)"
   },
   "path_rewrites": [
     {
@@ -46,107 +48,107 @@
     {
       "number": 1,
       "title": "The Yard as a Model of a Computing System",
-      "line": 38
+      "line": 43
     },
     {
       "number": 2,
       "title": "How Tokens Are Created: From Text to Vocabulary",
-      "line": 73
+      "line": 78
     },
     {
       "number": 3,
       "title": "Embeddings and Positional Information",
-      "line": 351
+      "line": 356
     },
     {
       "number": 4,
       "title": "One Transformer Block: The Route Through the Yard",
-      "line": 394
+      "line": 399
     },
     {
       "number": 5,
       "title": "Attention: How Railcars Find Each Other",
-      "line": 424
+      "line": 429
     },
     {
       "number": 6,
       "title": "QKV and Multi-Head Attention",
-      "line": 481
+      "line": 486
     },
     {
       "number": 7,
       "title": "Causal Masking and One-Token-at-a-Time Generation",
-      "line": 515
+      "line": 520
     },
     {
       "number": 8,
       "title": "KV Cache, MQA and GQA",
-      "line": 558
+      "line": 563
     },
     {
       "number": 9,
       "title": "FlashAttention, PagedAttention and Memory Management",
-      "line": 638
+      "line": 643
     },
     {
       "number": 10,
       "title": "FFN, Residual Connections and LayerNorm",
-      "line": 669
+      "line": 674
     },
     {
       "number": 11,
       "title": "Measuring Computational Cost",
-      "line": 725
+      "line": 730
     },
     {
       "number": 12,
       "title": "Quantization and Pruning",
-      "line": 765
+      "line": 770
     },
     {
       "number": 13,
       "title": "Knowledge Distillation",
-      "line": 824
+      "line": 829
     },
     {
       "number": 14,
       "title": "Fine-Tuning, LoRA and QLoRA",
-      "line": 882
+      "line": 887
     },
     {
       "number": 15,
       "title": "How Attention Heads Develop Specialization",
-      "line": 924
+      "line": 929
     },
     {
       "number": 16,
       "title": "Detecting and Measuring Head Specialization",
-      "line": 1059
+      "line": 1064
     },
     {
       "number": 17,
       "title": "Domain Adaptation and SLM Design",
-      "line": 1142
+      "line": 1147
     },
     {
       "number": 18,
       "title": "Full Document Processing Cycle: The Whole Yard",
-      "line": 1185
+      "line": 1190
     },
     {
       "number": 19,
       "title": "Quality Evaluation, Risks and Reproducibility",
-      "line": 1224
+      "line": 1229
     },
     {
       "number": 20,
       "title": "Architecture Practicum: Choose and Train an SLM",
-      "line": 1283
+      "line": 1288
     },
     {
       "number": 21,
       "title": "Glossary and Further Reading",
-      "line": 1363
+      "line": 1368
     }
   ],
   "figure_inventory": [
@@ -155,112 +157,112 @@
       "caption": "BPE vocabulary construction: frequent adjacent units are merged iteratively",
       "svg": "assets/diagrams/bpe-vocab.svg",
       "dot": "assets/diagrams/bpe-vocab.dot",
-      "line": 147
+      "line": 152
     },
     {
       "id": "fig-token-to-embedding",
       "caption": "Text-to-embedding pipeline: text becomes tokens, token IDs, and embedding vectors",
       "svg": "assets/diagrams/token-to-embedding.svg",
       "dot": "assets/diagrams/token-to-embedding.dot",
-      "line": 175
+      "line": 180
     },
     {
       "id": "fig-tokenization-across-domains",
       "caption": "Tokenization across domains: English words, compounds, identifiers, numbers, and OCR noise fragment differently",
       "svg": "assets/diagrams/tokenization-across-domains.svg",
       "dot": "assets/diagrams/tokenization-across-domains.dot",
-      "line": 192
+      "line": 197
     },
     {
       "id": "fig-tokenizer-efficiency",
       "caption": "Tokenizer efficiency comparison: the same excerpt can produce different sequence lengths under different tokenizers",
       "svg": "assets/diagrams/tokenizer-efficiency.svg",
       "dot": "assets/diagrams/tokenizer-efficiency.dot",
-      "line": 208
+      "line": 213
     },
     {
       "id": "fig-modalities-representations",
       "caption": "From modalities to model representations: text, image, audio, and video are encoded and projected into a shared representation space",
       "svg": "assets/diagrams/modalities-to-representations.svg",
       "dot": "assets/diagrams/modalities-to-representations.dot",
-      "line": 290
+      "line": 295
     },
     {
       "id": "fig-image-patches",
       "caption": "Image patches and visual embeddings: patches are flattened, projected, and added to the visual token sequence",
       "svg": "assets/diagrams/image-patches.svg",
       "dot": "assets/diagrams/image-patches.dot",
-      "line": 296
+      "line": 301
     },
     {
       "id": "fig-interleaved-multimodal",
       "caption": "Interleaved multimodal sequence: text tokens mixed with image/audio markers and non-text representation blocks",
       "svg": "assets/diagrams/interleaved-multimodal.svg",
       "dot": "assets/diagrams/interleaved-multimodal.dot",
-      "line": 316
+      "line": 321
     },
     {
       "id": "fig-transformer-block",
       "caption": "Decoder-only Transformer block: attention, normalization, feed-forward network, and residual paths",
       "svg": "assets/diagrams/transformer-block.svg",
       "dot": "assets/diagrams/transformer-block.dot",
-      "line": 400
+      "line": 405
     },
     {
       "id": "fig-attention-qkv",
       "caption": "Paths from token representations through the Q, K, and V projections to scaled dot-product attention",
       "svg": "assets/diagrams/attention-qkv.svg",
       "dot": "assets/diagrams/attention-qkv.dot",
-      "line": 436
+      "line": 441
     },
     {
       "id": "fig-kv-cache",
       "caption": "KV Cache growth during prefill and autoregressive decode steps",
       "svg": "assets/diagrams/kv-cache.svg",
       "dot": "assets/diagrams/kv-cache.dot",
-      "line": 564
+      "line": 569
     },
     {
       "id": "fig-mha-mqa-gqa",
       "caption": "Attention-head sharing in MHA, GQA, and MQA",
       "svg": "assets/diagrams/mha-mqa-gqa.svg",
       "dot": "assets/diagrams/mha-mqa-gqa.dot",
-      "line": 626
+      "line": 631
     },
     {
       "id": "fig-initially-uncommitted-heads",
       "caption": "Initially uncommitted heads: projection matrices start with random weights and no predefined semantic roles",
       "svg": "assets/diagrams/initially-uncommitted-heads.svg",
       "dot": "assets/diagrams/initially-uncommitted-heads.dot",
-      "line": 940
+      "line": 945
     },
     {
       "id": "fig-specialization-learning",
       "caption": "Specialization through learning: training examples, forward pass, prediction error, gradients, and updated attention patterns",
       "svg": "assets/diagrams/specialization-learning.svg",
       "dot": "assets/diagrams/specialization-learning.dot",
-      "line": 953
+      "line": 958
     },
     {
       "id": "fig-emergent-attention-patterns",
       "caption": "Emergent attention patterns: a sentence with illustrative local, syntactic, negation, and semantic attention links",
       "svg": "assets/diagrams/emergent-attention-patterns.svg",
       "dot": "assets/diagrams/emergent-attention-patterns.dot",
-      "line": 985
+      "line": 990
     },
     {
       "id": "fig-heads-cooperation",
       "caption": "Cooperation between heads: head outputs are concatenated, projected through W_O, and added to the residual stream",
       "svg": "assets/diagrams/heads-cooperation.svg",
       "dot": "assets/diagrams/heads-cooperation.dot",
-      "line": 1003
+      "line": 1008
     },
     {
       "id": "fig-document-pipeline",
       "caption": "Document processing pipeline from ingestion through parsing, chunking, retrieval, SLM inference, validation, and the human/policy gate",
       "svg": "assets/diagrams/document-pipeline.svg",
       "dot": "assets/diagrams/document-pipeline.dot",
-      "line": 1166
+      "line": 1171
     }
   ],
   "reference_inventory": {
@@ -459,7 +461,7 @@
     {
       "path": "README.md",
       "source_sha256": "02c2c926438867075cb3bd8de3d6b7ef58a2161a60b7f8f79ae4f620641d7f64",
-      "canonical_sha256": "f90be816fbb01e274ac5a56f3a6f676d994c7df4e015d67f9ea7763638dac1d0",
+      "canonical_sha256": "92481d040ed7754d8ec8d6227a29b0d5e796280a1330c6d0dbd47a6b68c9ae8f",
       "changed_in_migration": true
     },
     {
@@ -657,7 +659,7 @@
     {
       "path": "book.md",
       "source_sha256": "55d692b6513c4dce2296fa967361e35773c75adcb287fbf0996ad450ef6eb755",
-      "canonical_sha256": "aab3c9944faa356d77d30c8073f04272c324d885b2eee833148dda1c26c8e3b4",
+      "canonical_sha256": "1a7fe1bdc3f6a33e55e255e0b8fa4a02a2f391547cb3e6371aceba7e67092632",
       "changed_in_migration": true
     },
     {
@@ -771,8 +773,21 @@
     {
       "path": "metadata.yaml",
       "source_sha256": "6af098c08eaa0a463728f85ae2fef237b79a27f4065b592fa20b9d2d9b711452",
-      "canonical_sha256": "6af098c08eaa0a463728f85ae2fef237b79a27f4065b592fa20b9d2d9b711452",
-      "changed_in_migration": false
+      "canonical_sha256": "44a5654e2627140a816f75e31cf9075555a0375c98cd8b5bc9e83aeaf440f8e3",
+      "changed_in_migration": true
+    }
+  ],
+  "post_migration_editorial_updates": [
+    {
+      "date": "2026-12-27",
+      "description": "Aligned companion preface/author attribution with Volumes I–IV: replaced Ontony Research with series author Andrei Minin, added contact/series/publication/status/edition/build-date preface block, and updated metadata author/contact/rights/publisher.",
+      "files": [
+        "book.md",
+        "metadata.yaml",
+        "README.md"
+      ],
+      "technical_body_preserved": true,
+      "source_technical_body_sha256": "77442d81fedf6330b7c919d0db1be40d4c269207d23b33d4534f4bd7047b4098"
     }
   ]
 }

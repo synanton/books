@@ -1,11 +1,16 @@
-# LLM Explained Visually
-## From Tokens to Specialized Small Language Models
+# About This Companion {#about}
 
-**How Transformers, attention, memory, and compact-model training work — using an automated railway sorting yard as the running example**
+**Author:** Andrei Minin  
+**Contact:** [aminin@synanton.org](mailto:aminin@synanton.org)  
+**Series:** Ontology and Knowledge Graph Engineering in Practice  
+**Publication:** Companion to Volumes I–IV  
+**Status:** Technical draft  
+**Edition:** 0.5 · 27 December 2026  
+**Build date:** 2026-12-27
 
-Author: Ontony Research  
-Edition: 0.5 · 27 December 2026  
-Status: technical learning manuscript
+A visual explanation of text and multimodal tokenization, Transformer architecture, QKV, attention, KV Cache, MQA/GQA, optimization, attention-head specialization, distillation, pruning, and fine-tuning of specialized SLMs through a railway sorting-yard analogy.
+
+This edition is a technical draft. It is not a substitute for the cited standards, project documentation, or human review. Source and implementation claims retain the evidence labels used in the chapters.
 
 ---
 

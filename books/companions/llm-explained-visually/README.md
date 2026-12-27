@@ -5,7 +5,7 @@
 ## Contents
 
 - `book.md` — complete English-language manuscript (preserved from the source edition; only repository path literals updated during migration).
-- `metadata.yaml` — preserved publication metadata.
+- `metadata.yaml` — publication metadata aligned with the series author/preface (source migration metadata/provenance remains recorded in `PROVENANCE.json`).
 - `editorial-contract.md` — companion ownership, inherited series evidence/source rules, versioning, and change control.
 - `PROVENANCE.json` — source revision/blob hashes, chapter/figure/reference inventories, path-rewrite record, and experiment inventory.
 - `assets/diagrams/` — Graphviz sources (`.dot`) and generated SVG diagrams (`.svg`) used by the manuscript.

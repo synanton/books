@@ -1,11 +1,12 @@
 ---
 title: "LLM Explained Visually"
 subtitle: "From Tokens to Specialized Small Language Models"
-author: "Ontony Research"
+author: "Andrei Minin"
+email: "aminin@synanton.org"
 date: "2026-12-27"
-lang: en-US
-rights: "Draft manuscript. Ontony text is Apache-2.0. Third-party materials retain their own licenses."
-publisher: "Ontony"
+lang: en
+rights: "Technical draft. Cited standards and source materials retain their respective rights. Companion source material migrated from Ontony remains Apache-2.0 per the source metadata."
+publisher: "Andrei Minin"
 description: "A visual explanation of text and multimodal tokenization, Transformer architecture, QKV, attention, KV Cache, MQA/GQA, optimization, attention-head specialization, distillation, pruning, and fine-tuning of specialized SLMs through a railway sorting-yard analogy."
 keywords:
   - LLM
