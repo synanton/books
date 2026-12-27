@@ -1,0 +1,778 @@
+{
+  "companion_id": "llm-explained-visually",
+  "title": "LLM Explained Visually",
+  "subtitle": "From Tokens to Specialized Small Language Models",
+  "canonical_location": "books/companions/llm-explained-visually/",
+  "source": {
+    "repository": "synanton/ontony",
+    "branch": "book/llm-explained-visually",
+    "remote_branch": "origin/book/llm-explained-visually",
+    "revision": "e0e83197c6e4b021e7d43584d152d813fb4c1b4d",
+    "revision_subject": "Clarify multimodal architecture and attention pathways",
+    "source_path": "docs/books/llm-explained-visually/",
+    "source_book_sha256": "55d692b6513c4dce2296fa967361e35773c75adcb287fbf0996ad450ef6eb755",
+    "source_metadata_sha256": "6af098c08eaa0a463728f85ae2fef237b79a27f4065b592fa20b9d2d9b711452",
+    "source_readme_sha256": "02c2c926438867075cb3bd8de3d6b7ef58a2161a60b7f8f79ae4f620641d7f64"
+  },
+  "canonical": {
+    "book_sha256": "aab3c9944faa356d77d30c8073f04272c324d885b2eee833148dda1c26c8e3b4",
+    "metadata_sha256": "6af098c08eaa0a463728f85ae2fef237b79a27f4065b592fa20b9d2d9b711452",
+    "readme_sha256": "f90be816fbb01e274ac5a56f3a6f676d994c7df4e015d67f9ea7763638dac1d0",
+    "editorial_contract_sha256": "aec50c8cdfcced897c2d7f0715a61f022cbe0c2693e160b2b7cbf8b77535ef88"
+  },
+  "migration_disposition": {
+    "manuscript": "MIGRATED — book.md copied; only repository path literals rewritten from docs/books/llm-explained-visually/ to books/companions/llm-explained-visually/",
+    "metadata": "MIGRATED — metadata.yaml copied unchanged",
+    "assets": "MIGRATED — all Graphviz .dot sources and committed .svg diagrams copied",
+    "experiments": "MIGRATED — scripts, corpus, requirements, README and recorded result JSON copied; path literals in scripts/README updated; recorded result JSON kept unchanged",
+    "readme": "REWRITTEN for canonical books-repository location/build/editorial contract links",
+    "editorial_contract": "NEW — independent companion editorial contract inheriting series evidence/source/status rules",
+    "technical_content": "PRESERVED — chapters, figures, captions, equations, references, appendices, claims and citations unchanged by migration"
+  },
+  "path_rewrites": [
+    {
+      "from": "docs/books/llm-explained-visually/",
+      "to": "books/companions/llm-explained-visually/",
+      "files": [
+        "book.md",
+        "experiments/README.md",
+        "experiments/run_tokenizer_experiment.py",
+        "experiments/run_attention_head_experiment.py"
+      ],
+      "scope": "repository path literals only; recorded result JSON files retain original source-path literals as historical provenance"
+    }
+  ],
+  "chapter_inventory": [
+    {
+      "number": 1,
+      "title": "The Yard as a Model of a Computing System",
+      "line": 38
+    },
+    {
+      "number": 2,
+      "title": "How Tokens Are Created: From Text to Vocabulary",
+      "line": 73
+    },
+    {
+      "number": 3,
+      "title": "Embeddings and Positional Information",
+      "line": 351
+    },
+    {
+      "number": 4,
+      "title": "One Transformer Block: The Route Through the Yard",
+      "line": 394
+    },
+    {
+      "number": 5,
+      "title": "Attention: How Railcars Find Each Other",
+      "line": 424
+    },
+    {
+      "number": 6,
+      "title": "QKV and Multi-Head Attention",
+      "line": 481
+    },
+    {
+      "number": 7,
+      "title": "Causal Masking and One-Token-at-a-Time Generation",
+      "line": 515
+    },
+    {
+      "number": 8,
+      "title": "KV Cache, MQA and GQA",
+      "line": 558
+    },
+    {
+      "number": 9,
+      "title": "FlashAttention, PagedAttention and Memory Management",
+      "line": 638
+    },
+    {
+      "number": 10,
+      "title": "FFN, Residual Connections and LayerNorm",
+      "line": 669
+    },
+    {
+      "number": 11,
+      "title": "Measuring Computational Cost",
+      "line": 725
+    },
+    {
+      "number": 12,
+      "title": "Quantization and Pruning",
+      "line": 765
+    },
+    {
+      "number": 13,
+      "title": "Knowledge Distillation",
+      "line": 824
+    },
+    {
+      "number": 14,
+      "title": "Fine-Tuning, LoRA and QLoRA",
+      "line": 882
+    },
+    {
+      "number": 15,
+      "title": "How Attention Heads Develop Specialization",
+      "line": 924
+    },
+    {
+      "number": 16,
+      "title": "Detecting and Measuring Head Specialization",
+      "line": 1059
+    },
+    {
+      "number": 17,
+      "title": "Domain Adaptation and SLM Design",
+      "line": 1142
+    },
+    {
+      "number": 18,
+      "title": "Full Document Processing Cycle: The Whole Yard",
+      "line": 1185
+    },
+    {
+      "number": 19,
+      "title": "Quality Evaluation, Risks and Reproducibility",
+      "line": 1224
+    },
+    {
+      "number": 20,
+      "title": "Architecture Practicum: Choose and Train an SLM",
+      "line": 1283
+    },
+    {
+      "number": 21,
+      "title": "Glossary and Further Reading",
+      "line": 1363
+    }
+  ],
+  "figure_inventory": [
+    {
+      "id": "fig-bpe-vocab",
+      "caption": "BPE vocabulary construction: frequent adjacent units are merged iteratively",
+      "svg": "assets/diagrams/bpe-vocab.svg",
+      "dot": "assets/diagrams/bpe-vocab.dot",
+      "line": 147
+    },
+    {
+      "id": "fig-token-to-embedding",
+      "caption": "Text-to-embedding pipeline: text becomes tokens, token IDs, and embedding vectors",
+      "svg": "assets/diagrams/token-to-embedding.svg",
+      "dot": "assets/diagrams/token-to-embedding.dot",
+      "line": 175
+    },
+    {
+      "id": "fig-tokenization-across-domains",
+      "caption": "Tokenization across domains: English words, compounds, identifiers, numbers, and OCR noise fragment differently",
+      "svg": "assets/diagrams/tokenization-across-domains.svg",
+      "dot": "assets/diagrams/tokenization-across-domains.dot",
+      "line": 192
+    },
+    {
+      "id": "fig-tokenizer-efficiency",
+      "caption": "Tokenizer efficiency comparison: the same excerpt can produce different sequence lengths under different tokenizers",
+      "svg": "assets/diagrams/tokenizer-efficiency.svg",
+      "dot": "assets/diagrams/tokenizer-efficiency.dot",
+      "line": 208
+    },
+    {
+      "id": "fig-modalities-representations",
+      "caption": "From modalities to model representations: text, image, audio, and video are encoded and projected into a shared representation space",
+      "svg": "assets/diagrams/modalities-to-representations.svg",
+      "dot": "assets/diagrams/modalities-to-representations.dot",
+      "line": 290
+    },
+    {
+      "id": "fig-image-patches",
+      "caption": "Image patches and visual embeddings: patches are flattened, projected, and added to the visual token sequence",
+      "svg": "assets/diagrams/image-patches.svg",
+      "dot": "assets/diagrams/image-patches.dot",
+      "line": 296
+    },
+    {
+      "id": "fig-interleaved-multimodal",
+      "caption": "Interleaved multimodal sequence: text tokens mixed with image/audio markers and non-text representation blocks",
+      "svg": "assets/diagrams/interleaved-multimodal.svg",
+      "dot": "assets/diagrams/interleaved-multimodal.dot",
+      "line": 316
+    },
+    {
+      "id": "fig-transformer-block",
+      "caption": "Decoder-only Transformer block: attention, normalization, feed-forward network, and residual paths",
+      "svg": "assets/diagrams/transformer-block.svg",
+      "dot": "assets/diagrams/transformer-block.dot",
+      "line": 400
+    },
+    {
+      "id": "fig-attention-qkv",
+      "caption": "Paths from token representations through the Q, K, and V projections to scaled dot-product attention",
+      "svg": "assets/diagrams/attention-qkv.svg",
+      "dot": "assets/diagrams/attention-qkv.dot",
+      "line": 436
+    },
+    {
+      "id": "fig-kv-cache",
+      "caption": "KV Cache growth during prefill and autoregressive decode steps",
+      "svg": "assets/diagrams/kv-cache.svg",
+      "dot": "assets/diagrams/kv-cache.dot",
+      "line": 564
+    },
+    {
+      "id": "fig-mha-mqa-gqa",
+      "caption": "Attention-head sharing in MHA, GQA, and MQA",
+      "svg": "assets/diagrams/mha-mqa-gqa.svg",
+      "dot": "assets/diagrams/mha-mqa-gqa.dot",
+      "line": 626
+    },
+    {
+      "id": "fig-initially-uncommitted-heads",
+      "caption": "Initially uncommitted heads: projection matrices start with random weights and no predefined semantic roles",
+      "svg": "assets/diagrams/initially-uncommitted-heads.svg",
+      "dot": "assets/diagrams/initially-uncommitted-heads.dot",
+      "line": 940
+    },
+    {
+      "id": "fig-specialization-learning",
+      "caption": "Specialization through learning: training examples, forward pass, prediction error, gradients, and updated attention patterns",
+      "svg": "assets/diagrams/specialization-learning.svg",
+      "dot": "assets/diagrams/specialization-learning.dot",
+      "line": 953
+    },
+    {
+      "id": "fig-emergent-attention-patterns",
+      "caption": "Emergent attention patterns: a sentence with illustrative local, syntactic, negation, and semantic attention links",
+      "svg": "assets/diagrams/emergent-attention-patterns.svg",
+      "dot": "assets/diagrams/emergent-attention-patterns.dot",
+      "line": 985
+    },
+    {
+      "id": "fig-heads-cooperation",
+      "caption": "Cooperation between heads: head outputs are concatenated, projected through W_O, and added to the residual stream",
+      "svg": "assets/diagrams/heads-cooperation.svg",
+      "dot": "assets/diagrams/heads-cooperation.dot",
+      "line": 1003
+    },
+    {
+      "id": "fig-document-pipeline",
+      "caption": "Document processing pipeline from ingestion through parsing, chunking, retrieval, SLM inference, validation, and the human/policy gate",
+      "svg": "assets/diagrams/document-pipeline.svg",
+      "dot": "assets/diagrams/document-pipeline.dot",
+      "line": 1166
+    }
+  ],
+  "reference_inventory": {
+    "recommended_primary_sources": [
+      {
+        "number": 1,
+        "citation": "Vaswani et al. (2017), *Attention Is All You Need*.",
+        "url": "https://arxiv.org/abs/1706.03762"
+      },
+      {
+        "number": 2,
+        "citation": "Shazeer (2019), *Fast Transformer Decoding: One Write-Head is All You Need*.",
+        "url": "https://arxiv.org/abs/1911.02150"
+      },
+      {
+        "number": 3,
+        "citation": "Ainslie et al. (2023), *GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints*.",
+        "url": "https://arxiv.org/abs/2305.13245"
+      },
+      {
+        "number": 4,
+        "citation": "Dao et al. (2022), *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness*.",
+        "url": "https://arxiv.org/abs/2205.14135"
+      },
+      {
+        "number": 5,
+        "citation": "Dao (2023), *FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning*.",
+        "url": "https://arxiv.org/abs/2307.08691"
+      },
+      {
+        "number": 6,
+        "citation": "Kwon et al. (2023), *Efficient Memory Management for Large Language Model Serving with PagedAttention*.",
+        "url": "https://arxiv.org/abs/2309.06180"
+      },
+      {
+        "number": 7,
+        "citation": "Hinton, Vinyals, Dean (2015), *Distilling the Knowledge in a Neural Network*.",
+        "url": "https://arxiv.org/abs/1503.02531"
+      },
+      {
+        "number": 8,
+        "citation": "Hu et al. (2021), *LoRA: Low-Rank Adaptation of Large Language Models*.",
+        "url": "https://arxiv.org/abs/2106.09685"
+      },
+      {
+        "number": 9,
+        "citation": "Dettmers et al. (2023), *QLoRA: Efficient Finetuning of Quantized LLMs*.",
+        "url": "https://arxiv.org/abs/2305.14314"
+      },
+      {
+        "number": 10,
+        "citation": "Frantar et al. (2023), *GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers*.",
+        "url": "https://arxiv.org/abs/2210.17323"
+      },
+      {
+        "number": 11,
+        "citation": "Lin et al. (2024), *AWQ: Activation-aware Weight Quantization for On-Device LLM Compression and Acceleration*.",
+        "url": "https://arxiv.org/abs/2306.00978"
+      },
+      {
+        "number": 12,
+        "citation": "Michel et al. (2019), *Are Sixteen Heads Really Better than One?*",
+        "url": "https://arxiv.org/abs/1905.10650"
+      },
+      {
+        "number": 13,
+        "citation": "Voita et al. (2019), *Analyzing Multi-Head Self-Attention: Specialized Heads Do the Heavy Lifting, the Rest Can Be Pruned*.",
+        "url": "https://arxiv.org/abs/1905.09418"
+      },
+      {
+        "number": 14,
+        "citation": "Frantar and Alistarh (2023), *SparseGPT: Massive Language Models Can Be Accurately Pruned in One-Shot*.",
+        "url": "https://arxiv.org/abs/2301.00774"
+      },
+      {
+        "number": 15,
+        "citation": "Dettmers et al. (2022), *LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale*.",
+        "url": "https://arxiv.org/abs/2208.07339"
+      },
+      {
+        "number": 16,
+        "citation": "Sennrich, Haddow, Birch (2016), *Neural Machine Translation of Rare Words with Subword Units*.",
+        "url": "https://arxiv.org/abs/1508.07909"
+      },
+      {
+        "number": 17,
+        "citation": "Wu et al. (2016), *Google's Neural Machine Translation System: Bridging the Gap between Human and Machine Translation*.",
+        "url": "https://arxiv.org/abs/1609.08144"
+      },
+      {
+        "number": 18,
+        "citation": "Kudo (2018), *Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates*.",
+        "url": "https://arxiv.org/abs/1804.10959"
+      },
+      {
+        "number": 19,
+        "citation": "Kudo and Richardson (2018), *SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing*.",
+        "url": "https://arxiv.org/abs/1808.06226"
+      },
+      {
+        "number": 20,
+        "citation": "Olsson et al. (2022), *In-context Learning and Induction Heads*.",
+        "url": "https://arxiv.org/abs/2209.11895"
+      },
+      {
+        "number": 21,
+        "citation": "Jain and Wallace (2019), *Attention is not Explanation*.",
+        "url": "https://arxiv.org/abs/1902.10186"
+      },
+      {
+        "number": 22,
+        "citation": "Elhage et al. (2021), *A Mathematical Framework for Transformer Circuits*.",
+        "url": "https://transformer-circuits.pub/2021/framework/index.html"
+      },
+      {
+        "number": 23,
+        "citation": "Dosovitskiy et al. (2021), *An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale*.",
+        "url": "https://arxiv.org/abs/2010.11929"
+      },
+      {
+        "number": 24,
+        "citation": "Alayrac et al. (2022), *Flamingo: a Visual Language Model for Few-Shot Learning*.",
+        "url": "https://arxiv.org/abs/2204.14198"
+      },
+      {
+        "number": 25,
+        "citation": "Qwen Team (2025), *Qwen2.5-Omni Technical Report*.",
+        "url": "https://arxiv.org/abs/2503.20215"
+      },
+      {
+        "number": 26,
+        "citation": "OpenAI (2024), *GPT-4o System Card*.",
+        "url": "https://arxiv.org/abs/2410.21276"
+      },
+      {
+        "number": 27,
+        "citation": "Gemini Team (2023), *Gemini: A Family of Highly Capable Multimodal Models*.",
+        "url": "https://arxiv.org/abs/2312.11805"
+      },
+      {
+        "number": 28,
+        "citation": "Gemini Team (2024), *Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context*.",
+        "url": "https://arxiv.org/abs/2403.05530"
+      }
+    ],
+    "primary_source_count": 28,
+    "useful_documentation": [
+      {
+        "name": "The Illustrated Transformer",
+        "url": "https://jalammar.github.io/illustrated-transformer/"
+      },
+      {
+        "name": "Hugging Face Tokenizers",
+        "url": "https://huggingface.co/docs/tokenizers"
+      },
+      {
+        "name": "Hugging Face Transformers",
+        "url": "https://huggingface.co/docs/transformers"
+      },
+      {
+        "name": "PEFT",
+        "url": "https://huggingface.co/docs/peft"
+      },
+      {
+        "name": "bitsandbytes",
+        "url": "https://huggingface.co/docs/bitsandbytes"
+      },
+      {
+        "name": "vLLM",
+        "url": "https://docs.vllm.ai/"
+      }
+    ],
+    "documentation_count": 6
+  },
+  "experiments": {
+    "status": "recorded results from source; not executed by the books publisher build",
+    "tokenizer_comparison": {
+      "script": "experiments/run_tokenizer_experiment.py",
+      "corpus_manifest": "experiments/corpus/manifest.json",
+      "results": "experiments/tokenizer_experiment_results.json",
+      "result_status": "recorded-result"
+    },
+    "attention_head_probes": {
+      "script": "experiments/run_attention_head_experiment.py",
+      "results": "experiments/attention_head_experiment_results.json",
+      "result_status": "recorded-result"
+    },
+    "multimodal_token_budget": {
+      "script": "experiments/run_multimodal_token_budget.py",
+      "results": "experiments/multimodal_token_budget_results.json",
+      "result_status": "deterministic-parameterized-calculation"
+    },
+    "notes": "Recorded JSON result files preserve original provenance/path literals; do not silently replace model/library versions or recorded outputs."
+  },
+  "migrated_source_files": [
+    {
+      "path": "README.md",
+      "source_sha256": "02c2c926438867075cb3bd8de3d6b7ef58a2161a60b7f8f79ae4f620641d7f64",
+      "canonical_sha256": "f90be816fbb01e274ac5a56f3a6f676d994c7df4e015d67f9ea7763638dac1d0",
+      "changed_in_migration": true
+    },
+    {
+      "path": "assets/diagrams/attention-qkv.dot",
+      "source_sha256": "bee76d2f84bf19b439e706f4c60e3fb8a0bc6918b81b019e120eeff451c8e4e3",
+      "canonical_sha256": "bee76d2f84bf19b439e706f4c60e3fb8a0bc6918b81b019e120eeff451c8e4e3",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/attention-qkv.svg",
+      "source_sha256": "ba965db6def70081c96d0bf343a7acfa257fd77296ce9e4981f6f0cbcbe4cb32",
+      "canonical_sha256": "ba965db6def70081c96d0bf343a7acfa257fd77296ce9e4981f6f0cbcbe4cb32",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/bpe-vocab.dot",
+      "source_sha256": "d4d118ecb88a36ebcfb0c3cfc58bd8d9b3a703a6b5d9caaaa90bda7c8266d8b6",
+      "canonical_sha256": "d4d118ecb88a36ebcfb0c3cfc58bd8d9b3a703a6b5d9caaaa90bda7c8266d8b6",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/bpe-vocab.svg",
+      "source_sha256": "28be1bff476aaa4164c67ae9fa8348e97de4b8bcf7941c4327496f3154f12937",
+      "canonical_sha256": "28be1bff476aaa4164c67ae9fa8348e97de4b8bcf7941c4327496f3154f12937",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/document-pipeline.dot",
+      "source_sha256": "e8d3148b3caadce6ea32a97149dc046184d981113728a301c86cd3ee86afc2ed",
+      "canonical_sha256": "e8d3148b3caadce6ea32a97149dc046184d981113728a301c86cd3ee86afc2ed",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/document-pipeline.svg",
+      "source_sha256": "914015db0fa18c1616fa3f3795fa585be242b26010fac749c9458d19410eb802",
+      "canonical_sha256": "914015db0fa18c1616fa3f3795fa585be242b26010fac749c9458d19410eb802",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/emergent-attention-patterns.dot",
+      "source_sha256": "ea9d257de86ed87795abc1b7d47366149ee5fe131c3f56dcedc78ca86f19e7af",
+      "canonical_sha256": "ea9d257de86ed87795abc1b7d47366149ee5fe131c3f56dcedc78ca86f19e7af",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/emergent-attention-patterns.svg",
+      "source_sha256": "87b76f1badc57e6144fad27f9957eec90e7d213e17f0207349dc858bde0f4d17",
+      "canonical_sha256": "87b76f1badc57e6144fad27f9957eec90e7d213e17f0207349dc858bde0f4d17",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/heads-cooperation.dot",
+      "source_sha256": "f7a11c9b4daaa7d1a6c676d1918eb9073321ed90c7f4a123a285ff9ea40a87ab",
+      "canonical_sha256": "f7a11c9b4daaa7d1a6c676d1918eb9073321ed90c7f4a123a285ff9ea40a87ab",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/heads-cooperation.svg",
+      "source_sha256": "233dc5d0862adc17d08740364cbcc7a0e848d17a384c425a7225108e16e9514b",
+      "canonical_sha256": "233dc5d0862adc17d08740364cbcc7a0e848d17a384c425a7225108e16e9514b",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/image-patches.dot",
+      "source_sha256": "50261b352b6db667e27b04bc2a720513d312b825b539b1b3fad7b25c2aa1553f",
+      "canonical_sha256": "50261b352b6db667e27b04bc2a720513d312b825b539b1b3fad7b25c2aa1553f",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/image-patches.svg",
+      "source_sha256": "044dee7a65ae471f637536b90213c7ca3203a29b46f4d0aae038f991174729f9",
+      "canonical_sha256": "044dee7a65ae471f637536b90213c7ca3203a29b46f4d0aae038f991174729f9",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/initially-uncommitted-heads.dot",
+      "source_sha256": "c3c97ba138775c0006842e9e6e99f38de75e44e941a5b128fc7a8c3149702610",
+      "canonical_sha256": "c3c97ba138775c0006842e9e6e99f38de75e44e941a5b128fc7a8c3149702610",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/initially-uncommitted-heads.svg",
+      "source_sha256": "bd3130dd6aabaca54e20da96a3407e4e21e7b08f0cb513d6703f995219168bbb",
+      "canonical_sha256": "bd3130dd6aabaca54e20da96a3407e4e21e7b08f0cb513d6703f995219168bbb",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/interleaved-multimodal.dot",
+      "source_sha256": "1c5e3f509e27ac8cde19fe933c489ec536d3d5d185bb45f111ed93752d291c06",
+      "canonical_sha256": "1c5e3f509e27ac8cde19fe933c489ec536d3d5d185bb45f111ed93752d291c06",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/interleaved-multimodal.svg",
+      "source_sha256": "d7bab5eeeda6c70ee14d690da94cdad32336ef9fcd53eb85af72d4d09b567c64",
+      "canonical_sha256": "d7bab5eeeda6c70ee14d690da94cdad32336ef9fcd53eb85af72d4d09b567c64",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/kv-cache.dot",
+      "source_sha256": "a59d6419f57901846cf6fd17bea8e105a8784132034ba50dc783ab8f21519550",
+      "canonical_sha256": "a59d6419f57901846cf6fd17bea8e105a8784132034ba50dc783ab8f21519550",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/kv-cache.svg",
+      "source_sha256": "88ec02ad2497ddad6e7cba8f1a7750823471271bc73142b330a28d52b3f2de09",
+      "canonical_sha256": "88ec02ad2497ddad6e7cba8f1a7750823471271bc73142b330a28d52b3f2de09",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/mha-mqa-gqa.dot",
+      "source_sha256": "6ac9eaaeaab721900872a84bfd1daa03c6b7acfcf527384bb31012c76c6a0f89",
+      "canonical_sha256": "6ac9eaaeaab721900872a84bfd1daa03c6b7acfcf527384bb31012c76c6a0f89",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/mha-mqa-gqa.svg",
+      "source_sha256": "90da8fa542b96ae7b5e601994406036d396b29f009f7daf1b3dd980325a1a5fe",
+      "canonical_sha256": "90da8fa542b96ae7b5e601994406036d396b29f009f7daf1b3dd980325a1a5fe",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/modalities-to-representations.dot",
+      "source_sha256": "3fc64d18926f7ab6e75b5f1857956abb51f8737603647be6873471118440c0b1",
+      "canonical_sha256": "3fc64d18926f7ab6e75b5f1857956abb51f8737603647be6873471118440c0b1",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/modalities-to-representations.svg",
+      "source_sha256": "453d84077d1a1a183d8a37f77243b5d108d09f14e90b7bb10011eef675cdc03a",
+      "canonical_sha256": "453d84077d1a1a183d8a37f77243b5d108d09f14e90b7bb10011eef675cdc03a",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/specialization-learning.dot",
+      "source_sha256": "e3dab500b92b710ef4ef5e4b641a16124cb8ef367d405d214d39cb725da71c89",
+      "canonical_sha256": "e3dab500b92b710ef4ef5e4b641a16124cb8ef367d405d214d39cb725da71c89",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/specialization-learning.svg",
+      "source_sha256": "8bedd63f065ae563f1ec74eaa522e04ec527e602c4c447a9be0c1f1299266ccb",
+      "canonical_sha256": "8bedd63f065ae563f1ec74eaa522e04ec527e602c4c447a9be0c1f1299266ccb",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/token-to-embedding.dot",
+      "source_sha256": "2d0c5556e72c1d43e79cc72d983b5c9d688e1444ae1164c58d26daa05ac4ded3",
+      "canonical_sha256": "2d0c5556e72c1d43e79cc72d983b5c9d688e1444ae1164c58d26daa05ac4ded3",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/token-to-embedding.svg",
+      "source_sha256": "8aaf6f164f271366cd81775755553b2d13e72756978c8c4a5e6e0278dec51a88",
+      "canonical_sha256": "8aaf6f164f271366cd81775755553b2d13e72756978c8c4a5e6e0278dec51a88",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/tokenization-across-domains.dot",
+      "source_sha256": "6659eec61dadb92298487613b4e15131ef5563dfa467ca0354661b5d2b1b79bd",
+      "canonical_sha256": "6659eec61dadb92298487613b4e15131ef5563dfa467ca0354661b5d2b1b79bd",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/tokenization-across-domains.svg",
+      "source_sha256": "ca7fc0b1c4c0ff89a52caa79a804fb5dbf5888275e6862ae626c1086a873497a",
+      "canonical_sha256": "ca7fc0b1c4c0ff89a52caa79a804fb5dbf5888275e6862ae626c1086a873497a",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/tokenizer-efficiency.dot",
+      "source_sha256": "4eb495a1aa92f49e420125ffb6a80505a4db68e5626262e87c0c391655ddf923",
+      "canonical_sha256": "4eb495a1aa92f49e420125ffb6a80505a4db68e5626262e87c0c391655ddf923",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/tokenizer-efficiency.svg",
+      "source_sha256": "4b1ee0c0a8120a5ff4d74c531c708dd27ed68cd3ae295040440933ec2721f677",
+      "canonical_sha256": "4b1ee0c0a8120a5ff4d74c531c708dd27ed68cd3ae295040440933ec2721f677",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/transformer-block.dot",
+      "source_sha256": "48b4063f0dfe69b51a639fbbae0617de69b09f6a78d37cb1fa7f24c5df1ea8f8",
+      "canonical_sha256": "48b4063f0dfe69b51a639fbbae0617de69b09f6a78d37cb1fa7f24c5df1ea8f8",
+      "changed_in_migration": false
+    },
+    {
+      "path": "assets/diagrams/transformer-block.svg",
+      "source_sha256": "6a5b52c3e908b7a640514828c542e067ecdd4759e19a2fff14d7acb83e41f601",
+      "canonical_sha256": "6a5b52c3e908b7a640514828c542e067ecdd4759e19a2fff14d7acb83e41f601",
+      "changed_in_migration": false
+    },
+    {
+      "path": "book.md",
+      "source_sha256": "55d692b6513c4dce2296fa967361e35773c75adcb287fbf0996ad450ef6eb755",
+      "canonical_sha256": "aab3c9944faa356d77d30c8073f04272c324d885b2eee833148dda1c26c8e3b4",
+      "changed_in_migration": true
+    },
+    {
+      "path": "experiments/README.md",
+      "source_sha256": "daa03073c8a66f2b2ba4f6a1586b5a5ba5beff9f8204872fa85903feaba8c68f",
+      "canonical_sha256": "c40072bb3258270286da2ca1f319a19fcc0ed53b62579f9340b40f921360561b",
+      "changed_in_migration": true
+    },
+    {
+      "path": "experiments/attention_head_experiment_results.json",
+      "source_sha256": "ac74378ad426ce48705d109f837e492cd8930353abeee5b1f08866235ee8070c",
+      "canonical_sha256": "ac74378ad426ce48705d109f837e492cd8930353abeee5b1f08866235ee8070c",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/corpus/eval/csv_eval.csv",
+      "source_sha256": "826f53f616e4898e635c9fb9161423a84716dccdabfedef6ae038993aad51383",
+      "canonical_sha256": "826f53f616e4898e635c9fb9161423a84716dccdabfedef6ae038993aad51383",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/corpus/eval/multilingual_eval.txt",
+      "source_sha256": "77a91cb7b737d1af9544c17a252896e3dcd84af530c201b53b9dd30ef39aae8c",
+      "canonical_sha256": "77a91cb7b737d1af9544c17a252896e3dcd84af530c201b53b9dd30ef39aae8c",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/corpus/eval/ocr_noisy.txt",
+      "source_sha256": "45988aa754627c4c0662a8bf7e4fc3eae132241bd3a9df31b378fcd9079f1e2c",
+      "canonical_sha256": "45988aa754627c4c0662a8bf7e4fc3eae132241bd3a9df31b378fcd9079f1e2c",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/corpus/eval/policy_eval.txt",
+      "source_sha256": "ae485f1b60c51fb094e9cf76888a8e0d8f36cb1bab92373f8537e29d3e521d05",
+      "canonical_sha256": "ae485f1b60c51fb094e9cf76888a8e0d8f36cb1bab92373f8537e29d3e521d05",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/corpus/eval/registry_eval.json",
+      "source_sha256": "2160c9d003faff03e732caf54c14882a375425feda7b69afa409ac2052c6ce97",
+      "canonical_sha256": "2160c9d003faff03e732caf54c14882a375425feda7b69afa409ac2052c6ce97",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/corpus/manifest.json",
+      "source_sha256": "a15a465c49e8235054923e2645d085cbcb27b96c5d285c51a297f50fef128ad2",
+      "canonical_sha256": "a15a465c49e8235054923e2645d085cbcb27b96c5d285c51a297f50fef128ad2",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/corpus/train/csv_train.csv",
+      "source_sha256": "834bae825890533b5cb2a40f8bfa731e0b151b19bd5f0714d03903ad3ef53356",
+      "canonical_sha256": "834bae825890533b5cb2a40f8bfa731e0b151b19bd5f0714d03903ad3ef53356",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/corpus/train/identifiers_train.txt",
+      "source_sha256": "de5b609995000cd5b0f23126e938b4f82e79fde16ba7df814e67a0e9e61d545f",
+      "canonical_sha256": "de5b609995000cd5b0f23126e938b4f82e79fde16ba7df814e67a0e9e61d545f",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/corpus/train/policy_train.txt",
+      "source_sha256": "34921bcc7357aa1891e3de8a458498fde4cb8635173bd9083f4ee4ae15224d82",
+      "canonical_sha256": "34921bcc7357aa1891e3de8a458498fde4cb8635173bd9083f4ee4ae15224d82",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/corpus/train/registry_train.json",
+      "source_sha256": "c70349709cad34314812a5666c32c838d132a8c54b5ab925c5196e9e1165bf73",
+      "canonical_sha256": "c70349709cad34314812a5666c32c838d132a8c54b5ab925c5196e9e1165bf73",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/multimodal_token_budget_results.json",
+      "source_sha256": "5ec5b94440bc238686448c4a8ad7310554084e927d269afaf77254067c14a014",
+      "canonical_sha256": "5ec5b94440bc238686448c4a8ad7310554084e927d269afaf77254067c14a014",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/requirements.txt",
+      "source_sha256": "622f76110a78e166e76b62737851101c5efa9cdd4e34e951592e06dfd3482259",
+      "canonical_sha256": "622f76110a78e166e76b62737851101c5efa9cdd4e34e951592e06dfd3482259",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/run_attention_head_experiment.py",
+      "source_sha256": "30808f3260345a2441a2aa11d8b4837834776e85c6cb2a90d87726f13c3fc2fd",
+      "canonical_sha256": "5846006da67a314fce1882a5d5c6b84eae1d59c5388ae2322c82464d9b00f9b9",
+      "changed_in_migration": true
+    },
+    {
+      "path": "experiments/run_multimodal_token_budget.py",
+      "source_sha256": "b3d86b56e9a6e2613f45b1e304793cf4be48b280e45ca1712560b45d4968c01b",
+      "canonical_sha256": "b3d86b56e9a6e2613f45b1e304793cf4be48b280e45ca1712560b45d4968c01b",
+      "changed_in_migration": false
+    },
+    {
+      "path": "experiments/run_tokenizer_experiment.py",
+      "source_sha256": "5980d2c60f97d30ad21578589c9ee7dbc4ec76dbc1d7e4026341f576057f8eeb",
+      "canonical_sha256": "ded7b667834ff9a3599058f286527f8ba9e85b54fb2d977a59becbea1f153d50",
+      "changed_in_migration": true
+    },
+    {
+      "path": "experiments/tokenizer_experiment_results.json",
+      "source_sha256": "9c1df1b865b3cb00780fffd63e1e371d4175fcb535495790431613c77c85c3d8",
+      "canonical_sha256": "9c1df1b865b3cb00780fffd63e1e371d4175fcb535495790431613c77c85c3d8",
+      "changed_in_migration": false
+    },
+    {
+      "path": "metadata.yaml",
+      "source_sha256": "6af098c08eaa0a463728f85ae2fef237b79a27f4065b592fa20b9d2d9b711452",
+      "canonical_sha256": "6af098c08eaa0a463728f85ae2fef237b79a27f4065b592fa20b9d2d9b711452",
+      "changed_in_migration": false
+    }
+  ]
+}

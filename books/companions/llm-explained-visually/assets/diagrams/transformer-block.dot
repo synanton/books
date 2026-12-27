@@ -1,0 +1,18 @@
+digraph transformer_block {
+  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.35, ranksep=0.28];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.3, margin="0.14,0.07"];
+  edge [color="#5b7f99", arrowsize=0.7];
+
+  X [label="Input representations X"];
+  N1 [label="Normalization\n(Pre-LN or Post-LN)"];
+  ATT [label="Self-Attention"];
+  ADD1 [shape=ellipse, fillcolor="#e3eef6", label="+ residual"];
+  N2 [label="Normalization\n(Pre-LN or Post-LN)"];
+  FFN [label="Feed-Forward Network\n(FFN)"];
+  ADD2 [shape=ellipse, fillcolor="#e3eef6", label="+ residual"];
+  Y [label="Output to next layer"];
+
+  X -> N1 -> ATT -> ADD1 -> N2 -> FFN -> ADD2 -> Y;
+  X -> ADD1 [style=dashed, label="skip connection", fontsize=9];
+  ADD1 -> ADD2 [style=dashed, label="skip connection", fontsize=9];
+}

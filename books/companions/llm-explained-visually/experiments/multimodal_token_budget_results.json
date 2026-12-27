@@ -1,0 +1,143 @@
+{
+  "description": "Parameterized representation-budget exercise, separate from the text-tokenizer benchmark. Units are not directly comparable across modalities.",
+  "metrics_are_directly_comparable_across_modalities": false,
+  "versions": {
+    "python": "3.12.3"
+  },
+  "assumptions": {
+    "image": "visual tokens = ceil(height/patch) * ceil(width/patch)",
+    "audio": "encoder tokens = duration_seconds * encoder_token_rate_per_second",
+    "video": "visual tokens = duration_seconds * fps * visual_tokens_per_frame"
+  },
+  "scenarios": [
+    {
+      "modality": "image",
+      "scenario": "image_224_patch16",
+      "assumptions": {
+        "height": 224,
+        "width": 224,
+        "patch_size": 16,
+        "note": "Square non-overlapping patches; optional global/class token and crop aggregation excluded."
+      },
+      "metrics": {
+        "patch_rows": 14,
+        "patch_columns": 14,
+        "visual_tokens": 196
+      }
+    },
+    {
+      "modality": "image",
+      "scenario": "image_448_patch14",
+      "assumptions": {
+        "height": 448,
+        "width": 448,
+        "patch_size": 14,
+        "note": "Square non-overlapping patches; optional global/class token and crop aggregation excluded."
+      },
+      "metrics": {
+        "patch_rows": 32,
+        "patch_columns": 32,
+        "visual_tokens": 1024
+      }
+    },
+    {
+      "modality": "image",
+      "scenario": "image_896_patch14",
+      "assumptions": {
+        "height": 896,
+        "width": 896,
+        "patch_size": 14,
+        "note": "Square non-overlapping patches; optional global/class token and crop aggregation excluded."
+      },
+      "metrics": {
+        "patch_rows": 64,
+        "patch_columns": 64,
+        "visual_tokens": 4096
+      }
+    },
+    {
+      "modality": "audio",
+      "scenario": "audio_1s_rate25",
+      "assumptions": {
+        "duration_seconds": 1.0,
+        "encoder_token_rate_per_second": 25.0,
+        "note": "Illustrative encoder token rate; mel frames, downsampling, and codec tokens differ by model."
+      },
+      "metrics": {
+        "duration_seconds": 1.0,
+        "encoder_tokens": 25.0
+      }
+    },
+    {
+      "modality": "audio",
+      "scenario": "audio_30s_rate25",
+      "assumptions": {
+        "duration_seconds": 30.0,
+        "encoder_token_rate_per_second": 25.0,
+        "note": "Illustrative encoder token rate; mel frames, downsampling, and codec tokens differ by model."
+      },
+      "metrics": {
+        "duration_seconds": 30.0,
+        "encoder_tokens": 750.0
+      }
+    },
+    {
+      "modality": "audio",
+      "scenario": "audio_30s_rate50",
+      "assumptions": {
+        "duration_seconds": 30.0,
+        "encoder_token_rate_per_second": 50.0,
+        "note": "Illustrative encoder token rate; mel frames, downsampling, and codec tokens differ by model."
+      },
+      "metrics": {
+        "duration_seconds": 30.0,
+        "encoder_tokens": 1500.0
+      }
+    },
+    {
+      "modality": "video",
+      "scenario": "video_10s_1fps_196",
+      "assumptions": {
+        "duration_seconds": 10.0,
+        "frames_per_second": 1.0,
+        "visual_tokens_per_frame": 196,
+        "note": "No temporal pooling beyond frame sampling; audio track excluded."
+      },
+      "metrics": {
+        "frames_sampled": 10.0,
+        "visual_tokens": 1960.0,
+        "temporal_coverage_seconds": 10.0
+      }
+    },
+    {
+      "modality": "video",
+      "scenario": "video_10s_2fps_196",
+      "assumptions": {
+        "duration_seconds": 10.0,
+        "frames_per_second": 2.0,
+        "visual_tokens_per_frame": 196,
+        "note": "No temporal pooling beyond frame sampling; audio track excluded."
+      },
+      "metrics": {
+        "frames_sampled": 20.0,
+        "visual_tokens": 3920.0,
+        "temporal_coverage_seconds": 10.0
+      }
+    },
+    {
+      "modality": "video",
+      "scenario": "video_30s_1fps_196",
+      "assumptions": {
+        "duration_seconds": 30.0,
+        "frames_per_second": 1.0,
+        "visual_tokens_per_frame": 196,
+        "note": "No temporal pooling beyond frame sampling; audio track excluded."
+      },
+      "metrics": {
+        "frames_sampled": 30.0,
+        "visual_tokens": 5880.0,
+        "temporal_coverage_seconds": 30.0
+      }
+    }
+  ]
+}

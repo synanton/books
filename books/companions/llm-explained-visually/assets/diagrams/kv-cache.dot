@@ -1,0 +1,12 @@
+digraph kv_cache {
+  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.35, ranksep=0.30];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.3, margin="0.14,0.07"];
+  edge [color="#5b7f99", arrowsize=0.7];
+
+  PREFILL [label="Prefill: prompt tokens 1..T processed in parallel\nKV cache stores K and V for positions 1..T"];
+  STEP1 [label="Decode step 1: token T+1\ncompute new K,V; append to cache"];
+  STEP2 [label="Decode step 2: token T+2\ncompute new K,V; append to cache"];
+  STEP3 [label="Decode step 3: token T+3\ncache grows by one position per step"];
+
+  PREFILL -> STEP1 -> STEP2 -> STEP3;
+}

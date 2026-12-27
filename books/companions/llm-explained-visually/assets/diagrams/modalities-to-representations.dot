@@ -1,0 +1,31 @@
+digraph modalities_to_representations {
+  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.16, ranksep=0.22];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=9, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.2, margin="0.06,0.04"];
+  edge [color="#5b7f99", arrowsize=0.6, fontsize=8];
+
+  TEXT [label="Text"];
+  IMAGE [label="Image"];
+  AUDIO [label="Audio"];
+  VIDEO [label="Video"];
+
+  TEXT_ENC [label="Tokenizer +\nembeddings"];
+  IMAGE_ENC [label="Patches +\nvision encoder"];
+  AUDIO_ENC [label="Frames +\naudio encoder"];
+  VIDEO_ENC [label="Sampling +\nvisual encoder"];
+
+  PROJECT [label="Project each modality into shared width"];
+  UNIFIED [label="Interleaved sequence + markers"];
+  TRANS [label="Shared Transformer context"];
+
+  {rank=same; TEXT; IMAGE; AUDIO; VIDEO;}
+  {rank=same; TEXT_ENC; IMAGE_ENC; AUDIO_ENC; VIDEO_ENC;}
+  TEXT -> TEXT_ENC;
+  IMAGE -> IMAGE_ENC;
+  AUDIO -> AUDIO_ENC;
+  VIDEO -> VIDEO_ENC;
+  TEXT_ENC -> PROJECT;
+  IMAGE_ENC -> PROJECT;
+  AUDIO_ENC -> PROJECT;
+  VIDEO_ENC -> PROJECT;
+  PROJECT -> UNIFIED -> TRANS;
+}

@@ -72,6 +72,10 @@ Volume I remains the standards-first introduction to RDF, RDFS, SKOS, OWL 2, SPA
 
 Use the insurance example as the detailed walkthrough. Use Geography, Genealogy, and technical documentation as shorter portability cases, with explicit differences in vocabulary, relationships, source structure, validation, and evaluation.
 
+## Companion reference: model internals
+
+Volume II owns the Synanton knowledge lifecycle, evidence, authority boundaries, and application workflows. For specialized-model and parallel-model fundamentals—tokenization, Transformer architecture, attention/KV cache, optimization, fine-tuning, distillation, and evaluation mechanics—use the standalone companion [**LLM Explained Visually**](../../companions/llm-explained-visually/book.md) ([editorial contract](../../companions/llm-explained-visually/editorial-contract.md)). The companion and this volume keep distinct ownership: model internals versus governed knowledge application.
+
 ## Evidence convention
 
 “Verified” means an example was executed against a pinned revision with recorded environment and test evidence. “Adapted” means it uses existing components but requires tutorial-specific integration. “Proposed” identifies target behavior that is not yet implemented. “Recorded result” refers to a preserved experiment. Do not equate a closed issue, design contract, or successful component test with an end-to-end production capability.

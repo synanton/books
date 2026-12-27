@@ -85,10 +85,10 @@ jobs:
       - name: Run Volume IV final integration gate
         run: python3 publishers/audit_volume4_integration.py
 
-      - name: Build and validate all four volumes
+      - name: Build and validate all four volumes and companion
         run: python publishers/build_books.py
 
-      - name: Verify four-volume publication contract
+      - name: Verify publication contract (4 volumes + companion)
         run: |
           python3 - <<'PY'
           import json
@@ -113,9 +113,17 @@ jobs:
                 "chapters": 20,
               },
           }
+          expected_companions = {
+              "llm-explained-visually": {
+                  "stem": "llm-explained-visually",
+                  "chapters": 21,
+                  "figures": 16,
+              },
+          }
           formats = {"pdf": "pdf", "epub": "epub", "html": "html", "md": "markdown"}
           assert set(report["volumes"]) == set(expected_volumes), sorted(report["volumes"])
-          assert len(expected_volumes) * len(formats) == 16
+          assert set(report["companions"]) == set(expected_companions), sorted(report["companions"])
+          assert (len(expected_volumes) + len(expected_companions)) * len(formats) == 20
           for volume_id, expected in expected_volumes.items():
               item = report["volumes"][volume_id]
               assert item["chapter_count"] == expected["chapters"], volume_id
@@ -123,9 +131,19 @@ jobs:
                   path = Path(item["files"][report_key]["path"])
                   assert path.name == f"{expected['stem']}.{extension}", path
                   assert path.is_file() and path.stat().st_size > 0, path
+          for companion_id, expected in expected_companions.items():
+              item = report["companions"][companion_id]
+              assert item["chapter_count"] == expected["chapters"], companion_id
+              assert item["diagram_count"] == expected["figures"], companion_id
+              assert item["source_revision"] == "e0e83197c6e4b021e7d43584d152d813fb4c1b4d"
+              assert item["reference_counts"] == {"primary_sources": 28, "documentation": 6}
+              for extension, report_key in formats.items():
+                  path = Path(item["files"][report_key]["path"])
+                  assert path.name == f"{expected['stem']}.{extension}", path
+                  assert path.is_file() and path.stat().st_size > 0, path
           assert report["volumes"]["volume-3-enterprise-context-ecosystem"]["diagram_count"] >= 25
           assert report["product_records"] >= 10
-          print("Verified 16 publication outputs across 4 volumes")
+          print("Verified 20 publication outputs across 4 volumes and companion")
           PY
 
       - name: Upload generated editions and build report

@@ -1,0 +1,1 @@
+{"items":[{"item_id":"class-person","kind":"ontology_class","description":"A person referenced by a genealogy source record.","aliases":["person","people","individual","child","parent"],"ontology_terms":["ontony:Person"]},{"item_id":"role-child-identifier","kind":"column_role","description":"Opaque source identifier for a child in a parent claim."}]}

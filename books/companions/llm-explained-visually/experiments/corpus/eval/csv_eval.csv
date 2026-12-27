@@ -1,0 +1,4 @@
+record_id,child_ref,parent_ref,confidence,event_date
+R-2026-000184,SRC-a91d0c4e7b22,SRC-f3b8e2a6c901,0.92,2026-01-14
+R-2026-000185,SRC-6c2f8b1e9d04,SRC-a91d0c4e7b22,0.88,2026-02-03
+R-2026-000186,SRC-0e7a5d3c2f91,SRC-6c2f8b1e9d04,0.71,2026-02-19

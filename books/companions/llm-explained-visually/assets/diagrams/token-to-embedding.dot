@@ -1,0 +1,14 @@
+digraph token_to_embedding {
+  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.35, ranksep=0.28];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.3, margin="0.12,0.06"];
+  edge [color="#5b7f99", arrowsize=0.7];
+
+  TEXT [label="Raw text\n\"The client requested a refund.\""];
+  TOK [label="Tokenizer: vocabulary + merge rules"];
+  IDS [label="Token IDs\n[1287, 4421, 93, ...]"];
+  EMB [label="Embedding table lookup\nrow t_i of E"];
+  VEC [label="Vector sequence\nx_1, x_2, x_3, ..."];
+  MODEL [label="Transformer layers"];
+
+  TEXT -> TOK -> IDS -> EMB -> VEC -> MODEL;
+}

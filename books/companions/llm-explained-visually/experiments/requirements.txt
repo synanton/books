@@ -1,0 +1,6 @@
+tokenizers>=0.20
+tiktoken>=0.8
+transformers>=4.45
+# Install CPU or GPU PyTorch separately, e.g.:
+# pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.3

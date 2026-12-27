@@ -1,0 +1,16 @@
+{
+  "description": "Small reproducible illustrative corpus for the book's tokenizer comparison experiment. It mixes English policy prose, tabular source rows, ontology registry JSON, identifiers, OCR noise, and multilingual text. Replace with a representative sample of your own documents before making production tokenizer decisions.",
+  "train": [
+    "train/policy_train.txt",
+    "train/csv_train.csv",
+    "train/registry_train.json",
+    "train/identifiers_train.txt"
+  ],
+  "eval": [
+    "eval/policy_eval.txt",
+    "eval/csv_eval.csv",
+    "eval/registry_eval.json",
+    "eval/ocr_noisy.txt",
+    "eval/multilingual_eval.txt"
+  ]
+}

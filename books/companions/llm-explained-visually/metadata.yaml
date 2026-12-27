@@ -1,0 +1,31 @@
+---
+title: "LLM Explained Visually"
+subtitle: "From Tokens to Specialized Small Language Models"
+author: "Ontony Research"
+date: "2026-12-27"
+lang: en-US
+rights: "Draft manuscript. Ontony text is Apache-2.0. Third-party materials retain their own licenses."
+publisher: "Ontony"
+description: "A visual explanation of text and multimodal tokenization, Transformer architecture, QKV, attention, KV Cache, MQA/GQA, optimization, attention-head specialization, distillation, pruning, and fine-tuning of specialized SLMs through a railway sorting-yard analogy."
+keywords:
+  - LLM
+  - Transformer
+  - tokenization
+  - BPE
+  - tokenizer
+  - multimodal
+  - vision
+  - audio
+  - video
+  - omni model
+  - Attention
+  - QKV
+  - KV Cache
+  - GQA
+  - MQA
+  - SLM
+  - specialization
+  - distillation
+  - pruning
+  - fine-tuning
+---

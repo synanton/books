@@ -1,0 +1,15 @@
+digraph specialization_learning {
+  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.35, ranksep=0.26];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.3, margin="0.12,0.06"];
+  edge [color="#5b7f99", arrowsize=0.7];
+
+  DATA [label="Training examples\nnext-token prediction"];
+  FWD [label="Forward pass\nQ, K, V projections and attention"];
+  LOSS [label="Prediction error\nloss on the next token"];
+  GRAD [label="Backpropagation\ngradients for W_Q, W_K, W_V, W_O"];
+  UPDATE [label="Weight update\nsome heads change more than others"];
+  PATTERN [label="New attention patterns\nuseful relationships are reinforced"];
+
+  DATA -> FWD -> LOSS -> GRAD -> UPDATE -> PATTERN;
+  PATTERN -> FWD [style=dashed, label="next training step", fontsize=9];
+}

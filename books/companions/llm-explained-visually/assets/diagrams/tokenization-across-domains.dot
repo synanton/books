@@ -1,0 +1,16 @@
+digraph tokenization_across_domains {
+  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.28, ranksep=0.20];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.3, margin="0.10,0.05"];
+  edge [color="#5b7f99", arrowsize=0.6];
+
+  EN [label="English: unremarkable → un | remark | able"];
+  DE [label="German compound: Versicherung → Ver | sicher | ung"];
+  ID [label="Identifier: POL-2026-000184 → POL | - | 2026 | - | 000 | 184"];
+  NUM [label="Number/date: 27.12.2026 → 27 | . | 12 | . | 2026"];
+  OCR [label="OCR noise: rec0gnit1on → rec | 0 | gn | it | 1 | on"];
+
+  EN -> DE [style=invis];
+  DE -> ID [style=invis];
+  ID -> NUM [style=invis];
+  NUM -> OCR [style=invis];
+}

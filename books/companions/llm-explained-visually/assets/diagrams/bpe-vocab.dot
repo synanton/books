@@ -1,0 +1,14 @@
+digraph bpe_vocab {
+  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.35, ranksep=0.28];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.3, margin="0.12,0.06"];
+  edge [color="#5b7f99", arrowsize=0.7];
+
+  START [label="Start with character/byte units\nl o w · l o w e r · l a t e r ..."];
+  COUNT [label="Count adjacent pairs\n(l,o): frequent · (o,w): frequent · (e,r): ..."];
+  MERGE [label="Merge the most frequent pair\n(l,o) becomes the new unit lo"];
+  REPEAT [label="Repeat on the updated corpus\nlo w · lo w er · l a ter ..."];
+  STOP [label="Stop at the target vocabulary size\nor compression threshold"];
+
+  START -> COUNT -> MERGE -> REPEAT -> STOP;
+  REPEAT -> COUNT [style=dashed, label="next merge", fontsize=9];
+}
