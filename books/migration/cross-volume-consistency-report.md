@@ -73,7 +73,7 @@ Result: each major concept has one canonical home and secondary mentions stay sc
   - Volume I: 18 chapters, 40,183 words, 127 PDF pages
   - Volume II: 22 chapters, 52,946 words, 168 PDF pages
   - Volume III: 24 chapters, 55,130 words, 195 PDF pages
-  - Volume IV: 21 chapters, 80,471 words, 254 PDF pages
+  - Volume IV: 21 chapters, 80,609 words, 254 PDF pages
   - LLMs as a Rail Yard — Explained Visually: 21 chapters, 16 figures, 14,560 words, 50 PDF pages
 - Publisher validation checks Markdown metadata/links, HTML embedded assets/images, EPUB structure/nav/media, PDF page/text/figure-caption extraction, Graphviz `.dot`↔SVG sync and PDF/PNG rendering, and companion diagrams in Markdown/HTML/EPUB/PDF.
 - Limitation: EPUBCheck is not installed; PDF/EPUB validation is structural/technical, not a guarantee of visual perfection. Independent visual inspection and copy-editing remain required.

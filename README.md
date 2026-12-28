@@ -91,7 +91,7 @@ A practical engineering reference for Synanton's domain-adaptive document-intell
 <details>
 <summary>Volume IV at a glance</summary>
 
-- 21 chapters in five parts, 20 source-controlled diagrams, approximately 80,500 words, and a 254-page PDF, with a vendor/practitioner/research evidence map.
+- 21 chapters in five parts, 20 source-controlled diagrams, approximately 80,600 words, and a 254-page PDF, with a vendor/practitioner/research evidence map.
 - Concrete input → intermediate → output data traces in every chapter and an offline synthetic capstone fixture set in [`examples/domain-adaptive-insurance/`](examples/domain-adaptive-insurance/).
 - Continuous synthetic commercial-insurance case study, with reusable patterns for legal, finance, healthcare administration, and technical documents.
 - Includes conceptual JSON schemas for extraction, review, dataset, training, model, evaluation, routing, and learning-cycle artifacts.
