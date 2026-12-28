@@ -1,0 +1,26 @@
+digraph training_eligibility {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.24", ranksep="0.24", size="6.0,8.0", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  proposed [label="PROPOSED", fillcolor="#E6F6FA", color="#0E7490"];
+  reviewed [label="REVIEWED", fillcolor="#EAF2FB", color="#1D4ED8"];
+  rejected [label="REJECTED\nnever train", fillcolor="#FDECEC", color="#B42318"];
+  adjudication [label="NEEDS_ADJUDICATION\nquarantine", fillcolor="#FFF4E6", color="#B45309"];
+  accepted [label="ACCEPTED", fillcolor="#EAF2FB", color="#1D4ED8"];
+  rights [label="RIGHTS_AND_PRIVACY_CHECK", fillcolor="#EEF0F3", color="#334E68"];
+  blocked [label="BLOCKED\nnever train", fillcolor="#FDECEC", color="#B42318"];
+  consistency [label="CONSISTENCY_AND_EVIDENCE_CHECK", fillcolor="#EEF0F3", color="#334E68"];
+  fail [label="FAIL\nquarantine / correction", fillcolor="#FFF4E6", color="#B45309"];
+  eligible [label="TRAINING_ELIGIBLE", fillcolor="#EAF5EA", color="#2F6B3A"];
+  versioned [label="DATASET_VERSIONED", fillcolor="#E8EDF5", color="#174A7E"];
+
+  proposed -> reviewed -> accepted;
+  reviewed -> rejected [label="reject"];
+  reviewed -> adjudication [label="disagree"];
+  accepted -> rights;
+  rights -> blocked [label="no rights / privacy"];
+  rights -> consistency;
+  consistency -> fail [label="inconsistent / no evidence"];
+  consistency -> eligible -> versioned;
+}

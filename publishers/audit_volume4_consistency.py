@@ -80,8 +80,8 @@ NONCANONICAL_MODEL_RE = re.compile(r"policy-slm-\d+\.\d+\.\d+(?:-rc\d+)?")
 def main() -> int:
     errors: list[str] = []
     chapter_files = sorted(CHAPTERS.glob("*.md"))
-    if len(chapter_files) != 20:
-        errors.append(f"expected 20 chapters; found {len(chapter_files)}")
+    if len(chapter_files) != 21:
+        errors.append(f"expected 21 chapters; found {len(chapter_files)}")
     texts = {path.name: path.read_text(encoding="utf-8") for path in chapter_files}
 
     doc_counts: dict[str, int] = {}
@@ -148,9 +148,9 @@ def main() -> int:
         for token in re.findall(r"\bCh(\d+)(?:–Ch?(\d+))?", dot):
             start = int(token[0])
             end = int(token[1]) if token[1] else start
-            if 1 <= start <= end <= 20:
+            if 1 <= start <= end <= 21:
                 mentioned.update(range(start, end + 1))
-        missing = sorted(set(range(1, 21)) - mentioned)
+        missing = sorted(set(range(1, 22)) - mentioned)
         if missing:
             errors.append(
                 "artifact handoff diagram missing chapter(s): "

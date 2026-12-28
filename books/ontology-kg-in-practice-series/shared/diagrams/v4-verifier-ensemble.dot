@@ -1,0 +1,30 @@
+digraph verifier_ensemble {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.26", ranksep="0.28", size="6.0,7.5", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.12,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  candidate [label="Candidate extraction", fillcolor="#E6F6FA", color="#0E7490"];
+  schema [label="Schema validator\ntypes · required keys\nenums · units", fillcolor="#EAF2FB", color="#1D4ED8"];
+  evidence [label="Evidence validator\nquote containment\npage / span identity", fillcolor="#EAF2FB", color="#1D4ED8"];
+  ontology [label="Ontology / rule engine\ndomain · range\nconflict · cardinality", fillcolor="#EAF2FB", color="#1D4ED8"];
+  judge [label="Independent model critique / judge", fillcolor="#F3F0FA", color="#6B4FA0"];
+  disposition [label="Calibrated disposition", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#B45309"];
+  accept [label="Accept", fillcolor="#EAF5EA", color="#2F6B3A"];
+  repair [label="Repair", fillcolor="#F3F0FA", color="#6B4FA0"];
+  review [label="Human review", fillcolor="#FFF4E6", color="#B45309"];
+  abstain [label="Abstain", fillcolor="#EEF0F3", color="#334E68"];
+  reject [label="Reject", fillcolor="#FDECEC", color="#B42318"];
+
+  candidate -> schema;
+  candidate -> evidence;
+  candidate -> ontology;
+  schema -> judge;
+  evidence -> judge;
+  ontology -> judge;
+  judge -> disposition;
+  disposition -> accept;
+  disposition -> repair;
+  disposition -> review;
+  disposition -> abstain;
+  disposition -> reject;
+}

@@ -96,8 +96,8 @@ def main() -> int:
         errors.append(f"Volume IV catalog sources missing: {missing_v4_sources}")
 
     chapter_files = sorted(V4_CHAPTERS.glob("*.md"))
-    if len(chapter_files) != 20:
-        errors.append(f"expected 20 Volume IV chapters; found {len(chapter_files)}")
+    if len(chapter_files) != 21:
+        errors.append(f"expected 21 Volume IV chapters; found {len(chapter_files)}")
 
     cited_all: set[str] = set()
     for path in chapter_files:

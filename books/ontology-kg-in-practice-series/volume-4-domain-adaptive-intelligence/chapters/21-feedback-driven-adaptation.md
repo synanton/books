@@ -13,7 +13,13 @@ After this chapter, you should be able to:
 
 Prerequisites: Chapters 3, 5, and 7–14. Chapter 9 explains review-task design and active-learning selection; Chapter 10 explains dataset versioning and lineage; Chapters 12–14 explain adaptation and evaluation. This chapter connects those components into a complete feedback-driven learning system.
 
-## 1. Why feedback is a model-lifecycle capability
+## Background and source context
+
+**Why it matters.** Chapters 8–10 explain how labels, review events, and dataset lineage are produced; Chapters 12–14 explain how a compact model is adapted and evaluated; Chapter 17 explains periodic relearning. This chapter closes the gap between those pieces: how a reviewer's correction, a verifier's critique, or a preferred ranking becomes a versioned training example that changes a model only after independent evaluation.
+
+**Where the ideas come from.** The chapter synthesizes one production engineering case and several research methods, each labelled by type and scoped to its task. DocuSign reports a teacher–student extraction pipeline whose sampling is shaped by user feedback and known error patterns, with legal subject-matter experts writing the extraction guidelines [RES-DOCUSIGN-SLM]. Iterative human correction of model pre-annotations is studied for scientific-information extraction [RES-STRUCTURED-IE-2024]. Verifier-guided critique and correction comes from SCORE [RES-SCORE-2024]; multi-agent critique and preference training from MultiCritique [RES-MULTICRITIQUE-2025]; self-iterative process feedback with ORPO from SIPF [RES-SIPF-2025]; iterative refinement and preference chains from Refine-n-Judge [RES-REFINE-JUDGE-2025]; verifier-selected pseudo-labels with LoRA test-time training from VDS-TTT [RES-VDS-TTT-2025]; and multi-agent document processing with selective human review from the MADP preprint [RES-MADP-2026]. A data-centric SLM study provides adjacent evidence on building high-quality extraction data [RES-DATA-CENTRIC-SLM-2025]. None of these sources, individually, validates the combined architecture described here.
+
+## Why feedback is a model-lifecycle capability
 
 A document model does not become better merely because a person corrected one of its outputs. Improvement requires a controlled chain:
 
@@ -29,38 +35,14 @@ A correction can fix one document without being suitable training data. A high-c
 
 The engineering problem is therefore not “collect more feedback.” It is **convert feedback into trustworthy supervision without allowing the model to certify its own correctness**.
 
-### 1.1 The feedback loop and its boundaries
+### The feedback loop and its boundaries
 
-The following diagram shows the lifecycle boundary. The inference service and review service may operate continuously, but model updates happen in controlled, versioned batches.
+Figure 21.1 shows the lifecycle boundary. The inference service and review service may operate continuously, but model updates happen in controlled, versioned batches.
 
-```text
-             PRODUCTION / INFERENCE
- Source -> Parser -> Domain SLM -> Evidence + candidate assertions
-                            |                    |
-                            |              deterministic checks
-                            |                    |
-                            +---------------> route
-                                                 |
-                          +----------------------+------------------+
-                          |                                         |
-                     auto-accept                              review queue
-                          |                                         |
-                          |                               human / verifier
-                          |                                         |
-                          +----------------------+------------------+
-                                                 |
-                                      append-only feedback events
-                                                 |
-                                      eligibility and adjudication
-                                                 |
-                                     versioned training-data build
-                                                 |
-                                   SFT / preference / distillation
-                                                 |
-                                   frozen, independent evaluation
-                                                 |
-                                    release gate -> canary / rollback
-```
+![Figure 21.1 — Feedback-driven adaptation loop: operational routing and review feed a controlled, versioned learning path](../../shared/diagrams/build/v4-feedback-loop.svg)
+
+*Figure 21.1. The inference and review services operate continuously, but model updates happen in controlled, versioned batches. Source: `shared/diagrams/v4-feedback-loop.dot`.*
+
 
 The loop has two different clocks:
 
@@ -69,7 +51,7 @@ The loop has two different clocks:
 
 A human-approved correction may be authoritative for the current case while remaining ineligible for training until it passes data-rights, consistency, and split checks.
 
-### 1.2 Six things that are often confused
+### Six things that are often confused
 
 | Term | What it means | What it does not mean |
 |---|---|---|
@@ -82,11 +64,11 @@ A human-approved correction may be authoritative for the current case while rema
 
 Keep these objects separate in storage and reporting. A single record should not be labelled “human feedback” if it actually contains an automated verifier score, a teacher-generated pseudo-label, and an expert correction.
 
-## 2. A taxonomy of feedback-driven adaptation
+## A taxonomy of feedback-driven adaptation
 
 The literature and production cases reviewed here fall into six practical families. They can be combined, but their supervision signals and failure modes differ.
 
-### 2.1 Human correction and iterative pre-annotation
+### Human correction and iterative pre-annotation
 
 The model first proposes a structured result. A domain expert edits it, accepts it, rejects it, or marks it unresolved. The corrected result becomes a candidate gold annotation. A later model version pre-annotates more documents, reducing the amount of work required from the reviewer.
 
@@ -108,7 +90,7 @@ This is the most direct route when the correct answer is recoverable from a sour
 
 **Engineering interpretation.** The model is an annotation assistant, not the authority. The loop is useful when the target is explicit, the source is available, and corrections can be tied to source spans. It is less suitable when the source itself is ambiguous or the decision depends on external policy interpretation.
 
-### 2.2 Human feedback-guided sampling plus teacher–student training
+### Human feedback-guided sampling plus teacher–student training
 
 A production system can use user corrections to decide which documents should be sampled, while a stronger teacher generates provisional labels and a smaller student learns to reproduce them.
 
@@ -141,7 +123,7 @@ Two distinctions are essential:
 
 This is a strong operational pattern for high-volume document extraction. It is a vendor-reported case, not an independently reproduced benchmark. Its numerical results should be treated as reported in that particular production setting.
 
-### 2.3 Verifier-guided critique and correction
+### Verifier-guided critique and correction
 
 Instead of asking a model to produce only a corrected answer, ask it to identify the defect, explain the reason, and then produce a revision. A verifier decides whether the original answer is wrong and whether the critique is valid.
 
@@ -176,7 +158,7 @@ Input + source evidence
 
 **Engineering interpretation.** A critique is a training target only after its factual claims are checked. For extraction, a useful critique should name the field, error class, violated rule, and evidence location. “The answer is wrong” is too weak. “The amount was read from the Property Damage row, but the requested field is the General Liability limit on page 2” is actionable.
 
-### 2.4 Multi-agent critique and preference feedback
+### Multi-agent critique and preference feedback
 
 One model may generate a plausible but incorrect critique. A panel of diverse reviewers can produce candidate critiques; a meta-reviewer then checks each claim and assembles a supported critique. Preference feedback can be used to train the critic or rank revisions.
 
@@ -201,7 +183,7 @@ Candidate output
 
 **Engineering interpretation.** Multiple reviewers help only when their errors are not perfectly correlated and the aggregation step checks evidence. Three instances of the same model with the same prompt are not three independent experts. For document work, diversity can mean different model families, deterministic validators, retrieval-based evidence checks, and human domain expertise.
 
-### 2.5 Preference optimization from positive and negative feedback
+### Preference optimization from positive and negative feedback
 
 A preference dataset stores a pair of outputs and a reasoned judgment about which is better under a specific criterion. It does not necessarily identify a single exact correct answer.
 
@@ -229,7 +211,7 @@ Preference methods are appropriate when several outputs can be valid but differ 
 
 A preference must identify the criterion. A judge might prefer a concise answer while an evidence policy requires a complete answer with all qualifying exceptions. Store criterion-specific preferences, not a vague “A is better than B.”
 
-### 2.6 Verifier-driven pseudo-labeling and test-time adaptation
+### Verifier-driven pseudo-labeling and test-time adaptation
 
 A verifier can score several candidate outputs and select only those that pass a reliability threshold. Selected examples can be used for offline SFT or, in more experimental designs, for test-time updates to a low-rank adapter.
 
@@ -254,7 +236,7 @@ Unlabelled input
 
 **Engineering interpretation.** For enterprise document systems, prefer offline batch adaptation first. Updating a live adapter on incoming production documents creates risks of feedback contamination, drift, forgetting, and difficult rollback. If test-time adaptation is explored, isolate it from the canonical production model and never allow it to alter accepted knowledge or authorization policy.
 
-## 3. What the evidence does—and does not—show
+## What the evidence does and does not show
 
 The studies are complementary, not directly comparable. They use different model sizes, tasks, datasets, reviewers, and evaluation protocols.
 
@@ -274,7 +256,7 @@ The MADP preprint is particularly close to document operations: it describes fiv
 
 The data-centric SLM study is also useful, but for a different reason. It evaluates a data-enhancement method for extracting technical requirements from full documents and includes quantitative metrics and expert assessment. It supports the importance of high-quality task-specific data; it should not be described as a closed human-correction-to-retraining loop unless a later version of the study demonstrates that [RES-DATA-CENTRIC-SLM-2025].
 
-### 3.1 A practical evidence hierarchy
+### A practical evidence hierarchy
 
 When using these approaches in a production design, distinguish:
 
@@ -285,11 +267,11 @@ When using these approaches in a production design, distinguish:
 
 The chapter's architecture below is an engineering synthesis. It is not a claim that one paper has validated the entire combined system.
 
-## 4. The unified feedback architecture for document intelligence
+## The unified feedback architecture for document intelligence
 
 For insurance and other regulated document tasks, the most reliable architecture combines human review, deterministic checks, independent model review, and a controlled training-data gate.
 
-### 4.1 Separate the review roles
+### Separate the review roles
 
 | Reviewer | Can reliably check | Cannot independently establish |
 |---|---|---|
@@ -303,32 +285,16 @@ For insurance and other regulated document tasks, the most reliable architecture
 
 A “reviewer” is therefore a role with a bounded responsibility, not just another LLM prompt.
 
-### 4.2 Review decision flow
+### Review decision flow
 
-```text
-Candidate assertion
-      |
-      v
-Schema + evidence + ontology validation
-      |
-      +---- all pass, low risk, calibrated ----> eligible for automatic disposition
-      |
-      +---- recoverable defect ----------------> bounded repair / re-extraction
-      |
-      +---- disagreement / uncertainty --------> independent review
-      |
-      +---- ambiguity / policy gap ------------> domain adjudication
-      |
-      +---- unsupported / invalid --------------> reject or abstain
-                                                   |
-                                     append review / validation event
-                                                   |
-                                     determine training eligibility
-```
+![Figure 21.2 — Review decision flow from candidate assertion to training eligibility](../../shared/diagrams/build/v4-review-decision-flow.svg)
+
+*Figure 21.2. A candidate assertion is routed to automatic disposition, bounded repair, independent review, domain adjudication, or rejection; every path produces an append-only validation event. Source: `shared/diagrams/v4-review-decision-flow.dot`.*
+
 
 Automatic disposition is a workflow policy. It must not silently convert a candidate assertion into an accepted business fact when the applicable acceptance policy requires human approval.
 
-### 4.3 A worked insurance example
+### A worked insurance example
 
 A synthetic commercial policy packet contains:
 
@@ -386,7 +352,7 @@ A useful review record is:
 
 The corrected value preserves the source's scope. It does not invent the insured's zone. The reviewer may approve the current document disposition while requesting clarification for the missing location context.
 
-### 4.4 From one correction to several training signals
+### From one correction to several training signals
 
 The same reviewed case can produce different training artifacts, but only after its eligibility is established.
 
@@ -472,9 +438,9 @@ This teaches a verifier to detect a scope error. The verifier should be evaluate
 
 One review event can therefore generate SFT, critique, preference, and verifier examples. Do not count these as four independent annotations: they share one source decision and must remain linked to the same lineage event.
 
-## 5. Turning feedback into a controlled dataset
+## Turning feedback into a controlled dataset
 
-### 5.1 Feedback event is not the same as a training row
+### Feedback event is not the same as a training row
 
 Use an append-only event record as the source of truth. Derive task-specific training views from it.
 
@@ -497,38 +463,14 @@ Recommended minimum fields:
 
 The event should be immutable. If a reviewer changes a decision, append a superseding event; do not overwrite the old one. This preserves the history needed to investigate label drift and reviewer disagreement.
 
-### 5.2 Training eligibility states
+### Training eligibility states
 
-A practical state machine is:
+The eligibility state machine in Figure 21.3 is:
 
-```text
-PROPOSED
-   |
-   v
-REVIEWED
-   |
-   +--> REJECTED --------------------> never train
-   |
-   +--> NEEDS_ADJUDICATION ----------> quarantine
-   |
-   +--> ACCEPTED
-          |
-          v
-   RIGHTS_AND_PRIVACY_CHECK
-          |
-          +--> BLOCKED --------------> never train
-          |
-          v
-   CONSISTENCY_AND_EVIDENCE_CHECK
-          |
-          +--> FAIL -----------------> quarantine / correction
-          |
-          v
-   TRAINING_ELIGIBLE
-          |
-          v
-   DATASET_VERSIONED
-```
+![Figure 21.3 — Training eligibility state machine from proposal to dataset version](../../shared/diagrams/build/v4-training-eligibility.svg)
+
+*Figure 21.3. An event moves from proposal to a versioned dataset only after review, rights/privacy, and consistency/evidence checks; rejected, blocked, and failed events are excluded. Source: `shared/diagrams/v4-training-eligibility.dot`.*
+
 
 Suggested labels:
 
@@ -541,7 +483,7 @@ Suggested labels:
 
 Do not silently promote silver to gold because multiple models agree. Agreement is useful evidence, not proof.
 
-### 5.3 Label aggregation and disagreement
+### Label aggregation and disagreement
 
 When reviewers disagree, preserve the individual decisions. Do not collapse disagreement into a majority vote unless the task definition explicitly makes majority voting valid.
 
@@ -556,7 +498,7 @@ A useful adjudication sequence:
 
 The most valuable feedback may be a policy-definition change rather than another training example.
 
-### 5.4 Split and leakage controls
+### Split and leakage controls
 
 The dataset split must be made before training and remain independent of the feedback-selection process.
 
@@ -569,7 +511,7 @@ The dataset split must be made before training and remain independent of the fee
 
 These controls extend Chapter 10; they are not a substitute for its dataset card and split procedure.
 
-## 6. Choosing the adaptation objective
+## Choosing the adaptation objective
 
 The feedback type determines the appropriate training objective. Do not choose DPO or RL because a system has collected “feedback”; choose the objective that matches the information actually recorded.
 
@@ -583,7 +525,7 @@ The feedback type determines the appropriate training objective. Do not choose D
 | Verifier score with independently measured calibration | Filtered pseudo-label SFT | Test-time adaptation only in isolated, experimental environments |
 | Rule or ontology violation | Correct task data and deterministic constraints first | Train a verifier or critic only if the error is not already deterministically decidable |
 
-### 6.1 Why SFT is the default starting point
+### Why SFT is the default starting point
 
 For structured extraction, a corrected value with source evidence gives a direct target. SFT is simple to audit: each input has a target output, and the loss encourages the model to reproduce that target. LoRA or QLoRA can reduce adaptation cost, as covered in Chapter 12.
 
@@ -596,7 +538,7 @@ Start with SFT when:
 
 Do not train the model to imitate the reviewer’s free-text comment unless the task is explicitly to generate explanations. Train the extraction target and, separately, the critique target.
 
-### 6.2 When preference optimization adds value
+### When preference optimization adds value
 
 Preference optimization is useful when the target is comparative rather than absolute. For example, two outputs may contain the same value but differ in whether they preserve qualifiers, include valid evidence, or abstain when context is missing.
 
@@ -611,7 +553,7 @@ The preference record should contain:
 
 A preference objective can teach ranking behavior, but it cannot guarantee that the chosen output is factually correct. Use evidence validators and an independent gold evaluation set.
 
-### 6.3 Critique training is a separate capability
+### Critique training is a separate capability
 
 A model that can extract correctly is not necessarily good at explaining why an extraction is wrong. If critique is required for triage or assisted review, evaluate it as a separate task:
 
@@ -623,30 +565,16 @@ A model that can extract correctly is not necessarily good at explaining why an 
 
 The SCORE and MultiCritique results motivate this family of methods, but their reasoning/critique benchmarks do not establish that a domain SLM will critique insurance extractions correctly. Build a domain-specific critique benchmark.
 
-## 7. Automated review: useful checks and dangerous shortcuts
+## Automated review: useful checks and dangerous shortcuts
 
-### 7.1 Build the verifier from independent signals
+### Build the verifier from independent signals
 
 For document extraction, the most useful verifier is often an ensemble of heterogeneous checks rather than one general-purpose judge.
 
-```text
-                  Candidate extraction
-                           |
-             +-------------+--------------+
-             |             |              |
-         Schema        Evidence         Ontology /
-         validator     validator        rule engine
-             |             |              |
-             +-------------+--------------+
-                           |
-                     independent model
-                       critique/judge
-                           |
-                   calibrated disposition
-                           |
-              accept / repair / human review /
-                       abstain / reject
-```
+![Figure 21.4 — Independent verifier ensemble: deterministic validators, a model judge, and calibrated disposition](../../shared/diagrams/build/v4-verifier-ensemble.svg)
+
+*Figure 21.4. Deterministic schema, evidence, and ontology checks own objectively decidable rules; a model judge handles semantic comparison and returns structured reasons with evidence references. Source: `shared/diagrams/v4-verifier-ensemble.dot`.*
+
 
 Deterministic validators should own checks that are objectively decidable:
 
@@ -659,7 +587,7 @@ Deterministic validators should own checks that are objectively decidable:
 
 Model judges are more appropriate for semantic comparisons that cannot be fully expressed as deterministic rules. They should return structured reasons and evidence references, not an ungrounded scalar score.
 
-### 7.2 Avoid correlated judging
+### Avoid correlated judging
 
 A model judging its own output is not independent verification. Repeating the same model with a different prompt may expose inconsistencies but does not create independent evidence.
 
@@ -673,13 +601,13 @@ Reduce correlated errors by using:
 
 A jury is only as good as its diversity and adjudication. Majority vote can make a shared bias look like consensus.
 
-### 7.3 Calibrate thresholds against the cost of errors
+### Calibrate thresholds against the cost of errors
 
 A verifier score of 0.95 is not a 95% probability of correctness unless calibration has been measured on a representative, independently labelled set. Thresholds should be chosen using false-accept and false-reject costs by field and risk tier.
 
 For example, the threshold for an insured-name formatting suggestion may be different from the threshold for a coverage exclusion or policy limit. Report calibration by field and document slice; do not use a single global threshold without evidence.
 
-### 7.4 Use bounded repair, not endless self-revision
+### Use bounded repair, not endless self-revision
 
 A repair loop should have a maximum number of attempts, a stable task contract, and an explicit escalation route.
 
@@ -697,7 +625,7 @@ Candidate -> validator -> defect codes
 
 Every repair must be checked again against the original source. A later model response does not inherit the validity of an earlier evidence citation.
 
-## 8. An end-to-end implementation recipe
+## An end-to-end implementation recipe
 
 The following is an engineering recommendation for a first controlled deployment. It deliberately avoids live test-time learning.
 
@@ -758,7 +686,7 @@ Evaluate all candidates against:
 
 Promote only if the candidate meets all hard gates. If it improves overall F1 but worsens high-risk false positives or evidence support, it is not an improvement for this task.
 
-### 8.1 Minimal orchestration pseudocode
+### Minimal orchestration pseudocode
 
 The following pseudocode illustrates the control flow; it is not a runnable implementation or an existing Synanton API.
 
@@ -820,7 +748,7 @@ def process_feedback_batch(events, policy, frozen_test_manifest):
 
 The key feature is not the training call. It is the set of gates before and after it.
 
-## 9. Measuring whether feedback actually helps
+## Measuring whether feedback actually helps
 
 Measure the review system, the data, the verifier, and the model separately.
 
@@ -852,7 +780,7 @@ Error recurrence =
 
 These metrics need precise denominators and sampling policies. For example, correction yield can appear to improve merely because the system routes only easy documents to review. Always report review-rate and slice coverage alongside it.
 
-### 9.1 A release gate example
+### A release gate example
 
 The thresholds below are illustrative policy values, not reported research results.
 
@@ -868,7 +796,20 @@ The thresholds below are illustrative policy values, not reported research resul
 
 The test set remains frozen. If a test error motivates a new training example, create a new development example from an independent source or wait for a future holdout. Never train on the same evaluation item and then report the unchanged test score as independent evidence.
 
-## 10. Common mistakes, failure modes, and controls
+## Verification and review
+
+Treat the loop as verified only when each link is testable:
+
+1. A reviewer correction can be replayed from the exact source version, task contract, ontology release, and evidence references; changing the source digest invalidates the event.
+2. A feedback event never enters training before rights, authority, consistency, and split checks record a pass; a `REJECT` or `NEEDS_ADJUDICATION` event is excluded.
+3. Derived SFT, critique, preference, and verifier rows all resolve to one source review event and one dataset version; they are not counted as independent annotations.
+4. The verifier's precision, recall, and calibration are measured by error class on a frozen, independent sample; a model that judges its own output is not treated as independent.
+5. A candidate model is compared with the baseline on the frozen gold test plus a new-template or temporal holdout; hard gates on evidence support and high-risk false positives block promotion even when overall F1 improves.
+6. Rollback to the previous bundle is tested before any feedback-derived candidate receives production traffic.
+
+**Expected outcome:** an auditor can reconstruct why a specific correction became a training example and why the resulting candidate was promoted, without re-reading the whole experiment log.
+
+## Common mistakes and trade-offs
 
 | Failure mode | Why it happens | Control |
 |---|---|---|
@@ -883,7 +824,7 @@ The test set remains frozen. If a test error motivates a new training example, c
 | Review guidelines change silently | Domain definitions evolve without versioning | Versioned guidelines and relabelling policy |
 | More feedback increases cost without improving quality | Low-value or duplicate cases are reviewed | Active-learning coverage and correction-yield analysis |
 
-## 11. Recommended adoption path for domain-specific SLMs
+## Recommended adoption path for domain-specific SLMs
 
 For a document-processing team, use the following order:
 
@@ -896,55 +837,17 @@ For a document-processing team, use the following order:
 
 This ordering minimizes the chance of automating a poorly defined task. It also makes the economics measurable: first learn the error distribution, then decide which feedback mechanism is worth the additional complexity.
 
-## 12. Exercises
+## Exercises with expected outcomes
 
-### Exercise 1 — Turn a correction into an eligible training record
+1. **Turn a correction into an eligible training record.** Use the flood-exclusion example in the worked insurance example above. Create a review event with the source digest, task version, ontology version, reviewer role, correction, and evidence references; mark it provisional; add an adjudication decision and a rights check; produce one SFT row and one critique-correction row; and explain why the two derived rows are not independent annotations. **Expected outcome:** both rows resolve to one immutable review event and one source revision; neither enters training before adjudication.
 
-Use the flood-exclusion example in Section 4.3.
+2. **Design an independent verifier.** For the `coverageLimit` field, define a schema check, an evidence-containment check, a table-row binding check, an ontology or business-rule check, and a model-judge rubric for ambiguous table layouts. Create at least five positive and five negative examples, and measure verifier precision and recall by error class. **Expected outcome:** the report identifies which checks are deterministic and which require semantic judgment; no single confidence score is presented as proof of correctness.
 
-1. Create a review event with the source digest, task version, ontology version, reviewer role, correction, and evidence references.
-2. Mark the event as provisional.
-3. Add an adjudication decision and a rights check.
-4. Produce one SFT row and one critique-correction row.
-5. Explain why the two derived rows are not independent annotations.
+3. **Compare adaptation objectives.** Construct a small dataset with 20 adjudicated corrected extractions, 20 critique-correction examples, and 20 preference pairs with a named criterion. Train or simulate the data preparation for SFT and preference optimization while keeping the same base model, split, and evaluation suite. **Expected outcome:** a comparison report that identifies the supervision signal, training-data count, lineage, evaluation metrics, and limitations for each objective. If training is not run, label the result design-only rather than executed.
 
-**Expected outcome:** both rows resolve to one immutable review event and one source revision; neither enters training before adjudication.
+4. **Audit a self-training proposal.** A team proposes to generate 10,000 predictions, ask the same model to score them, and fine-tune on the highest-scoring 20%. List the failure modes and redesign the proposal with independent evidence, a calibrated verifier, a human audit sample, a frozen holdout, and rollback criteria. **Expected outcome:** a documented decision on whether the proposal is safe enough for an offline experiment. It must not update the production model directly.
 
-### Exercise 2 — Design an independent verifier
-
-For the `coverageLimit` field, define:
-
-- a schema check;
-- an evidence-containment check;
-- a table-row binding check;
-- an ontology or business-rule check;
-- a model-judge rubric for ambiguous table layouts.
-
-Create at least five positive and five negative examples. Measure verifier precision and recall by error class.
-
-**Expected outcome:** the report identifies which checks are deterministic and which require semantic judgment; no single confidence score is presented as proof of correctness.
-
-### Exercise 3 — Compare adaptation objectives
-
-Construct a small dataset with:
-
-- 20 adjudicated corrected extractions;
-- 20 critique-correction examples;
-- 20 preference pairs with a named criterion.
-
-Train or simulate the data preparation for SFT and preference optimization. Keep the same base model, split, and evaluation suite.
-
-**Expected outcome:** a comparison report that identifies the supervision signal, training-data count, lineage, evaluation metrics, and limitations for each objective. If training is not run, label the result design-only rather than executed.
-
-### Exercise 4 — Audit a self-training proposal
-
-A team proposes to generate 10,000 predictions, ask the same model to score them, and fine-tune on the highest-scoring 20%.
-
-List the failure modes and redesign the proposal with independent evidence, a calibrated verifier, a human audit sample, a frozen holdout, and rollback criteria.
-
-**Expected outcome:** a documented decision on whether the proposal is safe enough for an offline experiment. It must not update the production model directly.
-
-## 13. Summary
+## Summary
 
 Feedback-driven adaptation is not one algorithm. It is a family of controlled learning loops:
 
