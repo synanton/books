@@ -87,12 +87,18 @@ Immutable source -> multimodal parsing -> ontology + task contract
 19. [Deterministic Dispatch, Corpus Indexing, and Production Document Intelligence](chapters/19-deterministic-dispatch-corpus-intelligence.md)
 20. [End-to-End Capstone: An Adaptive Insurance Document Service](chapters/20-adaptive-insurance-capstone.md)
 
+### Part VI — Feedback-driven adaptation systems
+
+21. [Feedback-Driven Adaptation: Learning from Human and Automated Review](chapters/21-feedback-driven-adaptation.md)
+
+This cross-cutting synthesis connects Chapters 8–10 (labeling, review, and data lineage), Chapters 12–14 (adaptation and evaluation), and Chapter 17 (periodic learning). Read it after those chapters for the complete feedback-to-release lifecycle.
+
 ## Reading paths
 
-- **Architects:** Chapters 1–3, 6, and 14–20.
-- **ML engineers:** Chapters 6–17, with Chapter 3 for semantic contracts and Chapter 19 for deterministic dispatch boundaries.
-- **Document engineers:** Chapters 2–5, 9, 14, 18, 19, and 20.
-- **Domain experts:** Chapters 1, 3, 7–11, 14, and 17–20.
+- **Architects:** Chapters 1–3, 6, and 14–21.
+- **ML engineers:** Chapters 6–17 and 21, with Chapter 3 for semantic contracts and Chapter 19 for deterministic dispatch boundaries.
+- **Document engineers:** Chapters 2–5, 9, 14, and 18–21.
+- **Domain experts:** Chapters 1, 3, 7–11, 14, 17, 20, and 21.
 
 
 ## Companion fixtures
