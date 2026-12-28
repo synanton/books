@@ -4,7 +4,7 @@
 
 ## Overview
 
-This volume is the engineering reference for Synanton's domain-adaptive document-intelligence capability: it defines how systems progressively learn to interpret domain-specific documents while keeping source evidence, teacher proposals, human adjudication, dataset versions, evaluation, and model promotion distinct. It covers source preservation, multimodal parsing, ontology and task contracts, schema-guided extraction, SLMs, teacher supervision, programmatic labeling, human review, dataset engineering, synthetic augmentation, PEFT, distillation, feedback-driven adaptation, evaluation, model governance, inference routing, deterministic dispatch and corpus indexing, production orchestration, drift monitoring, and responsible adaptation.
+This volume is the engineering reference for Synanton's domain-adaptive document-intelligence capability: it defines how systems progressively learn to interpret domain-specific documents while keeping source evidence, teacher proposals, human adjudication, dataset versions, evaluation, and model promotion distinct. It covers source preservation, multimodal parsing, ontology and task contracts, schema-guided extraction, SLMs, teacher supervision, programmatic labeling, human review, dataset engineering, synthetic augmentation, PEFT, distillation, feedback-driven adaptation, client domain fine-tuning (CDF) as a model-CI/CD target architecture, evaluation, model governance, inference routing, deterministic dispatch and corpus indexing, production orchestration, drift monitoring, and responsible adaptation.
 
 The continuous case study is commercial insurance policy and endorsement processing. The patterns also apply to legal contracts, financial filings, healthcare administration, technical documentation, and procurement.
 
@@ -91,7 +91,7 @@ Immutable source -> multimodal parsing -> ontology + task contract
 
 21. [Feedback-Driven Adaptation: Learning from Human and Automated Review](chapters/21-feedback-driven-adaptation.md)
 
-This cross-cutting synthesis connects Chapters 8–10 (labeling, review, and data lineage), Chapters 12–14 (adaptation and evaluation), and Chapter 17 (periodic learning). Read it after those chapters for the complete feedback-to-release lifecycle.
+This cross-cutting synthesis connects Chapters 8–10 (labeling, review, and data lineage), Chapters 12–14 (adaptation and evaluation), and Chapters 15–17 (registry, routing, and periodic learning). Read it after those chapters for the complete feedback-to-release lifecycle. It also introduces Client Domain Fine-Tuning (CDF) as a model-CI/CD target architecture, clearly separating the first planned dual-inference/semantic-diff increment from proposed downstream stages.
 
 ## Reading paths
 

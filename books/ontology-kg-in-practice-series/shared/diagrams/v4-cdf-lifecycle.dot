@@ -1,0 +1,22 @@
+digraph cdf_lifecycle {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=11, pad="0.15", nodesep="0.26", ranksep="0.24", size="6.5,9.0", ratio=compress];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, penwidth=1.2, margin="0.13,0.055", color="#8FB3C9", fillcolor="#EEF5F9", fontcolor="#102A43"];
+  edge [color="#52606D", penwidth=1.1, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9, fontcolor="#52606D"];
+
+  docs [label="Client documents + versioned\ntask and ontology contracts", fillcolor="#E8F3F1", color="#0F766E"];
+  dual [label="1. Dual inference\ncandidate SLM + frontier teacher\nsame normalized input and contract", fillcolor="#EAF2FB", color="#1D4ED8"];
+  diff [label="2. Semantic diff\nfield/path differences · evidence\ndescriptive, provider-neutral", fillcolor="#EAF2FB", color="#1D4ED8"];
+  qual [label="3. Qualification\nverified · supported\nunresolved · rejected", fillcolor="#FFF4E6", color="#B45309"];
+  snap [label="4. Dataset snapshot\nimmutable · provenance\nsplits · leakage controls", fillcolor="#EAF5EA", color="#2F6B3A"];
+  build [label="5. Training build\nreproducible SFT / LoRA / QLoRA\npinned inputs · build manifest", fillcolor="#F3F0FA", color="#6B4FA0"];
+  eval [label="6. Independent evaluation\nprotected benchmark + rolling holdout\nfield, evidence and gate checks", fillcolor="#EAF5EA", color="#2F6B3A"];
+  release [label="7. Promotion and rollback\nregistry · canary\napplication release assignment", fillcolor="#E8EDF5", color="#174A7E"];
+  feedback [label="8. Continuous feedback\nSLM-first · frontier exceptions\naudit/shadow sampling", fillcolor="#E6F6FA", color="#0E7490"];
+
+  docs -> dual -> diff -> qual -> snap -> build -> eval -> release;
+  release -> feedback [label="production traffic"];
+  feedback -> dual [label="new paired observations", style=dotted, constraint=false];
+  feedback -> snap [label="qualified data only\n(no online weight update)", style=dashed, constraint=false];
+  qual -> "review" [label="unresolved / high impact", style=dotted, constraint=false];
+  review [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=9, penwidth=1.1, margin="0.11,0.05", color="#B45309", fillcolor="#FFF4E6", fontcolor="#102A43", label="Review / adjudication\noptional escalation"];
+}
