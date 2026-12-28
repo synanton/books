@@ -4,7 +4,7 @@
 
 ## Overview
 
-This volume is the engineering reference for Synanton's domain-adaptive document-intelligence capability: it defines how systems progressively learn to interpret domain-specific documents while keeping source evidence, teacher proposals, human adjudication, dataset versions, evaluation, and model promotion distinct. It covers source preservation, multimodal parsing, ontology and task contracts, schema-guided extraction, SLMs, teacher supervision, programmatic labeling, human review, dataset engineering, synthetic augmentation, PEFT, distillation, evaluation, model governance, inference routing, deterministic dispatch and corpus indexing, production orchestration, drift monitoring, and responsible adaptation.
+This volume is the engineering reference for Synanton's domain-adaptive document-intelligence capability: it defines how systems progressively learn to interpret domain-specific documents while keeping source evidence, teacher proposals, human adjudication, dataset versions, evaluation, and model promotion distinct. It covers source preservation, multimodal parsing, ontology and task contracts, schema-guided extraction, SLMs, teacher supervision, programmatic labeling, human review, dataset engineering, synthetic augmentation, PEFT, distillation, feedback-driven adaptation, evaluation, model governance, inference routing, deterministic dispatch and corpus indexing, production orchestration, drift monitoring, and responsible adaptation.
 
 The continuous case study is commercial insurance policy and endorsement processing. The patterns also apply to legal contracts, financial filings, healthcare administration, technical documentation, and procurement.
 
