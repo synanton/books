@@ -113,7 +113,7 @@ jobs:
               },
               "volume-4-domain-adaptive-intelligence": {
                 "stem": "volume-4-domain-adaptive-intelligence",
-                "chapters": 20,
+                "chapters": 21,
               },
           }
           expected_companions = {

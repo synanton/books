@@ -112,3 +112,14 @@ Result: each major concept has one canonical home and secondary mentions stay sc
 | Independent human editorial/technical review and visual inspection | **Pending** — recommended next milestone |
 
 **Recommended next action:** run targeted editorial corrections and independent technical/reader review against the stable five-publication architecture; avoid another broad migration. Ontony remains implementation/research owner; this repository owns publication text, contracts, and release validation.
+
+
+## Post-PR #40 extension — Volume IV Chapter 21
+
+**Change under review:** `feat/v4-feedback-driven-adaptation-chapter` adds Chapter 21, **Feedback-Driven Adaptation: Learning from Human and Automated Review**. It is a cross-cutting synthesis of existing Volume IV topics, not a replacement for Chapters 8–10, 12–14, or 17.
+
+- **New chapter:** `volume-4-domain-adaptive-intelligence/chapters/21-feedback-driven-adaptation.md`.
+- **Research coverage:** iterative human pre-annotation; DocuSign's vendor-reported teacher–student case; SCORE verifier-guided critique; MultiCritique; SIPF/ORPO; Refine-n-Judge; VDS-TTT; MADP (preprint); and data-centric SLM extraction.
+- **Editorial safeguards:** paper results remain scoped to their datasets and tasks; preprints and vendor claims are labelled; one reviewed event may generate multiple derived training views but is not counted as multiple independent annotations; test-time adaptation is presented as experimental, not the recommended production default.
+- **Cross-references updated:** Volume IV index, series plan/reader journey, chapter ownership matrix, and source catalog.
+- **Validation status:** pending publisher tests, full build, internal-link scan, and independent editorial/technical review for this extension. The PR #40 report above remains the acceptance record for the previous five-publication baseline; it must not be read as a pass for this new chapter.
