@@ -83,7 +83,7 @@ A product-oriented, evidence-labelled field guide to the enterprise context ecos
 
 **Engineering Domain-Specific Document Intelligence with Specialized Models, Expert Feedback, and Controlled Learning**
 
-A practical engineering reference for Synanton's domain-adaptive document-intelligence capability: domain semantics, specialized SLM inference, large-model teacher supervision, expert review, versioned datasets, fine-tuning, distillation, evaluation, deterministic dispatch and corpus indexing, governed model releases, and production orchestration.
+A practical engineering reference for Synanton's domain-adaptive document-intelligence capability: domain semantics, specialized SLM inference, large-model teacher supervision, expert review, versioned datasets, fine-tuning, distillation, feedback-driven adaptation and client domain fine-tuning (CDF) model CI/CD, evaluation, deterministic dispatch and corpus indexing, governed model releases, and production orchestration.
 
 - [Read the volume outline and chapter links](books/ontology-kg-in-practice-series/volume-4-domain-adaptive-intelligence/index.md)
 - [PDF](https://github.com/synanton/books/releases/latest/download/volume-4-domain-adaptive-intelligence.pdf) · [EPUB](https://github.com/synanton/books/releases/latest/download/volume-4-domain-adaptive-intelligence.epub) · [HTML](https://github.com/synanton/books/releases/latest/download/volume-4-domain-adaptive-intelligence.html) · [Markdown](https://github.com/synanton/books/releases/latest/download/volume-4-domain-adaptive-intelligence.md)
@@ -91,7 +91,7 @@ A practical engineering reference for Synanton's domain-adaptive document-intell
 <details>
 <summary>Volume IV at a glance</summary>
 
-- 20 chapters in five parts, 19 source-controlled diagrams, approximately 71,850 words, and a 226-page PDF, with a vendor/practitioner/research evidence map.
+- 21 chapters in five parts, 20 source-controlled diagrams, approximately 80,500 words, and a 254-page PDF, with a vendor/practitioner/research evidence map.
 - Concrete input → intermediate → output data traces in every chapter and an offline synthetic capstone fixture set in [`examples/domain-adaptive-insurance/`](examples/domain-adaptive-insurance/).
 - Continuous synthetic commercial-insurance case study, with reusable patterns for legal, finance, healthcare administration, and technical documents.
 - Includes conceptual JSON schemas for extraction, review, dataset, training, model, evaluation, routing, and learning-cycle artifacts.

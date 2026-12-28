@@ -10,6 +10,7 @@ After this chapter, you should be able to:
 - turn corrections, critiques, rankings, and verifier scores into suitable SFT, preference-optimization, or distillation datasets;
 - prevent noisy feedback, correlated judges, leakage, reward hacking, and continual-learning regressions;
 - evaluate whether feedback improves a domain-specific SLM on independent document data.
+- describe the Client Domain Fine-Tuning (CDF) model-CI/CD lifecycle while separating existing building blocks from proposed stages.
 
 Prerequisites: Chapters 3, 5, and 7–14. Chapter 9 explains review-task design and active-learning selection; Chapter 10 explains dataset versioning and lineage; Chapters 12–14 explain adaptation and evaluation. This chapter connects those components into a complete feedback-driven learning system.
 
@@ -748,6 +749,96 @@ def process_feedback_batch(events, policy, frozen_test_manifest):
 
 The key feature is not the training call. It is the set of gates before and after it.
 
+## Client Domain Fine-Tuning as model CI/CD
+
+**Status: target architecture and engineering synthesis.** This section connects the mechanisms in Chapters 7–17 into **Client Domain Fine-Tuning (CDF)**, the model-delivery pattern developed in the companion Ontony/Model Lab engineering work. It is a design target, not a claim that the complete lifecycle is implemented or validated end to end. In the reference engineering workspace, deterministic task/ontology contracts, an inference-harness boundary, split/freeze tooling, evaluation metrics, and a recorded controlled QLoRA PoC exist as building blocks. The first planned CDF implementation increment is limited to **dual-inference and semantic-diff recording**; per-example qualification, immutable CDF dataset snapshots, training orchestration, registry/canary/rollback, and continuous production feedback are subsequent, proposed stages. The book explains the complete target so teams can design and review it without mistaking it for a demonstrated system.
+
+CDF treats a client-specific small model as a versioned software dependency rather than a one-time experiment. It separates two loops that are easy to conflate:
+
+- **Continuous data feedback:** production documents, paired model outputs, semantic differences, corrections, and audit samples accumulate continuously as versioned records.
+- **Controlled model lifecycle:** model weights change only through an immutable dataset snapshot, a reproducible training build, independent evaluation, deliberate promotion, and rollback-capable release assignment.
+
+Collecting feedback is therefore not the same as training. A production error can become an observation immediately; it changes a model only after it has been qualified, versioned, built, and evaluated.
+
+![Figure 21.5 — Client Domain Fine-Tuning (CDF) lifecycle from paired inference to controlled release and continuous feedback](../../shared/diagrams/build/v4-cdf-lifecycle.svg)
+
+*Figure 21.5. The target CDF lifecycle: continuous feedback informs records and candidate datasets, while model changes remain controlled builds with independent evaluation, release gates, and rollback. Source: `shared/diagrams/v4-cdf-lifecycle.dot`.*
+
+### The eight CDF stages and their status
+
+| Stage | Required artifact and control | Cross-reference and status in this edition |
+|---|---|---|
+| 1. Dual inference | Run candidate SLM and frontier teacher on the **same normalized input and versioned task/ontology contract**. Persist model/revision pins, prompt and decoding configuration, raw and parsed outputs, evidence, validation, timings, cost, and a correlation ID. | The first planned implementation increment. Use the backend boundary in [Chapter 7](07-large-models-as-teachers.md) and the routing vocabulary in [Chapter 16](16-inference-routing-fallback-economics.md); end-to-end CDF execution is not claimed here. |
+| 2. Semantic diff | Compare outputs by field and path against the task contract, not by raw JSON string equality. Record difference class, severity, evidence pointers, and deterministic checks. The diff is descriptive and provider/model-neutral. | First planned implementation increment, jointly with stage 1. Do not treat difference magnitude as a correctness score; error classes connect to [Chapter 14](14-evaluation-and-error-analysis.md). |
+| 3. Qualification | Convert paired records into per-example states such as `VERIFIED`, `SUPPORTED`, `UNRESOLVED`, or `REJECTED`, with append-only decisions and rights/authority checks. Teacher output remains a proposal. | Proposed next increment. Review and adjudication patterns come from [Chapter 9](09-human-review-active-learning.md); routine machine-verifiable cases can qualify automatically under policy, unresolved cases are quarantined. |
+| 4. Dataset snapshot | Freeze an immutable, digest-verifiable dataset with source lineage, deduplication, group/time splits, leakage controls, coverage profile, and permitted-use policy. | Proposed CDF snapshot contract; deterministic split and freeze building blocks exist in the reference workspace. See [Chapter 10](10-dataset-engineering-lineage.md). |
+| 5. Training build | Build a candidate from pinned base model, tokenizer, dataset digest, task/ontology versions, code/environment, configuration, and seed. Treat fine-tuning as a reproducible build, not an online update. | Proposed CDF orchestration around existing training tooling. See [Chapter 12](12-fine-tuning-methods.md) and [Chapter 13](13-knowledge-distillation.md); the recorded QLoRA PoC in this series is a controlled experiment, not a client CDF loop. |
+| 6. Independent evaluation | Evaluate candidate, baseline, and current production model on the same protected benchmark plus a rolling/new-template holdout, with field, evidence, abstention, regression, and operational gates. | Proposed CDF candidate evaluation; evaluate against the frozen gold set plus a holdout, not training documents. See [Chapter 14](14-evaluation-and-error-analysis.md). |
+| 7. Promotion and rollback | Register an immutable release manifest, then promote through shadow/canary and application release assignment. Rollback reassigns the prior release; it does not edit weights in place. | Proposed model registry, canary, and application-assignment layer. See [Chapter 15](15-model-registry-release-management.md). |
+| 8. Continuous feedback | After bootstrap, run SLM-first; call the frontier teacher only on errors, uncertainty, novel or high-risk cases, and sampled shadow/audit traffic. Cluster repeated failures; use scheduled, dataset-driven, or operator-triggered builds. | Proposed future production-feedback stage. See [Chapter 16](16-inference-routing-fallback-economics.md) and [Chapter 17](17-drift-and-periodic-learning.md). |
+
+### A worked insurance candidate-matching disagreement
+
+The continuous-record stages can be illustrated with the synthetic packet `doc-00421`, page 1 table `p1-t1`. The task contract selects the **Commercial General Liability** row for `coverageLimit`. The candidate SLM and the teacher receive the same normalized evidence and task version, but return different rows:
+
+```json
+{
+  "recordId": "dual-00421-coverageLimit-001",
+  "documentId": "doc-00421",
+  "sourceSha256": "9b1e...c72a",
+  "task": "policy-field-extraction@2.1.0",
+  "ontologyRelease": "insurance-core:2026-04",
+  "input": {
+    "page": 1,
+    "tableId": "p1-t1",
+    "normalizedEvidence": "COVERAGE LIMITS: Commercial General Liability | USD 2,500,000; Property Damage | USD 500,000"
+  },
+  "candidate": {
+    "model": "policy-slm@4.2.0",
+    "promptVersion": "extract-policy-fields@3.1.0",
+    "status": "FOUND",
+    "value": {"amount": 500000, "currency": "USD"},
+    "evidence": [{"tableId": "p1-t1", "row": 1, "quote": "Property Damage | USD 500,000"}]
+  },
+  "teacher": {
+    "model": "teacher-large@2026-01-01",
+    "promptVersion": "extract-with-ontology@3.2",
+    "status": "FOUND",
+    "value": {"amount": 2500000, "currency": "USD"},
+    "evidence": [{"tableId": "p1-t1", "row": 0, "quote": "Commercial General Liability | USD 2,500,000"}]
+  }
+}
+```
+
+The semantic-diff record describes the disagreement without declaring a winner:
+
+```json
+{
+  "diffId": "diff-00421-coverageLimit-001",
+  "pairedRecordId": "dual-00421-coverageLimit-001",
+  "field": "coverageLimit",
+  "differenceClasses": ["value", "evidence_row"],
+  "severity": "high",
+  "summary": "Candidate cites the Property Damage row; teacher cites the Commercial General Liability row.",
+  "selectionSignal": "high",
+  "correctnessDecision": "not_determined_by_diff",
+  "requiredChecks": ["source_span", "table_row_header_binding", "task_selection_rule"]
+}
+```
+
+The diff says what differs; it does not prove who is right. A later qualification stage would resolve the evidence against the table header and task selection rule. Here the source supports the Commercial General Liability row and the contract selects that row, so a deterministic qualification policy could mark the teacher proposal `VERIFIED` and route the candidate error to rejection or correction, without mandatory human review for this routine case. If the header were missing from the parsed table, the same pair would be `UNRESOLVED` and quarantined rather than guessed. The teacher is not ground truth merely because it is larger: the source evidence and contract do the certifying.
+
+Only after qualification would the record be eligible for an immutable dataset snapshot (a new version, not a rewrite of an existing snapshot), a reproducible training build, independent evaluation against the frozen gold set plus a rolling holdout, and, if gates pass, a registered release with canary assignment and rollback. Those downstream actions are illustrative target behavior, not claims about the first implementation increment.
+
+Key design rules for the diff and qualification components:
+
+- **Provider- and model-neutral diff.** The semantic-diff engine compares outputs against versioned task contracts, evidence references, and typed values; it must not encode assumptions about a particular teacher vendor, model family, or prompt style.
+- **One input, two paths.** Both models receive the same normalized input, contract version, and evidence; changing one path's input invalidates the comparison.
+- **Failure isolation and idempotency.** A provider failure or timeout must not create a misleading comparison record; retries reuse an idempotency key and do not create duplicate logical records.
+- **Continuous data, bounded weight changes.** Feedback and paired records accrue continuously; model weights change only through a reproducible build with an independent evaluation and rollback path.
+
+The chapter's existing research evidence and recorded examples remain the evidence for the individual mechanisms. CDF is the integration architecture that shows how they compose; its implementation status should be reported stage by stage rather than inferred from the presence of the design.
+
 ## Measuring whether feedback actually helps
 
 Measure the review system, the data, the verifier, and the model separately.
@@ -861,7 +952,7 @@ Feedback-driven adaptation is not one algorithm. It is a family of controlled le
 
 The reliable unit of learning is not a user click or a model score. It is a **versioned, evidence-linked, authority-qualified feedback event** that has passed eligibility checks and is traceable into a dataset, training run, evaluation report, and release decision.
 
-For domain-specific document SLMs, the recommended baseline is human correction plus deterministic evidence and ontology validation, followed by offline SFT and independent evaluation. More automated methods should be introduced only when their verifier quality, data lineage, and regression controls are measurable.
+For domain-specific document SLMs, the recommended baseline is human correction plus deterministic evidence and ontology validation, followed by offline SFT and independent evaluation. More automated methods should be introduced only when their verifier quality, data lineage, and regression controls are measurable. Client Domain Fine-Tuning (CDF) turns that loop into model CI/CD: dual inference and semantic diff continuously capture disagreement, while qualification, immutable snapshots, reproducible builds, independent evaluation, promotion/rollback, and production feedback remain controlled stages; only the first paired-record increment is planned, not claimed as implemented here.
 
 ## References
 
