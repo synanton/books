@@ -158,7 +158,7 @@ VOLUMES = (
             "engineering, fine-tuning, distillation, evaluation, model governance, "
             "and continuous improvement."
         ),
-        expected_chapters=20,
+        expected_chapters=21,
         stem="volume-4-domain-adaptive-intelligence",
     ),
 )
