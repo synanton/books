@@ -868,7 +868,7 @@ The thresholds below are illustrative policy values, not reported research resul
 
 The test set remains frozen. If a test error motivates a new training example, create a new development example from an independent source or wait for a future holdout. Never train on the same evaluation item and then report the unchanged test score as independent evidence.
 
-## 10. Failure modes and controls
+## 10. Common mistakes, failure modes, and controls
 
 | Failure mode | Why it happens | Control |
 |---|---|---|
