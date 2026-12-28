@@ -1,4 +1,5 @@
 import hashlib
+import inspect
 import json
 import re
 import sys
@@ -50,14 +51,18 @@ class CompanionIntegrationTests(unittest.TestCase):
             "books/companions/llm-explained-visually/",
             "docs/books/llm-explained-visually/",
         )
-        self.assertEqual(
-            hashlib.sha256(normalized_body.encode("utf-8")).hexdigest(),
-            self.provenance["source"]["technical_body_sha256"],
-        )
+        current_body_hash = hashlib.sha256(normalized_body.encode("utf-8")).hexdigest()
+        # The upstream source hash remains recorded as provenance; reader-feedback
+        # editorial changes are tracked separately under canonical/post-migration data.
         self.assertEqual(
             self.provenance["source"]["technical_body_sha256"],
             "77442d81fedf6330b7c919d0db1be40d4c269207d23b33d4534f4bd7047b4098",
         )
+        self.assertEqual(self.provenance["canonical"]["technical_body_sha256"], current_body_hash)
+        self.assertNotEqual(current_body_hash, self.provenance["source"]["technical_body_sha256"])
+        latest_update = self.provenance["post_migration_editorial_updates"][-1]
+        self.assertFalse(latest_update["technical_body_preserved"])
+        self.assertEqual(latest_update["technical_body_sha256"], current_body_hash)
         self.assertNotIn("docs/books/llm-explained-visually/", self.book)
         self.assertNotIn("Ontony Research", self.book)
         metadata = (COMPANION / "metadata.yaml").read_text(encoding="utf-8")
@@ -190,6 +195,24 @@ class CompanionIntegrationTests(unittest.TestCase):
         self.assertIn("validate_release_manifest.py", release_workflow)
         self.assertIn("--assets-dir release-assets", release_workflow)
         self.assertIn("companions", (ROOT / "publishers" / "build_books.py").read_text(encoding="utf-8"))
+
+    def test_reader_feedback_title_section_math_and_diagram(self) -> None:
+        title = "LLMs as a Rail Yard — Explained Visually"
+        self.assertEqual(build_books.COMPANION_TITLE, title)
+        self.assertEqual(self.provenance["title"], title)
+        metadata = (COMPANION / "metadata.yaml").read_text(encoding="utf-8")
+        self.assertIn(f'title: "{title}"', metadata)
+        self.assertIn("## 1. The Rail Yard as a Model of an LLM Transformer", self.book)
+        self.assertNotIn("The Yard as a Model of a Computing System", self.book)
+        self.assertIn("not every component of a production LLM system", self.book)
+        render_source = inspect.getsource(build_books.build_companion_formats)
+        self.assertGreaterEqual(render_source.count('"--mathml"'), 2)
+        dot = (COMPANION / "assets" / "diagrams" / "initially-uncommitted-heads.dot").read_text(encoding="utf-8")
+        svg = (COMPANION / "assets" / "diagrams" / "initially-uncommitted-heads.svg").read_text(encoding="utf-8")
+        self.assertIn("<SUB>", dot)
+        self.assertIn("<SUP>", dot)
+        self.assertIn('baseline-shift="sub"', svg)
+        self.assertIn('baseline-shift="super"', svg)
 
 
 if __name__ == "__main__":

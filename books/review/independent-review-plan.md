@@ -2,7 +2,7 @@
 
 **Status:** open — publication architecture frozen after PR #35–#40  
 **Phase:** independent review and targeted correction (not another broad migration)  
-**Scope:** five publications — Volumes I–IV and **LLM Explained Visually** — plus shared contracts, examples, publisher tooling, and release assets  
+**Scope:** five publications — Volumes I–IV and **LLMs as a Rail Yard — Explained Visually** — plus shared contracts, examples, publisher tooling, and release assets  
 **Architecture baseline:** PR #40 applies the five-publication ownership map, reader journeys, shared-contract alignment, and 20-asset release manifest/validator. The publication architecture is now frozen.
 
 ## Freeze rule

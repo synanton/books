@@ -1,6 +1,6 @@
 {
   "companion_id": "llm-explained-visually",
-  "title": "LLM Explained Visually",
+  "title": "LLMs as a Rail Yard — Explained Visually",
   "subtitle": "From Tokens to Specialized Small Language Models",
   "canonical_location": "books/companions/llm-explained-visually/",
   "source": {
@@ -16,10 +16,11 @@
     "technical_body_sha256": "77442d81fedf6330b7c919d0db1be40d4c269207d23b33d4534f4bd7047b4098"
   },
   "canonical": {
-    "book_sha256": "1a7fe1bdc3f6a33e55e255e0b8fa4a02a2f391547cb3e6371aceba7e67092632",
-    "metadata_sha256": "44a5654e2627140a816f75e31cf9075555a0375c98cd8b5bc9e83aeaf440f8e3",
-    "readme_sha256": "92481d040ed7754d8ec8d6227a29b0d5e796280a1330c6d0dbd47a6b68c9ae8f",
-    "editorial_contract_sha256": "efeed9eb3a01a70ab8886db8486667561586e04bc6d1de2f4d3aaae2fbb71fd3"
+    "book_sha256": "fe3545a0781bb198931aeb28b78e7004fcc6da83578629f46d186a3caa122b25",
+    "metadata_sha256": "b270152d1fe157b52b6a6b75bb1818b06c9b8bf235521c231058f9f0aad83063",
+    "readme_sha256": "d656f2fa976bfac8045e0ed2e781dbd5e08fe727d87e7ee177fe4b5993ae66d3",
+    "editorial_contract_sha256": "af80bca9569854fc9e9de7825aee3b95c0665a11f4a144e664b228d66e3cc9c7",
+    "technical_body_sha256": "787de35789c814598873b8b343bd7b810faf4a01c616492274e28ed895da3b60"
   },
   "migration_disposition": {
     "manuscript": "MIGRATED — book.md copied; only repository path literals rewritten from docs/books/llm-explained-visually/ to books/companions/llm-explained-visually/",
@@ -47,7 +48,7 @@
   "chapter_inventory": [
     {
       "number": 1,
-      "title": "The Yard as a Model of a Computing System",
+      "title": "The Rail Yard as a Model of an LLM Transformer",
       "line": 43
     },
     {
@@ -461,7 +462,7 @@
     {
       "path": "README.md",
       "source_sha256": "02c2c926438867075cb3bd8de3d6b7ef58a2161a60b7f8f79ae4f620641d7f64",
-      "canonical_sha256": "92481d040ed7754d8ec8d6227a29b0d5e796280a1330c6d0dbd47a6b68c9ae8f",
+      "canonical_sha256": "d656f2fa976bfac8045e0ed2e781dbd5e08fe727d87e7ee177fe4b5993ae66d3",
       "changed_in_migration": true
     },
     {
@@ -539,13 +540,13 @@
     {
       "path": "assets/diagrams/initially-uncommitted-heads.dot",
       "source_sha256": "c3c97ba138775c0006842e9e6e99f38de75e44e941a5b128fc7a8c3149702610",
-      "canonical_sha256": "c3c97ba138775c0006842e9e6e99f38de75e44e941a5b128fc7a8c3149702610",
+      "canonical_sha256": "f92c1f4dd09bc4bffe80a18639a8822bd8609c10243a94f55fa95e59a46de39b",
       "changed_in_migration": false
     },
     {
       "path": "assets/diagrams/initially-uncommitted-heads.svg",
       "source_sha256": "bd3130dd6aabaca54e20da96a3407e4e21e7b08f0cb513d6703f995219168bbb",
-      "canonical_sha256": "bd3130dd6aabaca54e20da96a3407e4e21e7b08f0cb513d6703f995219168bbb",
+      "canonical_sha256": "e19cc2d303edbf3173013c4cd10880dff61198f3900c1241df53608c21f7b49c",
       "changed_in_migration": false
     },
     {
@@ -659,7 +660,7 @@
     {
       "path": "book.md",
       "source_sha256": "55d692b6513c4dce2296fa967361e35773c75adcb287fbf0996ad450ef6eb755",
-      "canonical_sha256": "1a7fe1bdc3f6a33e55e255e0b8fa4a02a2f391547cb3e6371aceba7e67092632",
+      "canonical_sha256": "fe3545a0781bb198931aeb28b78e7004fcc6da83578629f46d186a3caa122b25",
       "changed_in_migration": true
     },
     {
@@ -773,7 +774,7 @@
     {
       "path": "metadata.yaml",
       "source_sha256": "6af098c08eaa0a463728f85ae2fef237b79a27f4065b592fa20b9d2d9b711452",
-      "canonical_sha256": "44a5654e2627140a816f75e31cf9075555a0375c98cd8b5bc9e83aeaf440f8e3",
+      "canonical_sha256": "b270152d1fe157b52b6a6b75bb1818b06c9b8bf235521c231058f9f0aad83063",
       "changed_in_migration": true
     }
   ],
@@ -788,6 +789,20 @@
       ],
       "technical_body_preserved": true,
       "source_technical_body_sha256": "77442d81fedf6330b7c919d0db1be40d4c269207d23b33d4534f4bd7047b4098"
+    },
+    {
+      "date": "2026-12-28",
+      "description": "Reader-feedback revision: updated the companion title to 'LLMs as a Rail Yard — Explained Visually'; retitled Chapter 1 to 'The Rail Yard as a Model of an LLM Transformer' and clarified that the analogy models decoder-only Transformer information flow rather than every production LLM system component; enabled MathML rendering for companion HTML/EPUB; corrected Figure 15.1 label layout and regenerated its committed SVG. The upstream source technical-body hash remains preserved; the current canonical body hash is recorded here.",
+      "files": [
+        "book.md",
+        "metadata.yaml",
+        "README.md",
+        "editorial-contract.md",
+        "assets/diagrams/initially-uncommitted-heads.dot",
+        "assets/diagrams/initially-uncommitted-heads.svg"
+      ],
+      "technical_body_preserved": false,
+      "technical_body_sha256": "787de35789c814598873b8b343bd7b810faf4a01c616492274e28ed895da3b60"
     }
   ]
 }

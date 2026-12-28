@@ -40,7 +40,7 @@ The vendor-neutral Northstar scenario, synthetic data, ontology, provider-neutra
 
 ### Model-internals companion
 
-For the technical background behind enterprise AI and agent architectures—tokenization, Transformer blocks, attention/KV cache, quantization/pruning, distillation, LoRA/QLoRA, and specialized-model evaluation—see the standalone companion [**LLM Explained Visually**](../../companions/llm-explained-visually/book.md) ([editorial contract](../../companions/llm-explained-visually/editorial-contract.md)). Volume III keeps ownership of context products, context architecture, authorization, and governed actions rather than repeating model-internals explanations.
+For the technical background behind enterprise AI and agent architectures—tokenization, Transformer blocks, attention/KV cache, quantization/pruning, distillation, LoRA/QLoRA, and specialized-model evaluation—see the standalone companion [**LLMs as a Rail Yard — Explained Visually**](../../companions/llm-explained-visually/book.md) ([editorial contract](../../companions/llm-explained-visually/editorial-contract.md)). Volume III keeps ownership of context products, context architecture, authorization, and governed actions rather than repeating model-internals explanations.
 
 ## Contents
 

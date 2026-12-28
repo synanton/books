@@ -87,7 +87,7 @@ class CrossVolumeConsistencyTests(unittest.TestCase):
             "Publication-level ownership",
             "Concept-level ownership matrix",
             "Reader-path ownership checks",
-            "LLM Explained Visually",
+            "LLMs as a Rail Yard — Explained Visually",
             "Volume I",
             "Volume II",
             "Volume III",
@@ -106,7 +106,7 @@ class CrossVolumeConsistencyTests(unittest.TestCase):
             "Publication boundaries",
         ):
             self.assertIn(required, report, required)
-        for required in ("Series map (reader-facing)", "Representative reader journeys", "LLM Explained Visually"):
+        for required in ("Series map (reader-facing)", "Representative reader journeys", "LLMs as a Rail Yard — Explained Visually"):
             self.assertIn(required, series_plan, required)
 
     def test_shared_terminology_and_evidence_labels_are_consistent(self) -> None:

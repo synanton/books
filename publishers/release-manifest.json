@@ -1,6 +1,6 @@
 {
   "manifest_version": "1.0.0",
-  "description": "Expected publication assets for the Ontology and Knowledge Graph Engineering in Practice series plus the standalone LLM Explained Visually companion.",
+  "description": "Expected publication assets for the Ontology and Knowledge Graph Engineering in Practice series plus the standalone LLMs as a Rail Yard — Explained Visually companion.",
   "formats": ["pdf", "epub", "html", "md"],
   "expected_asset_count": 20,
   "publications": [

@@ -41,7 +41,7 @@ The source manuscript remains intact in Ontony. This log records the disposition
 
 | Source section | Disposition | Destination / note |
 |---|---|---|
-| §4 Foundations: SLMs and Ontology-Driven Processing | **REFERENCED / EXCLUDED** | Generic model internals are delegated to the companion **LLM Explained Visually**; not duplicated in Volume IV. |
+| §4 Foundations: SLMs and Ontology-Driven Processing | **REFERENCED / EXCLUDED** | Generic model internals are delegated to the companion **LLMs as a Rail Yard — Explained Visually**; not duplicated in Volume IV. |
 | §4.1 What an SLM is | **REFERENCED** | Companion book + Ch6 model-role selection; no generic tutorial copied. |
 | §4.2 Inference, training and fine-tuning | **REFERENCED** | Companion book + Ch12/Ch13; no duplicate Transformer/fine-tuning tutorial. |
 | §4.3 Prompting, structured output and ontology conditioning | **CONSOLIDATED** | Ch3 task contracts + Ch5 schema-guided extraction + Ch6 model roles; capability limits only. |

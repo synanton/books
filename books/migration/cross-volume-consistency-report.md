@@ -1,7 +1,7 @@
 # Cross-Volume Consistency and Release Validation Report
 
 **Status:** PR #40 editorial/release acceptance gate — technical gate passed; independent human editorial and technical review remains pending  
-**Scope:** Volumes I–IV, the standalone **LLM Explained Visually** companion, shared contracts, and publication pipeline  
+**Scope:** Volumes I–IV, the standalone **LLMs as a Rail Yard — Explained Visually** companion, shared contracts, and publication pipeline  
 **Publication baseline:** `main` after PR #39 (`a1cd754`, including PR #35–#39 migrations and shared contracts)  
 **Companion source baseline:** `synanton/ontony` branch `book/llm-explained-visually` at `e0e83197c6e4b021e7d43584d152d813fb4c1b4d` (recorded in `books/companions/llm-explained-visually/PROVENANCE.json`)
 
@@ -23,7 +23,7 @@ Result: each major concept has one canonical home and secondary mentions stay sc
 | Synanton authority, SCEP/Ontony/GraphLab contracts, HITL/source rights, projections, retrieval, security, evidence ledger, insurance developer guide | Volume II Ch1–22 | No competing normative standards or model-internals tutorial; Volume III/IV boundaries preserved |
 | Enterprise context products, context architecture, authorization, governed agent actions | Volume III Ch1–24 | Volume II/IV cross-link for application/model boundaries; product status remains date-scoped |
 | Domain-adaptation task/data/model lifecycle, evaluation, registry, routing, drift, security, capstone | Volume IV Ch1–20 | Model mechanics delegated to companion; application acceptance authority delegated to Volume II |
-| Tokenization/multimodal representations, Transformer/attention/KV cache, optimization, quantization/pruning, distillation/LoRA/QLoRA mechanics, head specialization, SLM design/evaluation fundamentals | **LLM Explained Visually** Ch1–21 | Volume I–IV indexes and relevant chapters link to it; no generic model-internals duplication |
+| Tokenization/multimodal representations, Transformer/attention/KV cache, optimization, quantization/pruning, distillation/LoRA/QLoRA mechanics, head specialization, SLM design/evaluation fundamentals | **LLMs as a Rail Yard — Explained Visually** Ch1–21 | Volume I–IV indexes and relevant chapters link to it; no generic model-internals duplication |
 
 ### Ownership anomalies found and resolved
 
@@ -74,7 +74,7 @@ Result: each major concept has one canonical home and secondary mentions stay sc
   - Volume II: 22 chapters, 52,946 words, 168 PDF pages
   - Volume III: 24 chapters, 55,130 words, 195 PDF pages
   - Volume IV: 20 chapters, 71,850 words, 226 PDF pages
-  - LLM Explained Visually: 21 chapters, 16 figures, 14,518 words, 49 PDF pages
+  - LLMs as a Rail Yard — Explained Visually: 21 chapters, 16 figures, 14,560 words, 50 PDF pages
 - Publisher validation checks Markdown metadata/links, HTML embedded assets/images, EPUB structure/nav/media, PDF page/text/figure-caption extraction, Graphviz `.dot`↔SVG sync and PDF/PNG rendering, and companion diagrams in Markdown/HTML/EPUB/PDF.
 - Limitation: EPUBCheck is not installed; PDF/EPUB validation is structural/technical, not a guarantee of visual perfection. Independent visual inspection and copy-editing remain required.
 

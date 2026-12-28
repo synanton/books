@@ -10,7 +10,7 @@ By the end of this chapter, you should be able to:
 - explain hallucination, omission, and postprocessing interactions; and
 - design a fair adaptation study without assuming that fine-tuning must win.
 
-Chapter 14’s evaluation harness is a prerequisite. This chapter reports **primary research** from the supplied article and separately identifies **engineering recommendations**. It does not report a new model run. Model-internals background (tokenization, Transformer blocks, attention, quantization, LoRA/QLoRA, and evaluation mechanics) is owned by the standalone companion [**LLM Explained Visually**](../../../companions/llm-explained-visually/book.md); this volume keeps the focus on semantic knowledge engineering and evidence-grounded construction.
+Chapter 14’s evaluation harness is a prerequisite. This chapter reports **primary research** from the supplied article and separately identifies **engineering recommendations**. It does not report a new model run. Model-internals background (tokenization, Transformer blocks, attention, quantization, LoRA/QLoRA, and evaluation mechanics) is owned by the standalone companion [**LLMs as a Rail Yard — Explained Visually**](../../../companions/llm-explained-visually/book.md); this volume keeps the focus on semantic knowledge engineering and evidence-grounded construction.
 
 ## What the primary study tested
 

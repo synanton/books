@@ -126,7 +126,7 @@ Qualifier rules (used by Volume II insurance examples and consistent with Volume
 
 | Layer | Primary explanation | Relationship to this contract |
 |---|---|---|
-| How models work (tokenization, attention, KV cache, optimization, fine-tuning, evaluation) | [**LLM Explained Visually**](../../companions/llm-explained-visually/book.md) companion ([editorial contract](../../companions/llm-explained-visually/editorial-contract.md)) | Explains model-level mechanisms; does not define semantic acceptance or graph identity. Companion experiments are recorded/deterministic results, not current reproductions. |
+| How models work (tokenization, attention, KV cache, optimization, fine-tuning, evaluation) | [**LLMs as a Rail Yard — Explained Visually**](../../companions/llm-explained-visually/book.md) companion ([editorial contract](../../companions/llm-explained-visually/editorial-contract.md)) | Explains model-level mechanisms; does not define semantic acceptance or graph identity. Companion experiments are recorded/deterministic results, not current reproductions. |
 | How trustworthy knowledge is modeled and validated | **Volume I** | Defines normative standards, ontology interpretation, evidence/provenance, and validation patterns. |
 | How a domain knowledge system is built and operated | **Volume II** | Defines Synanton authority boundaries, SCEP/Ontony contracts, GraphLab projections, retrieval, security, and operator workflows. |
 | How enterprise context products and agent actions fit | **Volume III** | Defines context products, authorization, and governed actions; references this contract for evidence/assertion boundaries. |

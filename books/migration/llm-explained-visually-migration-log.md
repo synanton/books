@@ -1,4 +1,4 @@
-# Companion Migration Log: LLM Explained Visually
+# Companion Migration Log: LLMs as a Rail Yard — Explained Visually
 
 **Source repository:** `synanton/ontony`  
 **Source branch:** `book/llm-explained-visually` (`origin/book/llm-explained-visually`)  
@@ -28,7 +28,7 @@ This is an integration and publication-ownership migration, not a rewrite of the
 
 | # | Title | Source line |
 |---:|---|---:|
-| 1 | The Yard as a Model of a Computing System | 38 |
+| 1 | The Rail Yard as a Model of an LLM Transformer | 38 |
 | 2 | How Tokens Are Created: From Text to Vocabulary | 73 |
 | 3 | Embeddings and Positional Information | 351 |
 | 4 | One Transformer Block: The Route Through the Yard | 394 |
@@ -124,3 +124,6 @@ All four volume indexes now link to this companion's canonical location/editoria
 - The build validates companion metadata, chapter numbering/inventory, figure references/captions, Graphviz source/SVG sync and rendering, Markdown/HTML/EPUB/PDF content, and local links; all four volumes' internal links are validated by the same build.
 - `dist/build-report.json` and `dist/BUILD.md` include the companion's chapter/figure counts, file hashes, diagram validation, and recorded-experiment status; release manifests expect **20 publication assets** (5 publications × PDF/EPUB/HTML/Markdown).
 - `publishers/tests/test_companion_integration.py` checks provenance/inventories, path-rewrite boundary, volume cross-references, editorial contract, and release/build integration metadata.
+## Reader-feedback revision (2026-12-28)
+
+A reader-feedback pass updated the companion publication title to **LLMs as a Rail Yard — Explained Visually**, retitled Chapter 1 to **The Rail Yard as a Model of an LLM Transformer** with an explicit scope clarification, enabled MathML rendering for HTML/EPUB, and corrected the label layout of Figure 15.1 (`initially-uncommitted-heads.dot`/`.svg`). The upstream source hash and historical migration record remain preserved; current canonical hashes and the documented revision are recorded in `PROVENANCE.json`.

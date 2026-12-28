@@ -226,7 +226,7 @@ def validate_assets_dir(
                 markdown_path = assets_dir / f"{publication['stem']}.md"
                 if markdown_path.is_file():
                     markdown = markdown_path.read_text(encoding="utf-8")
-                    if "LLM Explained Visually" not in markdown:
+                    if "LLMs as a Rail Yard — Explained Visually" not in markdown:
                         errors.append("companion Markdown missing title")
     return errors
 
