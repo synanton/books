@@ -40,8 +40,8 @@ JSON_FENCE_RE = re.compile(r"```json\n(.*?)\n```", re.DOTALL)
 def collect_errors() -> list[str]:
     errors: list[str] = []
     chapter_files = sorted(CHAPTERS.glob("*.md"))
-    if len(chapter_files) != 20:
-        errors.append(f"expected 20 chapters; found {len(chapter_files)}")
+    if len(chapter_files) != 21:
+        errors.append(f"expected 21 chapters; found {len(chapter_files)}")
     texts = {path.name: path.read_text(encoding="utf-8") for path in chapter_files}
 
     # 1) Cross-chapter consistency audit (canonical IDs/versions/fields/diagram).
