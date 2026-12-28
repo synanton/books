@@ -1,4 +1,4 @@
-# Editorial Contract: LLM Explained Visually
+# Editorial Contract: LLMs as a Rail Yard — Explained Visually
 
 **Status:** technical learning manuscript, companion edition 0.5 · 27 December 2026 (pending independent technical/reader review and copy-editing)  
 **Canonical location:** `books/companions/llm-explained-visually/`  

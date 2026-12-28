@@ -40,7 +40,7 @@ Technical terminology follows the conventions used in current research papers, m
 
 # Part I. The Yard and the Incoming Train
 
-## 1. The Yard as a Model of a Computing System
+## 1. The Rail Yard as a Model of an LLM Transformer
 
 Picture a large railway sorting yard. Trains made up of railcars arrive. The cars are registered, receive internal codes, are matched against other cars, are routed to several parallel processing tracks, and then the results are assembled into a decision about the next action.
 
@@ -62,7 +62,7 @@ In this analogy:
 | Bypass track that preserves the original cargo | Residual connection |
 | Final choice of the next car | Next-token prediction |
 
-This is not a literal execution diagram. A model has no physical yard, separate dispatchers, or conscious understanding. All operations are numerical tensor transformations on computing hardware.
+This is not a literal execution diagram. A model has no physical yard, separate dispatchers, or conscious understanding; all operations are numerical tensor transformations on computing hardware. The analogy models the information flow of a decoder-only Transformer—from tokens to embeddings, attention, feed-forward layers, and next-token prediction—not every component of a production LLM system such as data pipelines, serving infrastructure, safety filters, or evaluation.
 
 ### 1.1 Why the analogy is useful
 

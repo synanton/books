@@ -68,7 +68,7 @@ Examine model adaptation, canonical semantic normalization, reproducible knowled
 
 ## Companion reference: model internals
 
-This volume explains knowledge representation, semantic standards, evidence, validation, and graph construction—not Transformer internals. For tokenization, embeddings, attention/QKV, KV cache, quantization/pruning, distillation, LoRA/QLoRA, and head-specialization fundamentals, use the standalone companion [**LLM Explained Visually**](../../companions/llm-explained-visually/book.md) ([editorial contract](../../companions/llm-explained-visually/editorial-contract.md)). Model-internals teaching belongs to that companion so this volume stays focused on trustworthy knowledge engineering.
+This volume explains knowledge representation, semantic standards, evidence, validation, and graph construction—not Transformer internals. For tokenization, embeddings, attention/QKV, KV cache, quantization/pruning, distillation, LoRA/QLoRA, and head-specialization fundamentals, use the standalone companion [**LLMs as a Rail Yard — Explained Visually**](../../companions/llm-explained-visually/book.md) ([editorial contract](../../companions/llm-explained-visually/editorial-contract.md)). Model-internals teaching belongs to that companion so this volume stays focused on trustworthy knowledge engineering.
 
 ## Evidence convention
 

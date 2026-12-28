@@ -171,7 +171,7 @@ jobs:
             - Build validation: passed
             - Published formats: PDF, EPUB, HTML, Markdown (4 volumes + 1 companion x 4 formats = 20 files)
 
-            These volumes and the LLM Explained Visually companion remain technical drafts pending the independent human review described in the repository publication policy.
+            These volumes and the LLMs as a Rail Yard — Explained Visually companion remain technical drafts pending the independent human review described in the repository publication policy.
           files: release-assets/*
           fail_on_unmatched_files: true
           generate_release_notes: true

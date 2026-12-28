@@ -4,7 +4,7 @@ This repository is a technical book-production workspace. Making the repository 
 
 ## Current publication status
 
-- The four volumes and the **LLM Explained Visually** companion are technical drafts. Independent human editorial and technical approval remains pending and is organized into the three review tracks in [`books/review/independent-review-plan.md`](books/review/independent-review-plan.md); the publication architecture is frozen while targeted review corrections proceed.
+- The four volumes and the **LLMs as a Rail Yard — Explained Visually** companion are technical drafts. Independent human editorial and technical approval remains pending and is organized into the three review tracks in [`books/review/independent-review-plan.md`](books/review/independent-review-plan.md); the publication architecture is frozen while targeted review corrections proceed.
 - The Markdown chapters/manuscripts, source catalog, claim register, examples, diagrams, provenance records, and publishing tools are the authoritative working sources.
 - Files under `dist/` and `books/ontology-kg-in-practice-series/shared/diagrams/build/` are generated build outputs. They must be rebuilt from the source tree, are excluded from Git, and are not edited manually.
 - A successful automated build establishes that the documented structural and format checks passed. It does not establish factual correctness, legal clearance, editorial approval, or permission to redistribute cited material.

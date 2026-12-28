@@ -6,7 +6,7 @@ This repository combines four technical volumes and a standalone model-internals
 
 ## Latest publication
 
-[Latest release](https://github.com/synanton/books/releases/latest) publishes all four volumes and the **LLM Explained Visually** companion in PDF, EPUB, HTML, and Markdown (20 assets), built from the tagged source commit with publication validation passed. The editions remain technical drafts pending independent human editorial and technical approval; see the [publication policy](PUBLICATION.md). Volume III product status and quick starts are date-scoped research snapshots. This repository is a book-production workspace—not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
+[Latest release](https://github.com/synanton/books/releases/latest) publishes all four volumes and the **LLMs as a Rail Yard — Explained Visually** companion in PDF, EPUB, HTML, and Markdown (20 assets), built from the tagged source commit with publication validation passed. The editions remain technical drafts pending independent human editorial and technical approval; see the [publication policy](PUBLICATION.md). Volume III product status and quick starts are date-scoped research snapshots. This repository is a book-production workspace—not yet an autonomous research-and-writing agent or a production knowledge-graph platform.
 
 ## What this project is for
 
@@ -20,7 +20,7 @@ The books are written for software developers, solution architects, ontology and
 
 ## The book series
 
-The current publication is a standalone four-volume series plus the **LLM Explained Visually** companion. It is separate from the earlier three-volume proposal in [`ebook_plan.md`](ebook_plan.md).
+The current publication is a standalone four-volume series plus the **LLMs as a Rail Yard — Explained Visually** companion. It is separate from the earlier three-volume proposal in [`ebook_plan.md`](ebook_plan.md).
 
 ### Volume I — From Documents to Trustworthy Knowledge Graphs
 
@@ -100,7 +100,7 @@ A practical engineering reference for Synanton's domain-adaptive document-intell
 
 </details>
 
-### Companion — LLM Explained Visually
+### Companion — LLMs as a Rail Yard — Explained Visually
 
 **From Tokens to Specialized Small Language Models**
 
@@ -118,7 +118,7 @@ A standalone, independently readable technical learning book explaining tokeniza
 
 </details>
 
-**Recommended reading order:** Volume I → Volume II → Volume III → Volume IV, with **LLM Explained Visually** available as optional model-internals background at any point. The volumes and companion can also be read independently, depending on your role and immediate goal.
+**Recommended reading order:** Volume I → Volume II → Volume III → Volume IV, with **LLMs as a Rail Yard — Explained Visually** available as optional model-internals background at any point. The volumes and companion can also be read independently, depending on your role and immediate goal.
 
 | If you are… | Start with | Focus |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ A standalone, independently readable technical learning book explaining tokeniza
 | A Synanton contributor or solution architect | **Volume II** | Ontony, GraphLab, SCEP, component boundaries, and implementation evidence. |
 | An enterprise or AI-platform architect | **Volume III** | Enterprise context products, ontology and graph architectures, agent runtimes, and governed actions. |
 | Building document intelligence or specialized models | **Volume IV** | SLM extraction, teacher escalation, expert review, datasets, fine-tuning, evaluation, and model promotion. |
-| Learning model internals | **LLM Explained Visually** | Tokenization, attention/KV cache, optimization, fine-tuning, distillation, and head-specialization fundamentals. |
+| Learning model internals | **LLMs as a Rail Yard — Explained Visually** | Tokenization, attention/KV cache, optimization, fine-tuning, distillation, and head-specialization fundamentals. |
 | A researcher or technical reviewer | **Volumes I–IV + companion** | Follow source references, claim evidence, examples, and stated implementation limitations. |
 
 ## Review-and-correction phase
@@ -240,7 +240,7 @@ The shared [chapter contract](books/ontology-kg-in-practice-series/shared/chapte
 
 ## Current limitations
 
-- All four volumes and the **LLM Explained Visually** companion are technical drafts pending independent human editorial and technical approval; the companion's edition 0.5 technical review, reader validation, and copy-editing remain pending.
+- All four volumes and the **LLMs as a Rail Yard — Explained Visually** companion are technical drafts pending independent human editorial and technical approval; the companion's edition 0.5 technical review, reader validation, and copy-editing remain pending.
 - Companion experiments are preserved recorded results; the publisher build validates their files/provenance but does not rerun tokenizer/attention-head scripts or download model weights.
 - Volume III product quick starts other than the local Northstar labs are documented walkthroughs, not independently executed tenant runs. Product names, GA/preview status, regions, pricing, and APIs change and must be revalidated before release.
 - Volume III product coverage is a planning-date landscape, not a complete market census or a vendor ranking.

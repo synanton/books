@@ -1,6 +1,6 @@
-# LLM Explained Visually — manuscript and build notes
+# LLMs as a Rail Yard — Explained Visually: manuscript and build notes
 
-**LLM Explained Visually: From Tokens to Specialized Small Language Models** is a technical learning book that explains Transformer architecture and SLM engineering through a continuous railway sorting-yard analogy. It is a standalone companion to the four-volume *Ontology and Knowledge Graph Engineering in Practice* series.
+**LLMs as a Rail Yard — Explained Visually** — subtitled *From Tokens to Specialized Small Language Models* — is a technical learning book that explains Transformer architecture and SLM engineering through a continuous railway sorting-yard analogy. It is a standalone companion to the four-volume *Ontology and Knowledge Graph Engineering in Practice* series.
 
 ## Contents
 

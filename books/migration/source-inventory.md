@@ -63,7 +63,7 @@ The source manuscripts remain in Ontony until the migrated editions pass validat
 
 # A. Ontology-Driven Insurance SLMs → Volume IV
 
-Primary destination: **Volume IV** (Chapters 1, 3, 5–6, 8–11, 14, 20), with companion references to **LLM Explained Visually** and ontology references to **Volume I**. Generic Transformer/SLM teaching is removed in favor of the companion; the unique insurance slice, graph-first corpus method, and Qwen PoC are preserved as a versioned case study.
+Primary destination: **Volume IV** (Chapters 1, 3, 5–6, 8–11, 14, 20), with companion references to **LLMs as a Rail Yard — Explained Visually** and ontology references to **Volume I**. Generic Transformer/SLM teaching is removed in favor of the companion; the unique insurance slice, graph-first corpus method, and Qwen PoC are preserved as a versioned case study.
 
 ## A.1 Preface and Part I — Research frame
 
@@ -85,9 +85,9 @@ Primary destination: **Volume IV** (Chapters 1, 3, 5–6, 8–11, 14, 20), with 
 
 | Source section | Disposition | Target | Action / overlap notes |
 |---|---|---|---|
-| §4 Foundations: SLMs and Ontology-Driven Processing | **REWRITE / REFERENCE** | LLM Explained Visually; V4 Ch6 | Remove generic SLM/Transformer tutorial. Keep a short bridge explaining why ontology-conditioned extraction needs bounded models and evidence. |
-| §4.1 What an SLM is | **REFERENCE** | LLM Explained Visually; V4 Ch6 | Duplicate of companion material; do not copy. |
-| §4.2 Inference, training and fine-tuning | **REFERENCE** | LLM Explained Visually; V4 Ch12 | Duplicate of companion/V4 Ch12; do not copy. |
+| §4 Foundations: SLMs and Ontology-Driven Processing | **REWRITE / REFERENCE** | LLMs as a Rail Yard — Explained Visually; V4 Ch6 | Remove generic SLM/Transformer tutorial. Keep a short bridge explaining why ontology-conditioned extraction needs bounded models and evidence. |
+| §4.1 What an SLM is | **REFERENCE** | LLMs as a Rail Yard — Explained Visually; V4 Ch6 | Duplicate of companion material; do not copy. |
+| §4.2 Inference, training and fine-tuning | **REFERENCE** | LLMs as a Rail Yard — Explained Visually; V4 Ch12 | Duplicate of companion/V4 Ch12; do not copy. |
 | §4.3 Prompting, structured output and ontology conditioning | **MERGE** | V4 Ch5; LLM companion | Keep only ontology-conditioning boundary and insurance prompt example; link detailed prompting/fine-tuning concepts to the companion. |
 | §4.4 From text to semantic assertions | **MERGE** | V4 Ch5; V2 Ch6 | Align terminology with Volume II's source-level proposal → ontology interpretation → accepted assertion chain. |
 | §4.5 Why evidence, qualifiers and abstention matter | **MERGE** | V4 Ch3 / Ch5 / Ch14 | Target already covers evidence requirements; add insurance qualifier examples (polarity, modality, temporal scope) if unique. |
@@ -331,7 +331,7 @@ Primary destination: **Volume II** (Chapters 1–8, 15–18, 20–22), with mode
 1. **Canonical insurance case identity.** Volume II Ch22 uses `synthetic-home-flood-v1` (`POL-001`), Volume IV Ch20/V4 uses `doc-00421` (Northstar Manufacturing), the Ontony field guide uses `scenario-0042`/`PHI` and other graph-first IDs, and IKI uses `P-100`/ACME Warehousing. Before copying examples, define one canonical synthetic case per volume or a shared case registry with explicit cross-volume mapping; do not publish contradictory policy/location/entity IDs as if they were the same case.
 2. **Terminology contract.** Standardize `source evidence`, `semantic proposal`, `candidate assertion`, `accepted assertion`, `epistemic status`, `silver/gold`, `recorded result`, `reproduced result`, `design-only`, `contract-only`, and `implemented/test-backed` across Volumes I–IV and the companion. Reuse the shared chapter contract's evidence labels.
 3. **Recorded research vs reproduced result.** The Qwen3-4B graph-first experiment is a recorded, frozen synthetic result. Preserve its exact revision/report/manifest links in Volume IV Ch14/Ch20 and Ontony; never turn it into a generic model-performance claim. Use the same rule for Volume II Ch19 experimental claims.
-4. **Companion boundary.** Remove generic Transformer/tokenization/SLM/fine-tuning explanations from Volumes I–IV and point to `LLM Explained Visually`. Volume I points to the companion for model internals and prompting/fine-tuning; Volume II points for specialized SLMs/parallel-model interpretation; Volume IV points for tokenization, architecture, optimization, fine-tuning, distillation, MoE, and model evaluation.
+4. **Companion boundary.** Remove generic Transformer/tokenization/SLM/fine-tuning explanations from Volumes I–IV and point to `LLMs as a Rail Yard — Explained Visually`. Volume I points to the companion for model internals and prompting/fine-tuning; Volume II points for specialized SLMs/parallel-model interpretation; Volume IV points for tokenization, architecture, optimization, fine-tuning, distillation, MoE, and model evaluation.
 5. **Tool and vendor volatility.** Data Designer, Curator, package versions, hosted endpoints, and dataset recipes are version-sensitive. Keep them as optional pinned tool notes/appendices/examples with documented-walkthrough status, not as core architecture; do not copy internal paths or private inventory details.
 6. **Rights and private data.** Keep private dataset recipes, restricted page images, internal links, and product blueprint positioning in Ontony or approved appendices. Preserve the source-rights gate from Volume II Ch7 and Volume IV Ch10/Ch18.
 7. **Shared architecture figure/glossary.** Add one shared architecture diagram and shared glossary/terminology table in the series shared area before migrating prose; use them as the source of truth for component names, authority boundaries, and cross-volume links.
@@ -339,7 +339,7 @@ Primary destination: **Volume II** (Chapters 1–8, 15–18, 20–22), with mode
 # D. Recommended migration sequence from this inventory
 
 1. Freeze the shared terminology/case-ID decisions and update the series shared contract.
-2. Migrate `LLM Explained Visually` companion and publish cross-reference anchors (Phase 1).
+2. Migrate `LLMs as a Rail Yard — Explained Visually` companion and publish cross-reference anchors (Phase 1).
 3. Merge the field-guide insurance vertical slice, graph-first method, and Qwen case study into Volume IV (Phase 2); remove duplicate generic SLM/Transformer material.
 4. Merge IKI's insurance application narrative, ontology/evidence summaries, workbench, governance, and staged implementation into Volume II (Phase 3); retain IKI as internal product blueprint in Ontony.
 5. Resolve the Volume II/IV insurance case identity and add cross-volume links to Volume I and Volume III.

@@ -49,7 +49,7 @@ class ReleaseManifestTests(unittest.TestCase):
                             encoding="utf-8",
                         )
                     elif kind == "companion":
-                        path.write_text("# LLM Explained Visually\n", encoding="utf-8")
+                        path.write_text("# LLMs as a Rail Yard — Explained Visually\n", encoding="utf-8")
                     else:
                         path.write_text("# Publication\n", encoding="utf-8")
                 else:

@@ -1,13 +1,13 @@
 digraph initially_uncommitted_heads {
-  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.30, ranksep=0.30];
-  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.3, margin="0.10,0.06"];
+  graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", nodesep=0.42, ranksep=0.36, pad="0.08"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, fillcolor="#eef4f8", color="#5b7f99", penwidth=1.3, margin="0.16,0.09"];
   edge [color="#5b7f99", arrowsize=0.7];
 
   X [label="Input token representations X"];
-  H1 [label=<Head 1<br/>W<sub>Q</sub><sup>1</sup>, W<sub>K</sub><sup>1</sup>, W<sub>V</sub><sup>1</sup><br/>random initialization>];
-  H2 [label=<Head 2<br/>W<sub>Q</sub><sup>2</sup>, W<sub>K</sub><sup>2</sup>, W<sub>V</sub><sup>2</sup><br/>random initialization>];
-  H3 [label=<Head 3<br/>W<sub>Q</sub><sup>3</sup>, W<sub>K</sub><sup>3</sup>, W<sub>V</sub><sup>3</sup><br/>random initialization>];
-  NOTE [shape=plaintext, style="", fontsize=9, label="No head is assigned a role such as \"negation\" or \"syntax\" at initialization"];
+  H1 [label=<Head 1<BR/>W<SUB>Q</SUB><SUP>1</SUP>, W<SUB>K</SUB><SUP>1</SUP>, W<SUB>V</SUB><SUP>1</SUP><BR/>random initialization>];
+  H2 [label=<Head 2<BR/>W<SUB>Q</SUB><SUP>2</SUP>, W<SUB>K</SUB><SUP>2</SUP>, W<SUB>V</SUB><SUP>2</SUP><BR/>random initialization>];
+  H3 [label=<Head 3<BR/>W<SUB>Q</SUB><SUP>3</SUP>, W<SUB>K</SUB><SUP>3</SUP>, W<SUB>V</SUB><SUP>3</SUP><BR/>random initialization>];
+  NOTE [shape=plaintext, style="", fontsize=10, label="No head is assigned a role such as \"negation\" or \"syntax\" at initialization"];
 
   X -> H1;
   X -> H2;

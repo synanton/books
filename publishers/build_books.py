@@ -166,7 +166,7 @@ VOLUMES = (
 
 COMPANION_DIR = ROOT / "books" / "companions" / "llm-explained-visually"
 COMPANION_ID = "llm-explained-visually"
-COMPANION_TITLE = "LLM Explained Visually"
+COMPANION_TITLE = "LLMs as a Rail Yard — Explained Visually"
 COMPANION_SUBTITLE = "From Tokens to Specialized Small Language Models"
 COMPANION_STEM = "llm-explained-visually"
 COMPANION_EXPECTED_CHAPTERS = 21
@@ -538,6 +538,8 @@ def validate_companion_manuscript() -> dict:
 
     if provenance.get("source", {}).get("revision") != "e0e83197c6e4b021e7d43584d152d813fb4c1b4d":
         errors.append("companion provenance source revision mismatch")
+    if provenance.get("title") != COMPANION_TITLE:
+        errors.append("companion provenance title mismatch")
     if provenance.get("canonical", {}).get("book_sha256") != sha256(book_path):
         errors.append("companion book.md hash differs from PROVENANCE.json")
     if provenance.get("canonical", {}).get("metadata_sha256") != sha256(metadata_path):
@@ -680,6 +682,7 @@ def build_companion_formats(markdown_path: Path) -> dict:
         *companion_pandoc_base(),
         "--standalone",
         "--embed-resources",
+        "--mathml",
         f"--css={CSS}",
         f"--output={html_path}",
         str(markdown_path),
@@ -689,6 +692,7 @@ def build_companion_formats(markdown_path: Path) -> dict:
     epub_cmd = [
         *companion_pandoc_base(),
         "--epub-chapter-level=2",
+        "--mathml",
         f"--css={CSS}",
         f"--output={epub_path}",
         str(markdown_path),
@@ -793,6 +797,15 @@ def validate_companion_html(path: Path, inventory: dict) -> list[str]:
     for needle in (COMPANION_TITLE, COMPANION_SUBTITLE):
         if needle not in text:
             errors.append(f"HTML missing {needle!r}")
+    if "<math" not in text:
+        errors.append("HTML contains no MathML math elements")
+    if '<span class="math' in text:
+        errors.append("HTML contains raw TeX math fallback")
+    without_annotations = re.sub(
+        r"<annotation\b[^>]*>.*?</annotation>", "", text, flags=re.DOTALL | re.IGNORECASE
+    )
+    if re.search(r"\\\[|\\\(|\$\$|\\frac|\\sqrt", without_annotations):
+        errors.append("HTML contains visible raw TeX math")
     return errors
 
 
@@ -852,8 +865,18 @@ def validate_companion_epub(path: Path, inventory: dict) -> list[str]:
                     errors.append(
                         f"EPUB nav links to {len(nav_targets)} content documents; expected at least 21"
                     )
+            math_count = 0
             for content_name in content:
                 content_text = archive.read(content_name).decode("utf-8", errors="replace")
+                math_count += content_text.count("<math")
+                if '<span class="math' in content_text:
+                    errors.append(f"EPUB contains raw TeX math fallback: {content_name}")
+                without_annotations = re.sub(
+                    r"<annotation\b[^>]*>.*?</annotation>", "", content_text,
+                    flags=re.DOTALL | re.IGNORECASE,
+                )
+                if re.search(r"\\\[|\\\(|\$\$|\\frac|\\sqrt", without_annotations):
+                    errors.append(f"EPUB contains visible raw TeX math: {content_name}")
                 for target in re.findall(r'(?:src|href)="([^"]+)"', content_text):
                     resolved = resolve_local(content_name, target)
                     if resolved is None:
@@ -862,6 +885,8 @@ def validate_companion_epub(path: Path, inventory: dict) -> list[str]:
                         errors.append(
                             f"EPUB content reference missing in {content_name}: {target} -> {resolved}"
                         )
+            if math_count == 0:
+                errors.append("EPUB contains no MathML math elements")
             opf = next((name for name in names if name.endswith("content.opf")), None)
             if opf:
                 metadata_text = archive.read(opf).decode("utf-8", errors="replace")
@@ -892,6 +917,8 @@ def validate_companion_pdf(path: Path, inventory: dict) -> tuple[list[str], dict
     text = extracted.stdout
     if len(text) < 50000:
         errors.append(f"PDF extracted text is unexpectedly short: {len(text)} characters")
+    if re.search(r"\\frac|\\sqrt|\\\[|\\\(|\$\$", text):
+        errors.append("PDF contains raw TeX math markers")
     for needle in (COMPANION_TITLE, "Glossary and Further Reading", "Conclusion"):
         if needle not in text:
             errors.append(f"PDF missing expected section/title: {needle!r}")
@@ -1483,9 +1510,9 @@ def main() -> int:
     report["limitations"] = [
         "EPUBCheck is not installed. EPUB validation is structural (ZIP, package, navigation, metadata, XHTML presence), not full conformance.",
         "PDF verification checks page count and extractable text with pdfinfo/pdftotext; it does not establish visual perfection.",
-        "All four volumes and the LLM Explained Visually companion remain technical drafts until independent human editorial and technical approval.",
+        "All four volumes and the LLMs as a Rail Yard — Explained Visually companion remain technical drafts until independent human editorial and technical approval.",
         "Volume III product status and quick starts are date-scoped documentation reviews; no cloud tenant walkthrough is claimed as independently executed, while the vendor-neutral Northstar labs are tested in the repository.",
-        "LLM Explained Visually experiments are preserved recorded results; the publisher build validates their provenance/files but does not rerun the tokenizer/attention-head scripts or download model weights.",
+        "LLMs as a Rail Yard — Explained Visually experiments are preserved recorded results; the publisher build validates their provenance/files but does not rerun the tokenizer/attention-head scripts or download model weights.",
     ]
     (DIST / "build-report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -1606,7 +1633,7 @@ def main() -> int:
         "The build rendered every Graphviz source in SVG, PDF, and PNG; validated chapter counts, "
         "required section headings, balanced code fences, source-ID resolution, local links, diagram "
         "assets, assembled chapter numbering, embedded HTML/EPUB images, and PDF page/text/image extraction. "
-        "The LLM Explained Visually companion was validated for metadata, chapter/figure/reference inventories, "
+        "The LLMs as a Rail Yard — Explained Visually companion was validated for metadata, chapter/figure/reference inventories, "
         "Graphviz source/SVG sync, Markdown/HTML/EPUB/PDF rendering, and local links."
     )
     lines.extend(["", "## Limitations", ""])
